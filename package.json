@@ -1,0 +1,25 @@
+{
+  "name": "portfolioshowoff",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p src/tsconfig.web.json",
+    "check": "tsc -p server/tsconfig.node.json",
+    "start": "npm run build && node --env-file-if-exists=server/.env server/main.ts",
+    "test:unit": "node --test --test-concurrency=1 tests/unit/*.test.ts",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts",
+    "test:maintainability": "node --test --test-concurrency=1 tests/maintainability/*.test.ts",
+    "test": "npm run check && npm run test:unit && npm run test:browser && npm run test:maintainability",
+    "coverage": "c8 --reporter=lcovonly --reports-dir=coverage --exclude-after-remap --include=src/** --include=server/** npm run test:covered",
+    "test:covered": "npm run test:unit && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "26.6.6",
+    "c8": "12.0.0",
+    "typescript": "6.0.3"
+  }
+}

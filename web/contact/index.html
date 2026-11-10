@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Contact - Carl Nordenbrink</title>
+<meta name="description" content="Send Carl Nordenbrink a message.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="contact.css">
+<script type="module" src="../js/contact-form.js"></script>
+</head>
+<body class="contact">
+<header class="hero">
+<h1 class="title"><a href="../">Carl Nordenbrink</a></h1>
+<p class="tagline">Software Engineer</p>
+</header>
+<main class="contact-main">
+<h2 id="contact-heading">Contact</h2>
+<p class="lead">Have a question or want to get in touch? Send me a message.</p>
+<form id="contact-form" class="contact-form" method="post" action="/api/contact" aria-labelledby="contact-heading"
+novalidate>
+<label class="field"><span>Name</span>
+<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+<label class="field"><span>Email</span>
+<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+<label class="field message"><span>Message</span>
+<textarea name="message" maxlength="5000" required></textarea></label>
+<input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="send">
+<button type="submit" class="button primary">Send message</button>
+<p id="form-status" class="status" role="status"></p>
+</div>
+</form>
+</main>
+</body>
+</html>

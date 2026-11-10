@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Portfolio - Carl Nordenbrink</title>
+<meta name="description" content="The projects of Carl Nordenbrink, software engineer.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="portfolio.css">
+<script type="module" src="../js/portfolio/portfolio.js"></script>
+</head>
+<body class="portfolio-page">
+<header class="bar">
+<a class="home" href="../">Carl Nordenbrink</a>
+<h1>Portfolio</h1>
+</header>
+<main class="portfolio">
+<div class="tabs" role="tablist" aria-label="Portfolio views">
+<button type="button" role="tab" id="tab-browse" aria-controls="browse" aria-selected="true">Browse</button>
+<button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false"
+tabindex="-1">Overview</button>
+</div>
+<section class="panel" id="browse" role="tabpanel" aria-labelledby="tab-browse">
+<div class="tools">
+<input type="search" id="search" placeholder="Search by tech, eg. Python" aria-label="Search by tech">
+<div class="sort">
+<label for="sort">Sort by</label>
+<select id="sort">
+<option value="updated">Recently updated</option>
+<option value="name">Name</option>
+<option value="size">Size</option>
+</select>
+</div>
+<div class="filters">
+<button type="button" class="button" id="filters-button" aria-expanded="false" aria-controls="filters">Filters</button>
+<div class="popup" id="filters" hidden></div>
+</div>
+</div>
+<p class="count" id="count" aria-live="polite"></p>
+<ul class="projects" id="projects" tabindex="0" aria-label="Projects"></ul>
+</section>
+<section class="panel overview" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"
+hidden>
+<figure class="languages">
+<figcaption>Languages</figcaption>
+<div class="pie" id="pie"></div>
+<ul class="legend" id="legend"></ul>
+</figure>
+<table class="stats">
+<caption>Size</caption>
+<tbody>
+<tr><th scope="row">Total KLOC</th><td id="total"></td></tr>
+<tr><th scope="row">Average KLOC per project</th><td id="average"></td></tr>
+</tbody>
+</table>
+<figure class="commits">
+<figcaption>Commits</figcaption>
+<div class="graph" id="graph"></div>
+<p class="graph-status" id="graph-status">Loading the commits from GitHub.</p>
+</figure>
+</section>
+</main>
+</body>
+</html>

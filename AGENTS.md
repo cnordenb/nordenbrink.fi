@@ -1,9 +1,11 @@
 # Instructions for AI agents
 
-{{PROJECT_NAME}}: {{PROJECT_DESCRIPTION}}
+portfolioshowoff: a portfolio website for a software engineer, with a landing page, a portfolio page to browse and sum
+up the projects, and a contact page, for anyone who wants to see the work and get in touch.
 
-- Stack: {{STACK}}
-- Run the tests: `{{TEST_COMMAND}}`
+- Stack: TypeScript 6.0, HTML and CSS, no framework; the server runs on Node.js 26, which runs its TypeScript as it
+  is, and `tsc` compiles the pages' TypeScript. Tests: `node:test`, and Playwright 1.65 in Chromium; coverage with c8.
+- Run the tests: `npm test`
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
 
 ## Read before changing anything

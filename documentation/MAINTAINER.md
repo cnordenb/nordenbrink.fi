@@ -1,24 +1,75 @@
-# {{PROJECT_NAME}}: maintainer's guide
+# portfolioshowoff: maintainer's guide
 
-1. [{{MAINTENANCE_TASK}}](#{{MAINTENANCE_TASK_ANCHOR}})
+1. [Add a project to the portfolio](#add-a-project-to-the-portfolio)
 2. [How the code works](#how-the-code-works)
    - [Files and folders](#files-and-folders)
+   - [Diagram](#diagram)
+   - [The pages](#the-pages)
+   - [The catalogue](#the-catalogue)
+   - [The server](#the-server)
    - [Tests](#tests)
    - [Rules for changing the code](#rules-for-changing-the-code)
 
-## {{MAINTENANCE_TASK}}
+## Add a project to the portfolio
 
-{{MAINTENANCE_STEPS}}
+You need Node.js 26 or newer, Git (on Windows, Git Bash), and a clone of the project you add. Once, in the project's
+folder, run `npm install` and then `npx playwright install chromium`, which fetches the browser the tests use. It takes
+about ten minutes.
+
+1. **Count the project's lines.** In Git Bash, in the folder of the project you add, count the lines that are not blank,
+   once for each language, here Python:
+
+   ```
+   git ls-files '*.py' ':!.github' ':!.claude' | xargs cat | grep -cv '^[[:space:]]*$'
+   ```
+
+   It prints a number, such as `4213`. Do the same with `'*.ts'`, `'*.css'` and so on for each language it has.
+2. **Add the project to the catalogue.** Open `web/portfolio/projects.json` and add an entry to `projects`, anywhere in
+   the list, since the page sorts it:
+
+   ```json
+   {
+     "name": "crapper",
+     "description": "CRAP scores for seven languages from one command.",
+     "url": "https://github.com/cnordenb/crapper",
+     "updated": "2026-11-01",
+     "languages": { "Python": 4213 },
+     "frameworks": ["pytest"],
+     "technologies": ["LCOV"]
+   }
+   ```
+
+   `updated` is the date of the project's last commit (`git log -1 --format=%cs`). `languages` holds the counts of
+   step 1. Spell a tag the same way in every project, such as `Node.js`, or the filters list it twice.
+3. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
+   Test 57 fails, its message names the project and the field, such as
+   `projects.json: project 27: updated must be a date as YYYY-MM-DD`: mend that field and run it again.
+4. **Look at the page.** Run `npm start` and open http://127.0.0.1:3000/portfolio/. The project is in the list, and in
+   the Overview tab its languages are in the pie chart. Stop the server with Ctrl+C.
+5. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it.
 
 ## How the code works
 
-{{CODE_OVERVIEW}}
+The website is three pages in `web/`, each a folder with its own `index.html` (Rule 32): the landing page at `/`, the
+portfolio page at `/portfolio/` and the contact page at `/contact/`. Each page loads `site.css`, its own style sheet
+and one script. The scripts are TypeScript in `src/`, which the build compiles into `web/js/`; nothing else is
+bundled, and there is no framework. The server, `server/main.ts`, serves `web/` and takes the contact form's messages.
+Node runs its TypeScript as it is, without a build.
 
 ### Files and folders
 
 | File or folder | What it holds |
 | --- | --- |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the header and tagline, the buttons), `landing.css` and `logo.svg`. |
+| `web/portfolio/` | The portfolio page, its style sheet and the catalogue, `projects.json`. |
+| `web/contact/` | The contact page and its style sheet. |
+| `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
+| `src/` | The pages' TypeScript: `landing.ts` (the intro line), `contact-form.ts` (sends the contact form), `fields.ts` (reads a field of outside JSON) and `tsconfig.web.json`, the build's settings. |
+| `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (shares, KLOC, commits per week), `charts.ts` (the SVG charts) and `portfolio.ts`, which ties them to the page. |
+| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address), `mailer.ts` (sends it with Resend), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
+| `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `package.json`, `package-lock.json` | The commands `npm run ...` runs, and the exact versions of the tools: TypeScript, Playwright, c8. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
@@ -30,10 +81,81 @@
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 
+### Diagram
+
+```mermaid
+flowchart LR
+  landing["web/index.html"] --> landingTs["src/landing.ts"]
+  portfolioPage["web/portfolio/index.html"] --> portfolioTs["src/portfolio/portfolio.ts"]
+  portfolioTs --> catalogueTs["catalogue.ts"]
+  portfolioTs --> browseTs["browse.ts"]
+  portfolioTs --> overviewTs["overview.ts"]
+  portfolioTs --> chartsTs["charts.ts"]
+  portfolioTs -- "events" --> github["GitHub API"]
+  contactPage["web/contact/index.html"] --> contactTs["src/contact-form.ts"]
+  contactTs -- "POST /api/contact" --> appTs["server/app.ts"]
+  mainTs["server/main.ts"] --> appTs
+  appTs --> contactCheck["server/contact.ts"]
+  appTs --> filesTs["server/files.ts"]
+  mainTs --> mailerTs["server/mailer.ts"]
+  mailerTs --> resend["Resend"]
+```
+
+### The pages
+
+- **Colours.** `web/site.css` names every colour once, as `--bg`, `--text`, `--accent` and so on, and names them again
+  under `@media (prefers-color-scheme: dark)`. So the device chooses light or dark mode (Rule 31); change a colour in
+  both places. The colours meet WCAG 2.2 AAA contrast, 7 to 1 for text.
+- **No scrolling.** The landing and contact pages must fit every screen (Rule 29). Their sizes use `clamp()` with
+  `vmin`, so they shrink on a short screen, such as a phone on its side. Test 54 tries five screen sizes.
+- **The intro line's words** are in the `data-words` attribute of `web/index.html`, and the first of them is also
+  written in the line itself. `src/landing.ts` fades the word out every 3 seconds (`showMs`), changes it, and fades it
+  in; the fade itself is the `transition` in `web/landing.css`. A device set to reduce motion sees the first word only.
+- **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). The logo
+  is most of it, about 8 kB. Test 40 measures it.
+
+### The catalogue
+
+`web/portfolio/projects.json` holds `account`, the GitHub account of the commit graph, and `projects`. Each project's
+`languages` counts its lines of code for each language: the KLOC are those counts in thousands. `catalogue.ts` checks
+the file when the page loads; a wrong field stops the page with "The projects could not be loaded.", and the
+browser's console names the field.
+
+- **Search** keeps the projects with a tag that starts with what was typed, or has a word that does: `js` finds
+  `Node.js`, `pyth` finds `Python`. Case does not matter.
+- **Filters** keep a project that has any chosen tag of a kind, and that for every kind something is chosen in: Python
+  or TypeScript, and Node.js.
+- **The commit graph** asks GitHub for the account's public events, three pages of 100, when Overview is first opened,
+  and again every 5 minutes. Each push counts its commits, or one where GitHub does not say how many. GitHub allows
+  60 such requests an hour for each visitor.
+
+### The server
+
+`npm start` builds the pages and serves them at http://127.0.0.1:3000/. To send the contact form's messages, copy
+`server/.env.example` to `server/.env` and fill in `RESEND_API_KEY` (from resend.com), `MAIL_TO` (where messages go)
+and `MAIL_FROM` (a sender on a domain Resend has verified). Without them the form answers "The contact form is not set
+up yet." Git leaves `server/.env` out; never commit it.
+
+On a server on the internet, run it behind a web server such as nginx that forwards to `127.0.0.1:3000`. The server
+limits each address to 5 messages in 10 minutes. It takes the address from the last entry of `X-Forwarded-For`, so the
+proxy must add the visitor's address there, as nginx does with
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without it, every visitor shares the proxy's address
+and one visitor's five messages stop everyone's.
+
 ### Tests
 
-Run the tests with `{{TEST_COMMAND}}`. GitHub runs them on every push and pull request; a green tick in the
-repository's **Actions** tab means they all passed.
+Run all the tests with `npm test`. GitHub runs them on every push and pull request; a green tick in the
+repository's **Actions** tab means they all passed. `npm test` runs, in order:
+
+1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
+2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 19.
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 20 to 56. Playwright builds the pages, starts
+   the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue and
+   GitHub's answers.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 57 to 60.
+
+`TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
+into `coverage/lcov.info`.
 
 GitHub also runs `.github/scripts/check-rules.sh`, which checks what a script can check without knowing the language of
 the code: that no folder holds too many files, that no two files share a name, that no line or file of code is too long,
@@ -63,16 +185,19 @@ git clone https://github.com/cnordenb/mutator
 ```
 
 The first run of each sets itself up. What they write in the project, `.metrics/` and `target/`, Git leaves out.
-`AGENTS.md` lists the languages they work for.
+`AGENTS.md` lists the languages they work for. Here, run crapper on the code only, `../crapper/crapper -s src -s
+server`; it takes the coverage from `npm run coverage`.
 
 ### Rules for changing the code
 
 `RULES.md` has the full list; the tests and `check-rules.sh` check most of it.
 
+- TypeScript, CSS and HTML only (Rule 5); data in JSON.
 - No file over 400 lines of code, no function over 60, and no line over 120 characters.
 - No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8.
-- No two files with the same name, except `SKILL.md`.
+- No two files with the same name, except `SKILL.md` and `index.html`.
 - No comments in the code. Explain what needs explaining in this guide instead.
+- The landing page stays within 14 kB gzipped, and neither it nor the contact page scrolls.
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.
 - Record what you change, and why, in the last part of `documentation/DEVLOG/`, under the day's date, and list any
   decision in `DECISIONS.md`.

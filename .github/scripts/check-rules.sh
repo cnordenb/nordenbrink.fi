@@ -1,5 +1,5 @@
 exempt_folders="documentation/DEVLOG"
-code_pattern='\.(sh|ya?ml)$'
+code_pattern='\.(sh|ya?ml|ts|css|html)$'
 
 errors=0
 template="${TEMPLATE:-false}"
@@ -57,9 +57,9 @@ check_folders() {
 
 check_names() {
   local dupes
-  dupes="$(printf '%s\n' "$all_files" | sed 's#.*/##' | grep -vx 'SKILL.md' | sort -f | uniq -di)"
+  dupes="$(printf '%s\n' "$all_files" | sed 's#.*/##' | grep -vxE 'SKILL.md|index.html' | sort -f | uniq -di)"
   [ -z "$dupes" ] && return 0
-  fail "File names used more than once, apart from SKILL.md (Rule 15): $(joined "$dupes")"
+  fail "File names used more than once, apart from SKILL.md and index.html (Rule 15): $(joined "$dupes")"
 }
 
 check_devlog() {

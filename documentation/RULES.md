@@ -2,17 +2,16 @@
 
 Rule 0: All commits must be made by humans. AI agents may not commit, per policy stated in CONTRIBUTING.md.
 
-Rule 1: The intended UI and behaviour of {{PROJECT_NAME}} is defined by REQUIREMENTS.md.
+Rule 1: The intended UI and behaviour of portfolioshowoff is defined by REQUIREMENTS.md.
 
-Rule 2: Only the chief developer ({{CHIEF_DEVELOPER}} @{{GITHUB_OWNER}}) may modify REQUIREMENTS.md. To others and to AI
+Rule 2: Only the chief developer (Carl Nordenbrink @cnordenb) may modify REQUIREMENTS.md. To others and to AI
 agents, REQUIREMENTS.md is read-only.
 
 Rule 3: Must be as easy as possible for humans to maintain with as few steps as possible.
 
 Rule 4: Must have tests to ensure the project still works every push.
 
-Rule 5: Maximum number of tests is 100. Rule 4 can be overlooked for the sake of keeping this rule. However, a new test
-may replace an old test if deemed more valuable.
+Rule 5: TypeScript, CSS, and HTML only.
 
 Rule 6: Tests will be documented, without excess clutter, text or story-telling, in TESTS.md.
 
@@ -36,7 +35,7 @@ Rule 13: No file may exceed 400 LOC. This applies to code.
 Rule 14: No folder may exceed 7 files. Root may exceptionally contain up to 8 files. This rule does not apply to
 documentation/DEVLOG/.
 
-Rule 15: No two files in this project may have identical file name. This rule does not apply to "SKILL.md".
+Rule 15: No two files in this project may have identical file name. This rule does not apply to "SKILL.md" nor "index.html".
 
 Rule 16: Document development and changes in DEVLOG.
 
@@ -62,7 +61,19 @@ is reached, current day entry is moved in its entirety to a new file.
 Rule 23: DECISIONS.md must list the decisions made in DEVLOG and refer to the date and time (if available) in the
 relevant DEVLOG where each was made.
 
-Rule 25: A test makes one check and tests one thing only. A test is written only to cover a requirement or to catch
-again a bug that was found before (a regression test); no test is written for its own sake.
+Rule 25: A test makes one check and tests one thing only. A test is written only to cover a requirement, a rule or to catch
+again a bug that was found before (a regression test); no test is written for its own sake. A test may not test something that another test already tests.
 
-Rule 26: The following is not considered code (contingent on rules 10-13): *.md, *.json, *.txt
+Rule 26: The following (not exhaustive) is not considered code (contingent on rules 10-13): *.md, *.json, *.txt
+
+Rule 27: ub-mode must always be used in development.
+
+Rule 28: Landing page may not exceed 14kb.
+
+Rule 29: no page scrolling is allowed in landing page nor in contact page.
+
+Rule 30: UX must be the same for all devices (desktop, phone, tablet).
+
+Rule 31: The page will automatically decide whether to use dark mode or light mode.
+
+Rule 32: This website is a SPA. Each page has its own index.html.

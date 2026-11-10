@@ -3,3 +3,9 @@ temp/
 .claude/settings.local.json
 .metrics/
 target/
+node_modules/
+web/js/
+coverage/
+test-results/
+playwright-report/
+server/.env

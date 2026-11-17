@@ -13,6 +13,10 @@ export type Kloc = {
 
 export const slices = 6;
 
+export function colourOf(colours: Readonly<Record<string, string>>, language: string): string {
+  return colours[language] ?? "var(--muted)";
+}
+
 type Lines = readonly [string, number];
 
 function sum(counts: readonly Lines[]): number {

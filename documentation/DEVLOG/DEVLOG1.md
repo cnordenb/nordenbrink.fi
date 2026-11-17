@@ -573,3 +573,58 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 
 1. **Where the website runs.** Hosted as files only, such as on GitHub Pages, it could neither show the commit graph
    nor send the contact form's messages. Proposal: host it with its server, behind nginx, as `MAINTAINER.md` says.
+
+### 20:56:39: public repositories only, and GitHub's language colours
+
+#### What changed
+
+- **Why.** Browse and Overview were to leave out private repositories and forks, and the pie was to show each language
+  in the colour GitHub gives it, as listed in `github_languages.csv` of the `colour_codes` repository.
+- **Catalogue.** `web/portfolio/projects.json` keeps 4 of its 26 projects: civexplorer.net, atlas-maker, frcp.net and
+  Fresh-Random-Civ-Picker_GUI. Of the other 22, 19 are private, as GitHub's API answers 404 for them, and 3 are forks:
+  crapper, dryer and mutator. They were taken out of the file, not hidden by the page, since the server hands the file
+  to anyone who asks. The 4 kept are unchanged.
+- **Language colours.** `projects.json` has a new part, `colours`: the 9 languages of `github_languages.csv`, each
+  with its colour as `#rrggbb`. `parseCatalogue` in `src/portfolio/catalogue.ts` checks each, and asks a colour of
+  every language a project has; without one, the server does not start and the page does not load, and the message
+  names the language. `pieChart` in `charts.ts` and `legendItem` in `portfolio.ts` draw each slice and its square in
+  the legend in its language's colour, which `colourOf` in `overview.ts` gives, and Other in the muted grey. The six
+  colours of before, `.c0` to `.c5` in `portfolio.css`, are gone.
+- **Tests.** 65, up from 64. Added: Test 53, each language in its colour from the catalogue, in the pie and in the
+  legend. Changed: 62 now also asks a colour of every language. Renumbered: 53 to 64 as 54 to 65. The catalogues of
+  `tests/browser/fixtures.ts` have colours for Python, TypeScript, CSS and Go.
+- **Checked.** All 65 tests passed, and `check-rules.sh`. Test 53 failed on the code as it was, with the six colours
+  of before. With C's colour taken out of `projects.json`, Test 62 failed with "projects.json: colours: C must be a
+  colour as #rrggbb, e.g. #3572A5"; it was put back. Screenshots of Browse and Overview, at 1366×768 in light and
+  dark mode, show the 4 projects, and the pie and legend in GitHub's colours. crapper: no function at 10 or over; the
+  new ones 3.0 or less. dryer: no repeated code. mutator, on the lines of `catalogue.ts` and `overview.ts` that
+  changed: 33 of 42 mutants killed; of the new code only `??` made `||` in `colourOf` survived, which changes
+  nothing, as a colour is never empty.
+- **Documents.** `MAINTAINER.md`: the first chapter, only public repositories that are not forks, an example that is
+  one, and a new step 3, a colour for a new language; under Colours, the pie chart and The catalogue: the colours; the
+  numbers of the tests. `TESTS.md`: Tests 53 and 62, and the numbers and lines of Tests 53 to 65. `TERMINOLOGY.md`:
+  project and catalogue changed, language colour added. `DECISIONS.md`.
+- **Answers.** Of the questions of 20:29:39, in
+  [the website opened through its own server](#202939-the-website-opened-through-its-own-server-as-the-guides-now-say):
+  the website runs with its server on a Raspberry Pi, at nordenbrink.fi (1).
+- **Replaced.** Of [19:05:30](#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph): the pie's six
+  colours, and Other as the way to keep two slices from sharing a colour; Other now keeps the pie readable.
+
+#### Not done
+
+- TypeScript, PowerShell and C#, of projects now taken out, have no colour in `github_languages.csv`; a project in one
+  of them needs its colour added first. See Question 1.
+- Python has 106 of 24,947 lines, and its share shows as "0%", since shares are rounded to whole per cent.
+- `DECISIONS.md` named Tests 59 and 60 for TypeScript's compiler API, numbers not brought up to date at 19:05:30;
+  they are now 64 and 65.
+- Nothing stops a private repository or a fork from being added again: `MAINTAINER.md` says not to, but no test can
+  tell without asking GitHub.
+
+#### Questions
+
+1. **Colours not in the file.** `github_languages.csv` lacks TypeScript, PowerShell and C#. Proposal: add them to it
+   as GitHub has them, TypeScript `3178C6`, PowerShell `012456` and C# `178600`, for when a project in one of them is
+   added.
+2. **Small shares.** Proposal: show a share under 1 % with one decimal, as GitHub does, such as "Python 0.4%".
+3. **Earlier questions.** Questions 1, 2, 4 and 5 of 19:05:30, and Question 1 of 20:25:12, are still open, with those
+   they list.

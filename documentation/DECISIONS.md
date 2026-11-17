@@ -16,7 +16,7 @@ an earlier one, the earlier one is named after it, with its own link.
   `TESTS.md` and `check-rules.sh` still state it.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The catalogue and the settings in JSON, the SVG
-  logo and marks and `server/.env.example` are data (Rule 26), and Test 62 allows them.
+  logo and marks and `server/.env.example` are data (Rule 26), and Test 63 allows them.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Rules 15 and 32: a folder and an `index.html` for each page.** Each page is a folder of `web/` with its own
   `index.html`, as Rule 15 now allows, and `check-rules.sh` allows it too.
@@ -27,7 +27,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 28: the 14 kB are gzipped.** Everything the landing page loads, each file gzipped, adds up to at most
   14 000 bytes (Test 42).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 59).
+- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 60).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The accessibility goal is WCAG 2.2 AA**, as `.github/ACCESSIBILITY.md` says, not AAA. Each text meets 4.5 to 1,
   or 3 to 1 when large, against the background of its own mode, light or dark, at rest and on hover.
@@ -41,7 +41,7 @@ an earlier one, the earlier one is named after it, with its own link.
   not by a daily CI job that would commit GitHub's data as a bot.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Rule 25: one check may compare cases of one thing**, as Test 10 compares six languages and seven in one
-  assertion, the two sides of where Other begins, and Test 56 a first month with 3 weeks of room and one with 2.
+  assertion, the two sides of where Other begins, and Test 57 a first month with 3 weeks of room and one with 2.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 
 ## Requirements, and how they are read
@@ -85,6 +85,9 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Requirements 9 to 14: the catalogue is kept by hand.** `web/portfolio/projects.json` lists the projects, their
   tags and their lines of code per language.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+- **Requirements 9 to 14: only public repositories of the account that are not forks.** Private repositories and
+  forks are left out of the catalogue itself, not hidden by the page, as anyone can read the file.
+  [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
 - **Requirement 10: search by the start of a tag**, or of a word in it, whatever the case.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Requirement 11: three ways to sort.** "Recently updated", the first, "Name" and "Size".
@@ -106,8 +109,15 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
 - **Requirement 14: the pie names at most six languages.** With more, it names the five largest and puts the rest
-  together as Other, so that no two slices share a colour.
+  together as Other, so that the pie stays readable. Replaced: so that no two slices share a colour.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+  [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
+- **Requirement 14: each language in the colour GitHub gives it**, in its slice of the pie and its square in the
+  legend, and Other in the muted grey. The colours are kept in the catalogue's `colours`, copied from
+  `github_languages.csv` of the `colour_codes` repository; a language without one is refused. Replaced: six
+  colours of the page's own, in the order of the slices.
+  [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+  [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
 - **Requirement 14: the table keeps the total and average KLOC**, not the design's six figures for the last 30
   days, for which the catalogue has no data.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
@@ -123,11 +133,14 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as
   it is.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 59 and 60.
+- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 64 and 65.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The server behind a proxy.** It listens on 127.0.0.1 and takes the visitor's address from the last entry of
   `X-Forwarded-For`.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+- **The website runs on a Raspberry Pi**, at nordenbrink.fi, with its server, so the commit graph and the contact form
+  work there.
+  [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
 - **The design's colours on every page**, set once in `web/site.css`, but for two changed to meet AA: the orange in
   light mode, `#a6500f`, and the blue in dark mode, `#5f7bcd`. Replaced: all of the design's colours as they
   were; the design's colours on the landing page only, in `web/landing.css`.

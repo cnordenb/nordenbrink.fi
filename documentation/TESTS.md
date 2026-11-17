@@ -82,23 +82,24 @@ Functional completeness & correctness tests:
 - [Test 50](#test-50): list scrolls
 - [Test 51](#test-51): pie chart
 - [Test 52](#test-52): pie slices
-- [Test 53](#test-53): KLOC table
-- [Test 54](#test-54): commit graph
-- [Test 55](#test-55): days by week and weekday
-- [Test 56](#test-56): month names
-- [Test 57](#test-57): logo leads home
-- [Test 58](#test-58): no scrolling
-- [Test 59](#test-59): same on every device
-- [Test 60](#test-60): light and dark
+- [Test 53](#test-53): language colours
+- [Test 54](#test-54): KLOC table
+- [Test 55](#test-55): commit graph
+- [Test 56](#test-56): days by week and weekday
+- [Test 57](#test-57): month names
+- [Test 58](#test-58): logo leads home
+- [Test 59](#test-59): no scrolling
+- [Test 60](#test-60): same on every device
+- [Test 61](#test-61): light and dark
 
 Accessibility tests:
 
 Maintainability tests:
 
-- [Test 61](#test-61): catalogue valid
-- [Test 62](#test-62): only TypeScript, CSS, HTML
-- [Test 63](#test-63): no comments
-- [Test 64](#test-64): functions of 60 lines
+- [Test 62](#test-62): catalogue valid
+- [Test 63](#test-63): only TypeScript, CSS, HTML
+- [Test 64](#test-64): no comments
+- [Test 65](#test-65): functions of 60 lines
 
 ## Test 1
 
@@ -675,7 +676,18 @@ For a catalogue of TypeScript 7000 lines and CSS 3000, sampled over the pie: 70%
 ## Test 53
 
 ### File residence:
-`tests/browser/portfolio.spec.ts`, lines 107-111
+`tests/browser/portfolio.spec.ts`, lines 107-117
+
+### Purpose:
+Verify that each language is drawn in the colour the catalogue gives it, in the pie and the legend (Req. 14).
+
+### Assertion expectation:
+TypeScript, CSS and Python: slices and legend squares in #3178C6, #663399 and #3572A5, in that order.
+
+## Test 54
+
+### File residence:
+`tests/browser/portfolio.spec.ts`, lines 119-123
 
 ### Purpose:
 Verify that Overview has a table of the total and average KLOC (Req. 14).
@@ -683,10 +695,10 @@ Verify that Overview has a table of the total and average KLOC (Req. 14).
 ### Assertion expectation:
 Rows "Total KLOC 12.0" and "Average KLOC per project 4.0".
 
-## Test 54
+## Test 55
 
 ### File residence:
-`tests/browser/portfolio.spec.ts`, lines 113-116
+`tests/browser/portfolio.spec.ts`, lines 125-128
 
 ### Purpose:
 Verify that Overview has a commit graph, live from GitHub through the server (Req. 14).
@@ -694,10 +706,10 @@ Verify that Overview has a commit graph, live from GitHub through the server (Re
 ### Assertion expectation:
 From the server's answer, an image named "1,234 contributions in the last year".
 
-## Test 55
+## Test 56
 
 ### File residence:
-`tests/browser/portfolio.spec.ts`, lines 118-123
+`tests/browser/portfolio.spec.ts`, lines 130-135
 
 ### Purpose:
 Verify that each day of the commit graph is in its week's column and weekday's row, as GitHub's (Req. 14).
@@ -705,10 +717,10 @@ Verify that each day of the commit graph is in its week's column and weekday's r
 ### Assertion expectation:
 11 days over 3 weeks: each in its column and row, filled with the legend's colour for its level.
 
-## Test 56
+## Test 57
 
 ### File residence:
-`tests/browser/portfolio.spec.ts`, lines 125-136
+`tests/browser/portfolio.spec.ts`, lines 137-148
 
 ### Purpose:
 Verify that the commit graph names each month above its first week, but the first only with 3 weeks' room (Req. 14).
@@ -716,7 +728,7 @@ Verify that the commit graph names each month above its first week, but the firs
 ### Assertion expectation:
 A year from 2025-11-16: Nov over week 0, Dec over 3 and so on, 13 names. From 2025-11-23: Dec over 2, no Nov first.
 
-## Test 57
+## Test 58
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 20-28
@@ -727,7 +739,7 @@ Verify that the logo at the top of the contact and portfolio pages leads to the 
 ### Assertion expectation:
 Clicking the link Home in the banner of either page opens /.
 
-## Test 58
+## Test 59
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 36-48
@@ -738,7 +750,7 @@ Enforce that the landing and contact pages never scroll (Rule 29).
 ### Assertion expectation:
 At five screen sizes, neither page is taller or wider than the screen.
 
-## Test 59
+## Test 60
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 50-62
@@ -749,7 +761,7 @@ Enforce the same UX on every device (Rule 30).
 ### Assertion expectation:
 At five screen sizes, every part of every page lies wholly within the screen.
 
-## Test 60
+## Test 61
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 64-76
@@ -760,18 +772,18 @@ Enforce the automatic choice of light or dark mode (Rule 31).
 ### Assertion expectation:
 Each page's background colour differs between light and dark.
 
-## Test 61
+## Test 62
 
 ### File residence:
 `tests/maintainability/catalogue.test.ts`, lines 7-11
 
 ### Purpose:
-Verify that every project in the catalogue can be read (Req. 13, Rule 3).
+Verify that every project in the catalogue can be read, and every language has a colour (Req. 13, 14, Rule 3).
 
 ### Assertion expectation:
-parseCatalogue reads as many projects from web/portfolio/projects.json as the file lists.
+parseCatalogue reads every project of web/portfolio/projects.json, and a #rrggbb colour for each language.
 
-## Test 62
+## Test 63
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 51-53
@@ -782,7 +794,7 @@ Enforce TypeScript, CSS and HTML as the only code (Rule 5).
 ### Assertion expectation:
 No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg and .example.
 
-## Test 63
+## Test 64
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 55-62
@@ -793,7 +805,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No comment in a .ts file, no "/*" in a .css file, no "<!--" in an .html file.
 
-## Test 64
+## Test 65
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 64-66

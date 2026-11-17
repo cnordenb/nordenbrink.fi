@@ -48,11 +48,11 @@ function longFunctions(file: ts.SourceFile): string[] {
   return long;
 }
 
-test("Test 62: the code is TypeScript, CSS and HTML only", () => {
+test("Test 63: the code is TypeScript, CSS and HTML only", () => {
   assert.deepEqual(projectFiles().filter((file) => !allowed.has(extname(file))), []);
 });
 
-test("Test 63: the code has no comments", () => {
+test("Test 64: the code has no comments", () => {
   const marked = [
     ...codeFiles(".ts").flatMap((file) => comments(source(file)).map((line) => `${file}:${line}`)),
     ...codeFiles(".css").filter((file) => readFileSync(file, "utf8").includes("/*")),
@@ -61,6 +61,6 @@ test("Test 63: the code has no comments", () => {
   assert.deepEqual(marked, []);
 });
 
-test("Test 64: no function is longer than 60 lines of code", () => {
+test("Test 65: no function is longer than 60 lines of code", () => {
   assert.deepEqual(codeFiles(".ts").flatMap((file) => longFunctions(source(file))), []);
 });

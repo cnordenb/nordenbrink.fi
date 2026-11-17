@@ -22,10 +22,11 @@ contact page - the page at /contact/: the top bar with the title "Contact", the 
 server - server/main.ts: serves the website, and answers its requests under /api/, e.g. the contact form's messages
 proxy - a web server in front of the server, e.g. nginx, which adds each visitor's address to X-Forwarded-For
 portfolio page - the page at /portfolio/, with the tabs Browse and Overview (Req. 9)
-project - one repository shown on the portfolio page: its name, description, address, date and tags
+project - a public repository of the account, not a fork, on the portfolio page: name, description, address, date, tags
 tag - a language, framework or technology of a project, e.g. "Python", "pytest" or "Node.js"
 KLOC - thousands of lines of code, e.g. 4.2 KLOC
-catalogue - web/portfolio/projects.json: every project, its tags and its lines of code per language, kept by hand
+language colour - the colour GitHub gives a language, e.g. #3572A5 for Python, in its pie slice and legend square
+catalogue - web/portfolio/projects.json, kept by hand: every project, its tags, lines per language, language colours
 Browse - the tab of the portfolio page that searches, sorts and filters the projects by tag (Req. 10-13)
 contribution - what GitHub counts for an account on a day: a commit, a pull request, an issue or a review
 commit graph - GitHub's graph of the catalogue's account: a square a day for a year, by week, shaded by contributions

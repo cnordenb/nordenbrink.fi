@@ -37,20 +37,22 @@ function point(turn: number): string {
   return `${Math.cos(angle).toFixed(4)} ${Math.sin(angle).toFixed(4)}`;
 }
 
-function slice(share: Share, start: number, index: number): SVGElement {
-  if (share.fraction >= 1) return shape("circle", { class: `c${index}`, r: "1" }, shareName(share));
+function slice(share: Share, start: number, colour: string): SVGElement {
   const arc = `A1 1 0 ${share.fraction > 0.5 ? 1 : 0} 1 ${point(start + share.fraction)}`;
-  return shape("path", { class: `c${index}`, d: `M0 0L${point(start)}${arc}Z` }, shareName(share));
+  const drawn = share.fraction >= 1 ? shape("circle", { r: "1" }, shareName(share))
+    : shape("path", { d: `M0 0L${point(start)}${arc}Z` }, shareName(share));
+  drawn.style.fill = colour;
+  return drawn;
 }
 
-export function pieChart(shares: readonly Share[]): SVGSVGElement {
+export function pieChart(shares: readonly Share[], colour: (language: string) => string): SVGSVGElement {
   const drawn = chart("-1 -1 2 2");
   drawn.setAttribute("aria-label", `Languages: ${shares.map(shareName).join(", ")}`);
   let start = 0;
-  shares.forEach((share, index) => {
-    drawn.append(slice(share, start, index));
+  for (const share of shares) {
+    drawn.append(slice(share, start, colour(share.language)));
     start += share.fraction;
-  });
+  }
   return drawn;
 }
 

@@ -50,8 +50,11 @@ function project(name: string, updated: string, languages: Record<string, number
     frameworks, technologies };
 }
 
+const colours = { Python: "#3572A5", TypeScript: "#3178C6", CSS: "#663399", Go: "#00ADD8" };
+
 export const catalogue = {
   account: "cnordenb",
+  colours,
   projects: [
     project("crapper", "2026-11-01", { Python: 3000 }, ["pytest"], ["LCOV"]),
     project("ledgerly", "2026-06-12", { TypeScript: 5000, CSS: 3000 }, ["React"], ["Node.js"]),
@@ -61,11 +64,13 @@ export const catalogue = {
 
 export const twoLanguages = {
   account: "cnordenb",
+  colours,
   projects: [project("ledgerly", "2026-06-12", { TypeScript: 7000, CSS: 3000 })],
 };
 
 export const manyProjects = {
   account: "cnordenb",
+  colours,
   projects: Array.from({ length: 40 }, (_, index) => project(`project-${index + 1}`, "2026-01-01", { Go: 100 })),
 };
 

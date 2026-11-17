@@ -1,6 +1,6 @@
 import { linesOf, parseCatalogue, tagKinds, tagsOf, type Catalogue, type Project, type TagKind } from "./catalogue.ts";
 import { browse, isSortKey, noFilters, tagOptions, type Filters, type View } from "./browse.ts";
-import { formatKloc, klocStats, languageShares, type Share } from "./overview.ts";
+import { colourOf, formatKloc, klocStats, languageShares, type Share } from "./overview.ts";
 import { contributions, parseCalendar } from "./calendar.ts";
 import { commitGraph, percent, pieChart } from "./charts.ts";
 
@@ -137,9 +137,10 @@ function setupTabs(onOverview: () => void): void {
   }
 }
 
-function legendItem(share: Share, index: number): HTMLLIElement {
+function legendItem(share: Share, colour: string): HTMLLIElement {
   const item = make("li");
-  const swatch = make("span", `swatch c${index}`);
+  const swatch = make("span", "swatch");
+  swatch.style.background = colour;
   swatch.setAttribute("aria-hidden", "true");
   item.append(swatch, `${share.language} `, make("span", "share", percent(share.fraction)));
   return item;
@@ -164,8 +165,9 @@ async function showCommits(): Promise<void> {
 function showOverview(catalogue: Catalogue): void {
   const shares = languageShares(catalogue.projects);
   const stats = klocStats(catalogue.projects);
-  byId("pie", HTMLDivElement).replaceChildren(pieChart(shares));
-  byId("legend", HTMLUListElement).replaceChildren(...shares.map(legendItem));
+  const colour = (language: string) => colourOf(catalogue.colours, language);
+  byId("pie", HTMLDivElement).replaceChildren(pieChart(shares, colour));
+  byId("legend", HTMLUListElement).replaceChildren(...shares.map((share) => legendItem(share, colour(share.language))));
   byId("total", HTMLTableCellElement).textContent = formatKloc(stats.total);
   byId("average", HTMLTableCellElement).textContent = formatKloc(stats.average);
   void showCommits();

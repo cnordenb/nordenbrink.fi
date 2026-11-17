@@ -12,9 +12,10 @@
 
 ## Add a project to the portfolio
 
-You need Node.js 26 or newer, Git (on Windows, Git Bash), and a clone of the project you add. Once, in the project's
-folder, run `npm install` and then `npx playwright install chromium`, which fetches the browser the tests use. It takes
-about ten minutes.
+You need Node.js 26 or newer, Git (on Windows, Git Bash), and a clone of the project you add. The project must be a
+public repository of the account in `projects.json`, and not a fork: the website shows anyone its name, description
+and code. Once, in the project's folder, run `npm install` and then `npx playwright install chromium`, which fetches
+the browser the tests use. It takes about ten minutes.
 
 1. **Count the project's lines.** In Git Bash, in the folder of the project you add, count the lines that are not blank,
    once for each language, here Python:
@@ -23,30 +24,36 @@ about ten minutes.
    git ls-files '*.py' ':!.github' ':!.claude' | xargs cat | grep -cv '^[[:space:]]*$'
    ```
 
-   It prints a number, such as `4213`. Do the same with `'*.ts'`, `'*.css'` and so on for each language it has.
+   It prints a number, such as `1038`. Do the same with `'*.c'`, `'*.css'` and so on for each language it has.
 2. **Add the project to the catalogue.** Open `web/portfolio/projects.json` and add an entry to `projects`, anywhere in
    the list, since the page sorts it:
 
    ```json
    {
-     "name": "crapper",
-     "description": "CRAP scores for seven languages from one command.",
-     "url": "https://github.com/cnordenb/crapper",
-     "updated": "2026-11-01",
-     "languages": { "Python": 4213 },
-     "frameworks": ["pytest"],
-     "technologies": ["LCOV"]
+     "name": "atlas-maker",
+     "description": "A Windows app that packs PNG images of one resolution into a single atlas.",
+     "url": "https://github.com/cnordenb/atlas-maker",
+     "updated": "2026-10-27",
+     "languages": { "C": 1038 },
+     "frameworks": [],
+     "technologies": ["CMake"]
    }
    ```
 
    `updated` is the date of the project's last commit (`git log -1 --format=%cs`). `languages` holds the counts of
-   step 1. Spell a tag the same way in every project, such as `Node.js`, or the filters list it twice.
-3. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
-   Test 61 fails, its message names the project and the field, such as
-   `projects.json: project 27: updated must be a date as YYYY-MM-DD`: mend that field and run it again.
-4. **Look at the page.** Run `npm start` and open http://127.0.0.1:3000/portfolio/. The project is in the list, and in
+   step 1, under the names GitHub gives the languages. Spell a tag the same way in every project, such as `Node.js`,
+   or the filters list it twice.
+3. **Give a new language its colour.** If a language is not yet in `colours`, at the top of `projects.json`, add it
+   there with the colour GitHub gives it, such as `"Rust": "#DEA584"`. The colours are in `github_languages.csv` of
+   the `colour_codes` repository, or else in GitHub's own list, `languages.yml` of github.com/github-linguist/linguist,
+   as `color`.
+4. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
+   Test 62 fails, its message names the project and the field, or the language without a colour, such as
+   `projects.json: project 5: updated must be a date as YYYY-MM-DD` or
+   `projects.json: colours: Rust must be a colour as #rrggbb, e.g. #3572A5`: mend it and run the tests again.
+5. **Look at the page.** Run `npm start` and open http://127.0.0.1:3000/portfolio/. The project is in the list, and in
    the Overview tab its languages are in the pie chart. Stop the server with Ctrl+C.
-5. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it.
+6. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it.
 
 ## How the code works
 
@@ -109,11 +116,11 @@ flowchart LR
 - **Colours.** `web/site.css` names every colour once, as `--bg`, `--text`, `--accent` and so on, and names them again
   under `@media (prefers-color-scheme: dark)`. So the device chooses light or dark mode (Rule 31); change a colour in
   both places. All three pages use them. `web/portfolio/portfolio.css` adds the commit graph's four greens, `--g1` to
-  `--g4`, which are GitHub's own, and the pie's six colours, `.c0` to `.c5`. The contact page sets `--accent` to the
-  text's colour, so its button and the border of the field being typed in are drawn in it. Every text must meet
-  WCAG 2.2 AA contrast against what is behind it, as `.github/ACCESSIBILITY.md` asks: 4.5 to 1, or 3 to 1 for large
-  text. Check a new colour in both modes, and on hover too: the Portfolio button's hover tint, `--tint`, changes the
-  background behind its label.
+  `--g4`, which are GitHub's own. The pie's colours are those of the languages, in the catalogue. The contact page
+  sets `--accent` to the text's colour, so its button and the border of the field being typed in are drawn in it.
+  Every text must meet WCAG 2.2 AA contrast against what is behind it, as `.github/ACCESSIBILITY.md` asks: 4.5 to 1,
+  or 3 to 1 for large text. Check a new colour in both modes, and on hover too: the Portfolio button's hover tint,
+  `--tint`, changes the background behind its label.
 - **The top bar** is `<header class="top-bar">` on every page, styled in `web/site.css`. On the landing page it holds
   the header, "Carl Nordenbrink"; on the contact and portfolio pages, the logo at the left, a link named "Home" to the
   landing page, and the page's title, `<h1 class="page-title">`, at the centre. On screens less than 30rem (480 px)
@@ -133,7 +140,7 @@ flowchart LR
   `fill: currentColor`, so it changes with light and dark mode. The file draws it in navy too, as the icon in the
   browser's tab.
 - **No scrolling.** The landing and contact pages must fit every screen (Rule 29). The contact page's message box
-  shrinks to fit, and the intro line's size follows the screen's width. Test 58 tries five screen sizes.
+  shrinks to fit, and the intro line's size follows the screen's width. Test 59 tries five screen sizes.
 - **The intro line's words** are the `<span>`s inside `<span class="words">` in `web/index.html`. The word shown has
   the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from the
   word shown, and when that word has faded out, gives `on` to the next. The fade itself is the `transition` in
@@ -145,17 +152,19 @@ flowchart LR
 ### The catalogue
 
 `web/portfolio/projects.json` holds `account`, the GitHub account of the commit graph, which the server reads when it
-starts, and `projects`. Each project's
-`languages` counts its lines of code for each language: the KLOC are those counts in thousands. `catalogue.ts` checks
-the file when the page loads; a wrong field stops the page with "The projects could not be loaded.", and the
-browser's console names the field.
+starts; `colours`, the colour GitHub gives each language, such as `"Python": "#3572A5"`; and `projects`, only public
+repositories of the account that are not forks. Each project's `languages` counts its lines of code for each
+language: the KLOC are those counts in thousands. `catalogue.ts` checks the file when the server starts and when the
+page loads, and asks a colour of every language a project has. A wrong field stops the server, or the page with "The
+projects could not be loaded.", and the server's or the browser's console names the field.
 
 - **Search** keeps the projects with a tag that starts with what was typed, or has a word that does: `js` finds
   `Node.js`, `pyth` finds `Python`. Case does not matter.
 - **Filters** keep a project that has any chosen tag of a kind, and that for every kind something is chosen in: Python
   or TypeScript, and Node.js.
-- **The pie chart** names the five languages with the most lines and puts the rest together as "Other", so that no two
-  slices share a colour; with six languages or fewer, it names them all (`slices` in `overview.ts`).
+- **The pie chart** names the five languages with the most lines and puts the rest together as "Other", so that it
+  stays readable; with six languages or fewer, it names them all (`slices` in `overview.ts`). Each slice, and its
+  square in the legend, has its language's colour from `colours`, and Other the muted grey (`colourOf`).
 - **The commit graph** is GitHub's contribution graph of the account, as on its profile: a square for each day of the
   last year, a column for each week from Sunday at the top, in GitHub's five shades of green. GitHub chooses each
   day's shade, by how many contributions it has: commits, pull requests, issues and reviews. The page asks the
@@ -195,10 +204,10 @@ repository's **Actions** tab means they all passed. `npm test` runs, in order:
 1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
 2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 22. Those of the server fake Resend's and
    GitHub's answers.
-3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 23 to 60. Playwright builds the pages, starts
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 23 to 61. Playwright builds the pages, starts
    the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue and
    commit graph.
-4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 61 to 64.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 62 to 65.
 
 `TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
 into `coverage/lcov.info`.

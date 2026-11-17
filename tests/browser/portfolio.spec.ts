@@ -104,25 +104,37 @@ test("Test 52: each slice of the pie chart covers its language's share of the pi
   expect(await sliceShares(page.getByRole("img", { name: /^Languages:/ }))).toEqual([70, 30]);
 });
 
-test("Test 53: the Overview tab has a table of the total and average KLOC", async ({ page }) => {
+test("Test 53: each language has its colour from the catalogue, in the pie and in the legend", async ({ page }) => {
+  await overview(page);
+  const slices = await page.getByRole("img", { name: /^Languages:/ }).locator("path, circle")
+    .evaluateAll((drawn) => drawn.map((slice) => getComputedStyle(slice).fill));
+  const legend = await page.locator("#legend li").evaluateAll((items) => items.map((item) => [item.textContent,
+    getComputedStyle(item.querySelector(".swatch") ?? item).backgroundColor].join(" ")));
+  expect({ slices, legend }).toEqual({
+    slices: ["rgb(49, 120, 198)", "rgb(102, 51, 153)", "rgb(53, 114, 165)"],
+    legend: ["TypeScript 50% rgb(49, 120, 198)", "CSS 25% rgb(102, 51, 153)", "Python 25% rgb(53, 114, 165)"],
+  });
+});
+
+test("Test 54: the Overview tab has a table of the total and average KLOC", async ({ page }) => {
   await overview(page);
   await expect(page.getByRole("table", { name: "Size" }).getByRole("row"))
     .toHaveText([/^Total KLOC\s*12\.0$/, /^Average KLOC per project\s*4\.0$/]);
 });
 
-test("Test 54: the Overview tab has a graph of the commits, live from GitHub", async ({ page }) => {
+test("Test 55: the Overview tab has a graph of the commits, live from GitHub", async ({ page }) => {
   await overview(page);
   await expect(page.getByRole("img", { name: "1,234 contributions in the last year", exact: true })).toBeVisible();
 });
 
-test("Test 55: each day of the commit graph is in its week and weekday, in its level's colour", async ({ page }) => {
+test("Test 56: each day of the commit graph is in its week and weekday, in its level's colour", async ({ page }) => {
   await overview(page);
   const { days } = await drawing(page.getByRole("img", { name: /in the last year$/ }));
   expect(days).toEqual([[0, 6, 0], [1, 0, 1], [1, 1, 2], [1, 2, 3], [1, 3, 4], [1, 4, 0], [1, 5, 0], [1, 6, 1],
     [2, 0, 0], [2, 1, 2], [2, 2, 4]].map(([week, day, level]) => ({ week, day, level })));
 });
 
-test("Test 56: the commit graph names each month above its first week, the first if 3 weeks wide", async ({ page }) => {
+test("Test 57: the commit graph names each month above its first week, the first if 3 weeks wide", async ({ page }) => {
   const named = async (from: string, to: string) => {
     await serveCommitGraph(page, quietYear(from, to));
     await overview(page);

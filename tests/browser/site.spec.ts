@@ -17,7 +17,7 @@ const parts: Readonly<Record<string, (page: Page) => Locator[]>> = {
     page.getByRole("list", { name: "Projects" })],
 };
 
-test("Test 57: the logo on the contact and portfolio pages leads to the landing page", async ({ page }) => {
+test("Test 58: the logo on the contact and portfolio pages leads to the landing page", async ({ page }) => {
   const reached = [];
   for (const path of ["/contact/", "/portfolio/"]) {
     await page.goto(path);
@@ -33,7 +33,7 @@ async function inView(part: Locator, width: number, height: number): Promise<boo
     && shown.y + shown.height <= height;
 }
 
-test("Test 58: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
+test("Test 59: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
   const scrolling = [];
   for (const path of ["/", "/contact/"]) {
     for (const size of sizes) {
@@ -47,7 +47,7 @@ test("Test 58: the landing and contact pages fit every screen without scrolling"
   expect(scrolling).toEqual([]);
 });
 
-test("Test 59: every page shows all its parts within the screen on every device", async ({ page }) => {
+test("Test 60: every page shows all its parts within the screen on every device", async ({ page }) => {
   const missing = [];
   for (const [path, partsOf] of Object.entries(parts)) {
     for (const size of sizes) {
@@ -61,7 +61,7 @@ test("Test 59: every page shows all its parts within the screen on every device"
   expect(missing).toEqual([]);
 });
 
-test("Test 60: every page follows the device's choice of light or dark mode", async ({ page }) => {
+test("Test 61: every page follows the device's choice of light or dark mode", async ({ page }) => {
   const unchanged = [];
   for (const path of Object.keys(parts)) {
     const colours = [];

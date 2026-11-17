@@ -14,6 +14,7 @@ export type Project = {
 
 export type Catalogue = {
   readonly account: string;
+  readonly colours: Readonly<Record<string, string>>;
   readonly projects: readonly Project[];
 };
 
@@ -27,10 +28,19 @@ export function linesOf(project: Project): number {
 
 export function parseCatalogue(data: unknown): Catalogue {
   const root = record(data, "the file");
-  return {
-    account: text(root["account"], "account"),
-    projects: list(root["projects"], "projects").map(parseProject),
-  };
+  const projects = list(root["projects"], "projects").map(parseProject);
+  return { account: text(root["account"], "account"), colours: colourCodes(root["colours"], projects), projects };
+}
+
+function colourCodes(value: unknown, projects: readonly Project[]): Readonly<Record<string, string>> {
+  const listed = record(value, "colours");
+  const languages = new Set([...Object.keys(listed), ...projects.flatMap((project) => Object.keys(project.languages))]);
+  return Object.fromEntries([...languages].map((language) => [language, colour(listed[language], language)]));
+}
+
+function colour(value: unknown, language: string): string {
+  const code = typeof value === "string" ? value : "";
+  return /^#[0-9a-f]{6}$/i.test(code) ? code : fail(`colours: ${language}`, "a colour as #rrggbb, e.g. #3572A5");
 }
 
 function parseProject(data: unknown, index: number): Project {

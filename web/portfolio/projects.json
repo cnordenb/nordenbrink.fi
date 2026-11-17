@@ -1,83 +1,17 @@
 {
   "account": "cnordenb",
+  "colours": {
+    "C": "#555555",
+    "C++": "#F34B7D",
+    "JavaScript": "#F1E05A",
+    "CSS": "#663399",
+    "HTML": "#E34C26",
+    "Python": "#3572A5",
+    "Kotlin": "#A97BFF",
+    "Rust": "#DEA584",
+    "Go": "#00ADD8"
+  },
   "projects": [
-    {
-      "name": "civbuilder",
-      "description": "civbuilder designs a new civilization for Age of Empires II: Definitive Edition and builds it into a mod the game can...",
-      "url": "https://github.com/cnordenb/civbuilder",
-      "updated": "2026-11-10",
-      "languages": {
-        "C": 17371
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "dryer",
-      "description": "dryer finds candidate duplicate code in Clojure, Java, Go, TypeScript, JavaScript, Rust, Python, and C.",
-      "url": "https://github.com/cnordenb/dryer",
-      "updated": "2026-11-10",
-      "languages": {
-        "Python": 2790
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "have-you-applied",
-      "description": "A one-page calendar for job seekers that asks \"Have you applied for a job today?\" Click today to answer, and see at a...",
-      "url": "https://github.com/cnordenb/have-you-applied",
-      "updated": "2026-11-10",
-      "languages": {
-        "JavaScript": 655,
-        "CSS": 329,
-        "HTML": 60
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "mutator",
-      "description": "Mutation testing for Clojure, Java, Go, TypeScript, Rust, Python, and C.",
-      "url": "https://github.com/cnordenb/mutator",
-      "updated": "2026-11-10",
-      "languages": {
-        "Python": 5226
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "BORAB",
-      "description": "BORAB generates Age of Empires II build orders in the browser: pick a goal, such as 10 Knights, a Castle or 60 villag...",
-      "url": "https://github.com/cnordenb/BORAB",
-      "updated": "2026-11-09",
-      "languages": {
-        "TypeScript": 2356,
-        "CSS": 172,
-        "HTML": 13
-      },
-      "frameworks": [
-        "React"
-      ],
-      "technologies": [
-        "Node.js",
-        "npm"
-      ]
-    },
-    {
-      "name": "crapper",
-      "description": "CRAP scores for Clojure, Java, Go, TypeScript, Rust, Python, and C.",
-      "url": "https://github.com/cnordenb/crapper",
-      "updated": "2026-11-09",
-      "languages": {
-        "Python": 5211
-      },
-      "frameworks": [
-        "pytest"
-      ],
-      "technologies": []
-    },
     {
       "name": "civexplorer.net",
       "description": "Explore Age of Empires II civilisations by technology availability: mark the buildings, units and technologies a civi...",
@@ -87,35 +21,6 @@
         "JavaScript": 1715,
         "CSS": 457,
         "HTML": 109
-      },
-      "frameworks": [],
-      "technologies": [
-        "Node.js",
-        "npm"
-      ]
-    },
-    {
-      "name": "passgen",
-      "description": "A small Windows program that makes strong, random passwords for anyone who needs one.",
-      "url": "https://github.com/cnordenb/passgen",
-      "updated": "2026-11-08",
-      "languages": {
-        "C": 2090,
-        "PowerShell": 44
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "website_sandbox",
-      "description": "The personal website of Carl Nordenbrink: his CV, his posts, a few small utils and games, and the small server behind...",
-      "url": "https://github.com/cnordenb/website_sandbox",
-      "updated": "2026-11-08",
-      "languages": {
-        "HTML": 7327,
-        "CSS": 4644,
-        "JavaScript": 2326,
-        "Python": 125
       },
       "frameworks": [],
       "technologies": [
@@ -154,17 +59,6 @@
       ]
     },
     {
-      "name": "scrolldemo",
-      "description": "",
-      "url": "https://github.com/cnordenb/scrolldemo",
-      "updated": "2026-10-20",
-      "languages": {
-        "HTML": 124
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
       "name": "Fresh-Random-Civ-Picker_GUI",
       "description": "The user can randomly iterate through the entire civ pool or a user-defined civ pool without drawing the same civ twice.",
       "url": "https://github.com/cnordenb/Fresh-Random-Civ-Picker_GUI",
@@ -173,167 +67,6 @@
         "C++": 13249,
         "C": 3201,
         "Python": 39
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "frcp_mobile",
-      "description": "The app version of frcp.net: it draws a fresh random civilisation for Age of Empires II, and every enabled civ comes...",
-      "url": "https://github.com/cnordenb/frcp_mobile",
-      "updated": "2026-10-18",
-      "languages": {
-        "Kotlin": 5127
-      },
-      "frameworks": [],
-      "technologies": [
-        "Gradle"
-      ]
-    },
-    {
-      "name": "aoe2calc_simple",
-      "description": "AoE2 calculator for trade profit, walking distance, production potential and garrisoned livestock income.",
-      "url": "https://github.com/cnordenb/aoe2calc_simple",
-      "updated": "2026-10-09",
-      "languages": {
-        "HTML": 1037
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "aoe2_gurjara_garrisonedfood_calc",
-      "description": "",
-      "url": "https://github.com/cnordenb/aoe2_gurjara_garrisonedfood_calc",
-      "updated": "2026-10-04",
-      "languages": {
-        "HTML": 193
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "go_sandbox",
-      "description": "",
-      "url": "https://github.com/cnordenb/go_sandbox",
-      "updated": "2026-05-27",
-      "languages": {
-        "Go": 161
-      },
-      "frameworks": [],
-      "technologies": [
-        "Go modules"
-      ]
-    },
-    {
-      "name": "html_sudoku_generator",
-      "description": "",
-      "url": "https://github.com/cnordenb/html_sudoku_generator",
-      "updated": "2026-04-30",
-      "languages": {
-        "HTML": 628
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "FRCP_OOP",
-      "description": "",
-      "url": "https://github.com/cnordenb/FRCP_OOP",
-      "updated": "2026-04-16",
-      "languages": {
-        "C++": 1311,
-        "C": 372
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "mst2",
-      "description": "",
-      "url": "https://github.com/cnordenb/mst2",
-      "updated": "2025-11-17",
-      "languages": {
-        "Python": 251
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "mst1",
-      "description": "",
-      "url": "https://github.com/cnordenb/mst1",
-      "updated": "2025-11-14",
-      "languages": {
-        "Python": 143
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "SC10",
-      "description": "",
-      "url": "https://github.com/cnordenb/SC10",
-      "updated": "2025-08-31",
-      "languages": {
-        "Python": 481
-      },
-      "frameworks": [],
-      "technologies": []
-    },
-    {
-      "name": "SeeSharpDotNetTest",
-      "description": "",
-      "url": "https://github.com/cnordenb/SeeSharpDotNetTest",
-      "updated": "2025-02-18",
-      "languages": {
-        "C#": 307
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "cpp_mvc_experimenting",
-      "description": "",
-      "url": "https://github.com/cnordenb/cpp_mvc_experimenting",
-      "updated": "2025-02-04",
-      "languages": {
-        "C++": 317,
-        "C": 116
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "Fresh-Random-Civ-Picker_CCLI",
-      "description": "",
-      "url": "https://github.com/cnordenb/Fresh-Random-Civ-Picker_CCLI",
-      "updated": "2025-01-15",
-      "languages": {
-        "C": 200
-      },
-      "frameworks": [],
-      "technologies": [
-        ".NET"
-      ]
-    },
-    {
-      "name": "FreshRandomCivPicker",
-      "description": "",
-      "url": "https://github.com/cnordenb/FreshRandomCivPicker",
-      "updated": "2025-01-04",
-      "languages": {
-        "C": 256
       },
       "frameworks": [],
       "technologies": [

@@ -1,20 +1,23 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { createLimiter, parseContact, type Limiter, type Mail } from "./contact.ts";
+import { createLimiter, parseContact, type Limiter, type Send } from "./contact.ts";
 import { serveFile } from "./files.ts";
-
-export type Send = (mail: Mail) => Promise<boolean>;
+import { hourly, type Load } from "./github.ts";
 
 export type AppOptions = {
   readonly webRoot: string;
   readonly send: Send | null;
+  readonly commitGraph: Load;
 };
 
 type Reply = {
   readonly status: number;
-  readonly body: { readonly error?: string };
+  readonly body: object;
 };
 
+type Route = (req: IncomingMessage) => Promise<Reply>;
+
 const contactPath = "/api/contact";
+const graphPath = "/api/commit-graph";
 const maxBody = 32 * 1024;
 const success: Reply = { status: 200, body: {} };
 
@@ -58,17 +61,29 @@ async function answer(body: string | null, from: string, send: Send | null, limi
   return (await send(contact.mail)) ? success : failure(502, "The message could not be sent. Please try again later.");
 }
 
+async function contactAnswer(req: IncomingMessage, send: Send | null, limited: Limiter): Promise<Reply> {
+  if (req.method !== "POST") return failure(405, "Messages are sent with POST.");
+  return readBody(req)
+    .then((body) => answer(body, clientAddress(req), send, limited))
+    .catch(() => failure(400, "The message could not be read."));
+}
+
+async function graphAnswer(graph: Load): Promise<Reply> {
+  const calendar = await graph();
+  if (calendar === null) return failure(502, "The commit graph could not be fetched from GitHub.");
+  return { status: 200, body: calendar };
+}
+
 export function createApp(options: AppOptions): Server {
   const limited = createLimiter(10 * 60 * 1000, 5);
+  const graph = hourly(options.commitGraph);
+  const routes = new Map<string, Route>([
+    [contactPath, (req) => contactAnswer(req, options.send, limited)],
+    [graphPath, () => graphAnswer(graph)],
+  ]);
   return createServer((req, res) => {
-    if (new URL(String(req.url), "http://localhost").pathname !== contactPath) {
-      void serveFile(options.webRoot, req, res);
-    } else if (req.method !== "POST") {
-      reply(res, failure(405, "Messages are sent with POST."));
-    } else {
-      readBody(req)
-        .then((body) => answer(body, clientAddress(req), options.send, limited))
-        .then((answered) => reply(res, answered), () => reply(res, failure(400, "The message could not be read.")));
-    }
+    const route = routes.get(new URL(String(req.url), "http://localhost").pathname);
+    if (route === undefined) void serveFile(options.webRoot, req, res);
+    else void route(req).then((answered) => reply(res, answered));
   });
 }

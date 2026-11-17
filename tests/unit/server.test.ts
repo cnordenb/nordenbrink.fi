@@ -2,14 +2,33 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../../server/app.ts";
-import type { Mail } from "../../server/contact.ts";
-import { resendMailer } from "../../server/mailer.ts";
+import { resendMailer, type Mail, type Send } from "../../server/contact.ts";
+import { githubCalendar, type Load } from "../../server/github.ts";
+import type { Calendar } from "../../src/portfolio/calendar.ts";
 
 const message = { name: "Ada Lovelace", email: "ada@example.com", message: "Hello there.", website: "" };
 const webRoot = fileURLToPath(new URL("../../web/", import.meta.url));
+const resend = { apiKey: "key", to: "inbox@example.com", from: "Website <site@example.com>" };
+const calendar: Calendar = { totalContributions: 3, weeks: [{ contributionDays: [
+  { date: "2026-11-10", contributionCount: 3, contributionLevel: "FOURTH_QUARTILE" }] }] };
 
-async function start(t: TestContext, mailed: Mail[]): Promise<string> {
-  const server = createApp({ webRoot, send: async (mail) => (mailed.push(mail), true) });
+function githubDay(date: string, at: string, level: number, tip: string): string {
+  return `<td tabindex="0" style="width: 11px" data-date="${date}" id="contribution-day-component-${at}" `
+    + `data-level="${level}" role="gridcell" class="ContributionCalendar-day"></td>\n<tool-tip `
+    + `for="contribution-day-component-${at}" popover="manual" class="sr-only position-absolute">${tip}</tool-tip>`;
+}
+
+const githubPage = `<table><tbody>
+<tr>${githubDay("2026-11-01", "0-0", 0, "No contributions on November 1st.")}
+${githubDay("2026-11-08", "0-1", 4, "1,234 contributions on November 8th.")}</tr>
+<tr>${githubDay("2026-11-02", "1-0", 1, "1 contribution on November 2nd.")}
+${githubDay("2026-11-09", "1-1", 2, "2 contributions on November 9th.")}</tr>
+</tbody></table>
+<div style="width: 10px; height: 10px" id="contribution-graph-legend-level-0" data-level="0"
+  class="ContributionCalendar-day rounded-1 mr-1"></div>`;
+
+async function start(t: TestContext, mailed: Mail[], send?: Send, commitGraph: Load = async () => null) {
+  const server = createApp({ webRoot, send: send ?? (async (mail) => (mailed.push(mail), true)), commitGraph });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => server.close());
   const address = server.address();
@@ -22,6 +41,12 @@ async function post(origin: string, body: object, forwardedFor = ""): Promise<nu
   const response = await fetch(`${origin}/api/contact`, { method: "POST",
     headers: { "Content-Type": "application/json", ...forwarded }, body: JSON.stringify(body) });
   return response.status;
+}
+
+function fakeFetch(t: TestContext, site: string, answer: (input: string, init?: RequestInit) => Response) {
+  const real = globalThis.fetch;
+  return t.mock.method(globalThis, "fetch", async (input: string, init?: RequestInit) =>
+    input.startsWith(site) ? answer(input, init) : real(input, init));
 }
 
 async function sendFive(origin: string, forwardedFor: (sent: number) => string): Promise<number[]> {
@@ -83,8 +108,7 @@ test("Test 18: a visitor behind the proxy can still send after another visitor's
 
 test("Test 19: a message is handed to Resend for the inbox, with its sender to reply to", async (t) => {
   const fetched = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
-  const send = resendMailer({ apiKey: "key", to: "inbox@example.com", from: "Website <site@example.com>" });
-  await send({ name: "Ada Lovelace", email: "ada@example.com", text: "Hello there." });
+  await resendMailer(resend)({ name: "Ada Lovelace", email: "ada@example.com", text: "Hello there." });
   assert.deepEqual(JSON.parse(String(fetched.mock.calls[0]?.arguments[1]?.body)), {
     from: "Website <site@example.com>",
     to: "inbox@example.com",
@@ -92,4 +116,41 @@ test("Test 19: a message is handed to Resend for the inbox, with its sender to r
     subject: "Contact form: Ada Lovelace",
     text: "From: Ada Lovelace <ada@example.com>\n\nHello there.",
   });
+});
+
+test("Test 20: a message without an email address reaches the inbox, with no address to reply to", async (t) => {
+  let mailed: unknown = null;
+  fakeFetch(t, "https://api.resend.com/", (_, init) => (mailed = JSON.parse(String(init?.body)), new Response("{}")));
+  await post(await start(t, [], resendMailer(resend)), { ...message, email: "" });
+  assert.deepEqual(mailed, {
+    from: "Website <site@example.com>",
+    to: "inbox@example.com",
+    subject: "Contact form: Ada Lovelace",
+    text: "From: Ada Lovelace\n\nHello there.",
+  });
+});
+
+test("Test 21: the website serves the commit graph of the account's page on GitHub, day by day", async (t) => {
+  fakeFetch(t, "https://github.com/", (input) => input === "https://github.com/users/cnordenb/contributions"
+    ? new Response(githubPage) : new Response("Not Found", { status: 404 }));
+  const origin = await start(t, [], undefined, githubCalendar("cnordenb"));
+  assert.deepEqual(await (await fetch(`${origin}/api/commit-graph`)).json(), { totalContributions: 1237, weeks: [
+    { contributionDays: [{ date: "2026-11-01", contributionCount: 0, contributionLevel: "NONE" },
+      { date: "2026-11-02", contributionCount: 1, contributionLevel: "FIRST_QUARTILE" }] },
+    { contributionDays: [{ date: "2026-11-08", contributionCount: 1234, contributionLevel: "FOURTH_QUARTILE" },
+      { date: "2026-11-09", contributionCount: 2, contributionLevel: "SECOND_QUARTILE" }] },
+  ] });
+});
+
+test("Test 22: the website asks GitHub for the commit graph again only once it is an hour old", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  let asked = 0;
+  const origin = await start(t, [], undefined, async () => (asked += 1, calendar));
+  const counts = [];
+  for (const wait of [0, 60 * 60 * 1000 - 1000, 1000]) {
+    t.mock.timers.tick(wait);
+    await fetch(`${origin}/api/commit-graph`);
+    counts.push(asked);
+  }
+  assert.deepEqual(counts, [1, 1, 2]);
 });

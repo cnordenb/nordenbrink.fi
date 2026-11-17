@@ -19,7 +19,8 @@ npm install
 npm start
 ```
 
-Then open http://127.0.0.1:3000/. For the contact form to send its messages, copy `server/.env.example` to
+Then open http://127.0.0.1:3000/, not the files themselves nor VS Code's Live Server: the commit graph and the
+contact form need this server. For the contact form to send its messages, copy `server/.env.example` to
 `server/.env` and fill in a [Resend](https://resend.com/) API key, the inbox to mail and the sender; see
 [MAINTAINER.md](documentation/MAINTAINER.md#the-server).
 
@@ -38,3 +39,6 @@ To keep portfolioshowoff working and up to date, see [MAINTAINER.md](documentati
 ## Acknowledgements
 
 Development of portfolioshowoff was accelerated with Claude Opus 5.5.
+
+The GitHub mark in `web/portfolio/github.svg` is `mark-github` from GitHub's [Octicons](https://github.com/primer/octicons),
+under the MIT licence.

@@ -24,6 +24,14 @@ export const test = base.extend<{ jsCoverage: void }>({
   }, { auto: true }],
 });
 
+export const tagline = "Software Engineer in Lahti, Finland.";
+
+export const fields = {
+  name: "Your name (required)",
+  email: "Your email (if you want a reply)",
+  message: "Your message (required)",
+};
+
 export type Size = { readonly name: string; readonly width: number; readonly height: number };
 
 export type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
@@ -61,20 +69,38 @@ export const manyProjects = {
   projects: Array.from({ length: 40 }, (_, index) => project(`project-${index + 1}`, "2026-01-01", { Go: 100 })),
 };
 
-const events = [
-  { type: "PushEvent", created_at: "2026-11-09T10:00:00Z", payload: { size: 3 } },
-  { type: "PushEvent", created_at: "2026-11-03T10:00:00Z", payload: { size: 2 } },
-];
+function day(date: string, contributionCount: number, contributionLevel: string) {
+  return { date, contributionCount, contributionLevel };
+}
+
+export const commitGraph = {
+  totalContributions: 1234,
+  weeks: [
+    { contributionDays: [day("2026-10-31", 0, "NONE")] },
+    { contributionDays: [day("2026-11-01", 1, "FIRST_QUARTILE"), day("2026-11-02", 3, "SECOND_QUARTILE"),
+      day("2026-11-03", 6, "THIRD_QUARTILE"), day("2026-11-04", 9, "FOURTH_QUARTILE"), day("2026-11-05", 0, "NONE"),
+      day("2026-11-06", 0, "NONE"), day("2026-11-07", 2, "FIRST_QUARTILE")] },
+    { contributionDays: [day("2026-11-08", 0, "NONE"), day("2026-11-09", 4, "SECOND_QUARTILE"),
+      day("2026-11-10", 12, "FOURTH_QUARTILE")] },
+  ],
+};
+
+export function quietYear(from: string, to: string): object {
+  const weeks: { contributionDays: object[] }[] = [];
+  for (let time = Date.parse(from); time <= Date.parse(to); time += 24 * 60 * 60 * 1000) {
+    const date = new Date(time);
+    if (date.getUTCDay() === 0 || weeks.length === 0) weeks.push({ contributionDays: [] });
+    weeks.at(-1)?.contributionDays.push(day(date.toISOString().slice(0, 10), 0, "NONE"));
+  }
+  return { totalContributions: 0, weeks };
+}
 
 export async function serveProjects(page: Page, data: object = catalogue): Promise<void> {
   await page.route("**/portfolio/projects.json", (route) => route.fulfill({ json: data }));
 }
 
-export async function serveEvents(page: Page): Promise<void> {
-  await page.route("https://api.github.com/**", (route) => {
-    const first = new URL(route.request().url()).searchParams.get("page") === "1";
-    return route.fulfill({ json: first ? events : [] });
-  });
+export async function serveCommitGraph(page: Page, data: object = commitGraph): Promise<void> {
+  await page.route("**/api/commit-graph", (route) => route.fulfill({ json: data }));
 }
 
 export function textBox(locator: Locator): Promise<Box> {

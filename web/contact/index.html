@@ -12,21 +12,22 @@
 <script type="module" src="../js/contact-form.js"></script>
 </head>
 <body class="contact">
-<header class="hero">
-<h1 class="title"><a href="../">Carl Nordenbrink</a></h1>
-<p class="tagline">Software Engineer</p>
+<header class="top-bar">
+<a class="home" href="../" aria-label="Home"><svg viewBox="0 0 540 540" aria-hidden="true">
+<use href="../logo.svg#logo"/></svg></a>
+<h1 class="page-title" id="contact-heading">Contact</h1>
 </header>
 <main class="contact-main">
-<h2 id="contact-heading">Contact</h2>
-<p class="lead">Have a question or want to get in touch? Send me a message.</p>
+<p class="lede">Send a message from here or email me at <a href="mailto:[the email address]">[the email address]</a></p>
 <form id="contact-form" class="contact-form" method="post" action="/api/contact" aria-labelledby="contact-heading"
 novalidate>
-<label class="field"><span>Name</span>
-<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-<label class="field"><span>Email</span>
-<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-<label class="field message"><span>Message</span>
-<textarea name="message" maxlength="5000" required></textarea></label>
+<label><span class="sr">Your name (required)</span>
+<input type="text" name="name" placeholder="Your name (required)" autocomplete="name" maxlength="100" required></label>
+<label><span class="sr">Your email (if you want a reply)</span>
+<input type="email" name="email" placeholder="Your email (if you want a reply)" autocomplete="email" maxlength="200"
+autocapitalize="off" spellcheck="false"></label>
+<label class="message"><span class="sr">Your message (required)</span>
+<textarea name="message" placeholder="Your message (required)" maxlength="5000" required></textarea></label>
 <input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="send">
 <button type="submit" class="button primary">Send message</button>
@@ -34,5 +35,9 @@ novalidate>
 </div>
 </form>
 </main>
+<footer class="bottom-bar">
+<a class="out" href="https://www.linkedin.com/in/carl-nordenbrink" target="_blank" rel="noopener">LinkedIn<img
+class="brand" src="linkedin.svg" alt="" width="16" height="16"><span class="sr"> (opens in a new tab)</span></a>
+</footer>
 </body>
 </html>

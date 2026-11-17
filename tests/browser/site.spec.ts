@@ -1,18 +1,31 @@
 import type { Locator, Page } from "@playwright/test";
-import { box, sizes, expect, test } from "./fixtures.ts";
+import { box, fields, sizes, tagline, expect, test } from "./fixtures.ts";
+
+const home = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Home" });
 
 const parts: Readonly<Record<string, (page: Page) => Locator[]>> = {
   "/": (page) => [page.getByRole("img"), page.getByRole("heading", { level: 1 }),
-    page.getByText("Software Engineer", { exact: true }), page.getByText("software by default"),
+    page.getByText(tagline, { exact: true }), page.getByText("software by default"),
     page.getByRole("link", { name: "Portfolio" }), page.getByRole("link", { name: "Contact" })],
-  "/contact/": (page) => [page.getByRole("heading", { level: 1 }), page.getByText("Software Engineer", { exact: true }),
-    page.getByRole("heading", { name: "Contact" }), page.getByRole("textbox", { name: "Name" }),
-    page.getByRole("textbox", { name: "Email" }), page.getByRole("textbox", { name: "Message" }),
-    page.getByRole("button", { name: "Send message" })],
-  "/portfolio/": (page) => [page.getByRole("tab", { name: "Browse" }), page.getByRole("tab", { name: "Overview" }),
+  "/contact/": (page) => [home(page), page.getByRole("heading", { level: 1, name: "Contact" }),
+    page.getByRole("textbox", { name: fields.name }), page.getByRole("textbox", { name: fields.email }),
+    page.getByRole("textbox", { name: fields.message }), page.getByRole("button", { name: "Send message" }),
+    page.getByRole("link", { name: /^LinkedIn/ })],
+  "/portfolio/": (page) => [home(page), page.getByRole("heading", { level: 1, name: "Portfolio" }),
+    page.getByRole("tab", { name: "Browse" }), page.getByRole("tab", { name: "Overview" }),
     page.getByRole("searchbox"), page.getByLabel("Sort by"), page.getByRole("button", { name: "Filters" }),
     page.getByRole("list", { name: "Projects" })],
 };
+
+test("Test 57: the logo on the contact and portfolio pages leads to the landing page", async ({ page }) => {
+  const reached = [];
+  for (const path of ["/contact/", "/portfolio/"]) {
+    await page.goto(path);
+    await home(page).click();
+    reached.push(new URL(page.url()).pathname);
+  }
+  expect(reached).toEqual(["/", "/"]);
+});
 
 async function inView(part: Locator, width: number, height: number): Promise<boolean> {
   const shown = await box(part).catch(() => null);
@@ -20,7 +33,7 @@ async function inView(part: Locator, width: number, height: number): Promise<boo
     && shown.y + shown.height <= height;
 }
 
-test("Test 54: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
+test("Test 58: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
   const scrolling = [];
   for (const path of ["/", "/contact/"]) {
     for (const size of sizes) {
@@ -34,7 +47,7 @@ test("Test 54: the landing and contact pages fit every screen without scrolling"
   expect(scrolling).toEqual([]);
 });
 
-test("Test 55: every page shows all its parts within the screen on every device", async ({ page }) => {
+test("Test 59: every page shows all its parts within the screen on every device", async ({ page }) => {
   const missing = [];
   for (const [path, partsOf] of Object.entries(parts)) {
     for (const size of sizes) {
@@ -48,7 +61,7 @@ test("Test 55: every page shows all its parts within the screen on every device"
   expect(missing).toEqual([]);
 });
 
-test("Test 56: every page follows the device's choice of light or dark mode", async ({ page }) => {
+test("Test 60: every page follows the device's choice of light or dark mode", async ({ page }) => {
   const unchanged = [];
   for (const path of Object.keys(parts)) {
     const colours = [];

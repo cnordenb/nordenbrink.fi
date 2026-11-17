@@ -1,16 +1,16 @@
-const showMs = 3000;
+const turnMs = 2600;
 
-function rotate(word: HTMLElement): void {
-  const words = (word.dataset["words"] ?? "").split(" ");
+function rotate(words: readonly HTMLElement[]): void {
   let shown = 0;
-  word.addEventListener("transitionend", () => {
-    if (!word.classList.contains("is-hidden")) return;
-    shown = (shown + 1) % words.length;
-    word.textContent = words[shown] ?? "";
-    word.classList.remove("is-hidden");
-  });
-  setInterval(() => word.classList.add("is-hidden"), showMs);
+  for (const word of words) {
+    word.addEventListener("transitionend", (event) => {
+      if (event.propertyName !== "opacity" || word.classList.contains("on")) return;
+      shown = (shown + 1) % words.length;
+      words[shown]?.classList.add("on");
+    });
+  }
+  setInterval(() => words[shown]?.classList.remove("on"), turnMs);
 }
 
-const word = document.querySelector<HTMLElement>(".word");
-if (word !== null && !matchMedia("(prefers-reduced-motion: reduce)").matches) rotate(word);
+const words = [...document.querySelectorAll<HTMLElement>(".words > span")];
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) rotate(words);

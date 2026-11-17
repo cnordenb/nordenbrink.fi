@@ -1,9 +1,9 @@
 import { linesOf, parseCatalogue, tagKinds, tagsOf, type Catalogue, type Project, type TagKind } from "./catalogue.ts";
 import { browse, isSortKey, noFilters, tagOptions, type Filters, type View } from "./browse.ts";
-import { commitSummary, formatKloc, klocStats, languageShares, weeklyCommits, type Share } from "./overview.ts";
-import { barChart, colours, pieChart, shareName } from "./charts.ts";
+import { formatKloc, klocStats, languageShares, type Share } from "./overview.ts";
+import { contributions, parseCalendar } from "./calendar.ts";
+import { commitGraph, percent, pieChart } from "./charts.ts";
 
-const weeks = 12;
 const refreshMs = 5 * 60 * 1000;
 const kindNames: Readonly<Record<TagKind, string>> = {
   languages: "Languages",
@@ -24,17 +24,27 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", tex
   return made;
 }
 
+function projectFoot(project: Project): HTMLDivElement {
+  const foot = make("div", "foot");
+  const tags = make("p", "tags");
+  tags.append(...tagKinds.flatMap((kind) => tagsOf(project, kind)).map((tag) => make("span", "tag", tag)));
+  foot.append(tags, make("span", "date", `Last commit ${project.updated.split("-").reverse().join(".")}`));
+  return foot;
+}
+
 function projectItem(project: Project): HTMLLIElement {
   const item = make("li", "project");
   const heading = make("h2");
   const link = make("a", "", project.name);
   link.href = project.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.setAttribute("aria-describedby", "new-tab");
+  link.append(make("span", "gh"));
   heading.append(link);
-  item.append(heading);
-  const tags = tagKinds.flatMap((kind) => tagsOf(project, kind)).join(" · ");
+  item.append(heading, make("span", "kloc", `${formatKloc(linesOf(project) / 1000)} KLOC`));
   if (project.description) item.append(make("p", "description", project.description));
-  if (tags) item.append(make("p", "tags", tags));
-  item.append(make("p", "meta", `${formatKloc(linesOf(project) / 1000)} KLOC · updated ${project.updated}`));
+  item.append(projectFoot(project));
   return item;
 }
 
@@ -129,29 +139,25 @@ function setupTabs(onOverview: () => void): void {
 
 function legendItem(share: Share, index: number): HTMLLIElement {
   const item = make("li");
-  const swatch = make("span", `swatch c${index % colours}`);
+  const swatch = make("span", `swatch c${index}`);
   swatch.setAttribute("aria-hidden", "true");
-  item.append(swatch, shareName(share));
+  item.append(swatch, `${share.language} `, make("span", "share", percent(share.fraction)));
   return item;
 }
 
-async function events(account: string, page: number): Promise<unknown[]> {
-  const url = `https://api.github.com/users/${encodeURIComponent(account)}/events/public?per_page=100&page=${page}`;
-  const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-  if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
-  const data: unknown = await response.json();
-  return Array.isArray(data) ? data : [];
-}
-
-async function showCommits(account: string): Promise<void> {
+async function showCommits(): Promise<void> {
   const status = byId("graph-status", HTMLParagraphElement);
+  const graph = byId("graph", HTMLDivElement);
   try {
-    const pages = await Promise.all([1, 2, 3].map((page) => events(account, page)));
-    const counted = weeklyCommits(pages.flat(), new Date().toISOString().slice(0, 10), weeks);
-    byId("graph", HTMLDivElement).replaceChildren(barChart(counted, commitSummary(counted)));
-    status.textContent = `${commitSummary(counted)}, live from GitHub.`;
+    const response = await fetch("/api/commit-graph");
+    if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+    const calendar = parseCalendar(await response.json());
+    status.textContent = `${contributions(calendar.totalContributions)} in the last year`;
+    graph.replaceChildren(commitGraph(calendar, status.id));
+    graph.scrollLeft = graph.scrollWidth;
   } catch {
     status.textContent = "The commits could not be loaded from GitHub.";
+    graph.replaceChildren();
   }
 }
 
@@ -162,13 +168,14 @@ function showOverview(catalogue: Catalogue): void {
   byId("legend", HTMLUListElement).replaceChildren(...shares.map(legendItem));
   byId("total", HTMLTableCellElement).textContent = formatKloc(stats.total);
   byId("average", HTMLTableCellElement).textContent = formatKloc(stats.average);
-  void showCommits(catalogue.account);
-  setInterval(() => void showCommits(catalogue.account), refreshMs);
+  void showCommits();
+  setInterval(() => void showCommits(), refreshMs);
 }
 
 async function start(): Promise<void> {
   const response = await fetch("projects.json");
   const catalogue = parseCatalogue(await response.json());
+  byId("github", HTMLAnchorElement).href = `https://github.com/${encodeURIComponent(catalogue.account)}`;
   let opened = false;
   setupBrowse(catalogue);
   setupPopup();

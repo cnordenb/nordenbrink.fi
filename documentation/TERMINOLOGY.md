@@ -10,14 +10,16 @@ decision - a choice made in a section and listed by subject in DECISIONS.md, wit
 question - a numbered point for the chief developer at the end of a section, open until a later section answers it
 website - the pages that portfolioshowoff serves, each from a folder of web/ with its own index.html (Rule 32)
 page - one address of the website, e.g. the landing page at / or the contact page at /contact/
-header - the heading "Carl Nordenbrink" at the top centre of a page (Req. 4)
-tagline - the line "Software Engineer" below the header (Req. 5)
-logo - the image web/logo.svg, a copy of nordenbrink.fi/brand/logo.svg
-intro line - the line "[adjective] software by default", whose adjective fades into the next every 3 seconds (Req. 6)
-landing page - the page at /: the logo top left, the header, the tagline, the intro line and two buttons (Req. 2-7)
-contact form - the form for a name, an email address and a message, which the server mails on (Req. 8)
-contact page - the page at /contact/: the header, the tagline and the contact form (Req. 8)
-server - server/main.ts: serves the website and takes the contact form's messages at /api/contact
+header - the heading "Carl Nordenbrink" at the top left of the landing page (Req. 4)
+tagline - the line "Software Engineer in Lahti, Finland." at the bottom right of the landing page (Req. 5)
+logo - the monogram CN of nordenbrink.fi/brand/logo.svg, redrawn in one colour and kept in web/logo.svg
+icon - the logo in navy, as web/logo.svg draws it, shown in the browser's tab
+intro line - the line "[adjective] software by default.", whose adjective fades into the next every 2.6 s (Req. 6)
+landing page - the page at /: the header, the logo above the intro line, two buttons and the tagline (Req. 2-7)
+top bar - the top of every page: the header on the landing page, elsewhere the logo as a link home and the page's title
+contact form - the form for a name, an optional email address and a message, which the server mails on (Req. 8)
+contact page - the page at /contact/: the top bar with the title "Contact", the contact form and a link to LinkedIn
+server - server/main.ts: serves the website, and answers its requests under /api/, e.g. the contact form's messages
 proxy - a web server in front of the server, e.g. nginx, which adds each visitor's address to X-Forwarded-For
 portfolio page - the page at /portfolio/, with the tabs Browse and Overview (Req. 9)
 project - one repository shown on the portfolio page: its name, description, address, date and tags
@@ -25,8 +27,10 @@ tag - a language, framework or technology of a project, e.g. "Python", "pytest" 
 KLOC - thousands of lines of code, e.g. 4.2 KLOC
 catalogue - web/portfolio/projects.json: every project, its tags and its lines of code per language, kept by hand
 Browse - the tab of the portfolio page that searches, sorts and filters the projects by tag (Req. 10-13)
-commit graph - bars of the commits made in each of the last 12 weeks, fetched live from GitHub's public events
+contribution - what GitHub counts for an account on a day: a commit, a pull request, an issue or a review
+commit graph - GitHub's graph of the catalogue's account: a square a day for a year, by week, shaded by contributions
 Overview - the tab of the portfolio page with a pie chart of languages, a table of KLOC and the commit graph (Req. 14)
+Other - the slice of Overview's pie chart for all the languages after the five largest, when there are more than six
 build - "npm run build": the TypeScript in src/ compiled into web/js/, the JavaScript that the pages load
 unit test - a test that Node runs on the code alone, in tests/unit/
 browser test - a test that opens the website in Chromium with Playwright, in tests/browser/

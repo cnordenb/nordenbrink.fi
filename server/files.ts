@@ -20,8 +20,8 @@ const types: Readonly<Record<string, string>> = {
 };
 
 const pageHeaders = {
-  "Content-Security-Policy": "default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; "
-    + "form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "Content-Security-Policy": "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; "
+    + "object-src 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Cache-Control": "no-cache",

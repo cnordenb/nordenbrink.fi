@@ -1,8 +1,12 @@
-import { commitCount, type Share, type Week } from "./overview.ts";
+import { contributions, levels, months, weekday, type Calendar, type Day } from "./calendar.ts";
+import type { Share } from "./overview.ts";
 
 const svgNs = "http://www.w3.org/2000/svg";
-
-export const colours = 8;
+const cell = 10;
+const pitch = 13;
+const left = 30;
+const top = 18;
+const dayNames: readonly (readonly [number, string])[] = [[1, "Mon"], [3, "Wed"], [5, "Fri"]];
 
 export function percent(fraction: number): string {
   return `${Math.round(fraction * 100)}%`;
@@ -12,11 +16,10 @@ export function shareName(share: Share): string {
   return `${share.language} ${percent(share.fraction)}`;
 }
 
-function chart(viewBox: string, label: string): SVGSVGElement {
+function chart(viewBox: string): SVGSVGElement {
   const drawn = document.createElementNS(svgNs, "svg");
   drawn.setAttribute("viewBox", viewBox);
   drawn.setAttribute("role", "img");
-  drawn.setAttribute("aria-label", label);
   return drawn;
 }
 
@@ -35,14 +38,14 @@ function point(turn: number): string {
 }
 
 function slice(share: Share, start: number, index: number): SVGElement {
-  const colour = `c${index % colours}`;
-  if (share.fraction >= 1) return shape("circle", { class: colour, r: "1" }, shareName(share));
+  if (share.fraction >= 1) return shape("circle", { class: `c${index}`, r: "1" }, shareName(share));
   const arc = `A1 1 0 ${share.fraction > 0.5 ? 1 : 0} 1 ${point(start + share.fraction)}`;
-  return shape("path", { class: colour, d: `M0 0L${point(start)}${arc}Z` }, shareName(share));
+  return shape("path", { class: `c${index}`, d: `M0 0L${point(start)}${arc}Z` }, shareName(share));
 }
 
 export function pieChart(shares: readonly Share[]): SVGSVGElement {
-  const drawn = chart("-1 -1 2 2", `Languages: ${shares.map(shareName).join(", ")}`);
+  const drawn = chart("-1 -1 2 2");
+  drawn.setAttribute("aria-label", `Languages: ${shares.map(shareName).join(", ")}`);
   let start = 0;
   shares.forEach((share, index) => {
     drawn.append(slice(share, start, index));
@@ -51,14 +54,28 @@ export function pieChart(shares: readonly Share[]): SVGSVGElement {
   return drawn;
 }
 
-export function barChart(weeks: readonly Week[], label: string): SVGSVGElement {
-  const most = Math.max(1, ...weeks.map((week) => week.commits));
-  const drawn = chart(`0 0 ${weeks.length * 10} 100`, label);
-  drawn.setAttribute("preserveAspectRatio", "none");
-  weeks.forEach((week, index) => {
-    const height = (week.commits / most) * 96;
-    const bar = { x: String(index * 10 + 1), y: String(100 - height), width: "8", height: String(height) };
-    drawn.append(shape("rect", bar, `Week from ${week.start}: ${commitCount(week.commits)}`));
-  });
+function label(text: string, x: number, y: number): SVGTextElement {
+  const drawn = document.createElementNS(svgNs, "text");
+  drawn.setAttribute("x", String(x));
+  drawn.setAttribute("y", String(y));
+  drawn.textContent = text;
+  return drawn;
+}
+
+function dayCell(day: Day, week: number): SVGElement {
+  const place = { x: String(left + week * pitch), y: String(top + weekday(day) * pitch) };
+  const size = { width: String(cell), height: String(cell), rx: "2" };
+  const level = `g${levels.indexOf(day.contributionLevel)}`;
+  return shape("rect", { ...place, ...size, class: level }, `${contributions(day.contributionCount)} on ${day.date}`);
+}
+
+export function commitGraph(calendar: Calendar, labelledBy: string): SVGSVGElement {
+  const drawn = chart(`0 0 ${left + calendar.weeks.length * pitch} ${top + 7 * pitch}`);
+  drawn.setAttribute("aria-labelledby", labelledBy);
+  drawn.append(
+    ...months(calendar.weeks).map((month) => label(month.name, left + month.week * pitch, top - 6)),
+    ...dayNames.map(([row, name]) => label(name, 0, top + row * pitch + cell - 1)),
+    ...calendar.weeks.flatMap((week, index) => week.contributionDays.map((day) => dayCell(day, index))),
+  );
   return drawn;
 }

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { klocStats, languageShares, weeklyCommits } from "../../src/portfolio/overview.ts";
+import { klocStats, languageShares } from "../../src/portfolio/overview.ts";
+import { percent } from "../../src/portfolio/charts.ts";
 import type { Project } from "../../src/portfolio/catalogue.ts";
 
 function project(name: string, languages: Record<string, number>): Project {
@@ -14,10 +15,6 @@ const projects = [
   project("passgen", { TypeScript: 1000 }),
 ];
 
-function push(day: string, size: number): unknown {
-  return { type: "PushEvent", created_at: `${day}T10:00:00Z`, payload: { size } };
-}
-
 test("Test 8: each language's share of the pie is its lines out of all lines, largest first", () => {
   assert.deepEqual(languageShares(projects), [
     { language: "TypeScript", lines: 6000, fraction: 0.5 },
@@ -30,17 +27,12 @@ test("Test 9: the stats are the total KLOC and the average KLOC per project", ()
   assert.deepEqual(klocStats(projects), { total: 12, average: 4 });
 });
 
-test("Test 10: the commit graph counts each push's commits, or one without a count, in the week it was made", () => {
-  const events = [
-    push("2026-11-09", 3),
-    { type: "WatchEvent", created_at: "2026-11-08T10:00:00Z", payload: {} },
-    push("2026-11-03", 2),
-    { type: "PushEvent", created_at: "2026-10-21T10:00:00Z", payload: {} },
-    push("2026-10-20", 1),
-  ];
-  assert.deepEqual(weeklyCommits(events, "2026-11-10", 3), [
-    { start: "2026-10-21", commits: 1 },
-    { start: "2026-10-28", commits: 2 },
-    { start: "2026-11-04", commits: 3 },
+test("Test 10: the pie names six languages, or five and the rest together as Other", () => {
+  const six = { A: 700, B: 600, C: 500, D: 400, E: 300, F: 200 };
+  const slices = (languages: Record<string, number>) => languageShares([project("polyglot", languages)])
+    .map((share) => `${share.language} ${share.lines} ${percent(share.fraction)}`);
+  assert.deepEqual([slices(six), slices({ ...six, G: 100 })], [
+    ["A 700 26%", "B 600 22%", "C 500 19%", "D 400 15%", "E 300 11%", "F 200 7%"],
+    ["A 700 25%", "B 600 21%", "C 500 18%", "D 400 14%", "E 300 11%", "Other 300 11%"],
   ]);
 });

@@ -1,8 +1,8 @@
 .contact {
+  --accent: var(--text);
+  --tint: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: clamp(0.25rem, 2vmin, 1.25rem);
-  padding: clamp(0.5rem, 3vmin, 2rem) 1rem;
 }
 
 .contact-main {
@@ -10,64 +10,69 @@
   flex: 1;
   flex-direction: column;
   width: 100%;
-  max-width: 40rem;
-  max-height: 40rem;
+  max-width: calc(32rem + 2 * var(--pad));
   min-height: 0;
   margin-inline: auto;
+  padding: clamp(0.5rem, 3vh, 1.5rem) var(--pad);
 }
 
-.contact-main h2 {
-  margin: 0;
-  font-size: clamp(1.1rem, 2vmin + 0.8rem, 1.6rem);
+.lede {
+  margin: 0 0 clamp(0.75rem, 4vh, 1.75rem);
+  color: var(--muted);
+  font-size: min(1rem, 3.4vw);
+  white-space: nowrap;
 }
 
-.lead {
-  margin: 0 0 clamp(0.25rem, 1.5vmin, 1rem);
+.lede a {
+  color: var(--text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .contact-form {
-  display: grid;
-  flex: 1;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: clamp(0.25rem, 1.5vmin, 1rem);
-  min-height: 0;
-}
-
-@media (min-width: 34rem) {
-  .contact-form {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-
-  .message,
-  .send {
-    grid-column: 1 / -1;
-  }
-}
-
-.field {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: clamp(0.5rem, 2vh, 0.875rem);
   min-height: 0;
-  font-weight: 600;
+}
+
+.contact-form label {
+  display: flex;
+  flex-direction: column;
 }
 
 .contact-form input,
 .contact-form textarea {
   width: 100%;
-  min-height: 44px;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid var(--line);
-  border-radius: 0.4rem;
+  min-height: 3.25rem;
+  padding: 0.8125rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
-  font: inherit;
-  font-weight: 400;
+  font: 1rem/1.5 var(--sans);
+  appearance: none;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.contact-form ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.message {
+  flex: 0 1 8rem;
+  min-height: 2.75rem;
 }
 
 .message textarea {
   flex: 1;
+  min-height: 2.75rem;
   resize: none;
 }
 
@@ -96,4 +101,29 @@
 
 .status.is-error {
   color: var(--error);
+}
+
+.brand {
+  width: 1em;
+  height: 1em;
+  margin-left: 0.375em;
+  vertical-align: -0.125em;
+}
+
+@media (max-width: 30rem) {
+  .send .button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-height: 30rem) {
+  .contact-form input,
+  .contact-form textarea,
+  .send .button {
+    min-height: 2.75rem;
+  }
+
+  .contact-form input {
+    padding-block: 0.5rem;
+  }
 }

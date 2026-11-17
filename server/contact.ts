@@ -1,7 +1,15 @@
 export type Mail = {
   readonly name: string;
-  readonly email: string;
+  readonly email: string | null;
   readonly text: string;
+};
+
+export type Send = (mail: Mail) => Promise<boolean>;
+
+export type MailConfig = {
+  readonly apiKey: string;
+  readonly to: string;
+  readonly from: string;
 };
 
 export type Contact =
@@ -34,7 +42,7 @@ function readJson(body: string): Fields | null {
 }
 
 function incomplete(mail: Mail): boolean {
-  return [mail.name, mail.email, mail.text].includes("");
+  return [mail.name, mail.text].includes("");
 }
 
 function badName(mail: Mail): boolean {
@@ -42,16 +50,16 @@ function badName(mail: Mail): boolean {
 }
 
 function badEmail(mail: Mail): boolean {
-  return !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(mail.email);
+  return mail.email !== null && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(mail.email);
 }
 
 function tooLong(mail: Mail): boolean {
-  return [mail.name.length - limits.name, mail.email.length - limits.email, mail.text.length - limits.text]
+  return [mail.name.length - limits.name, (mail.email ?? "").length - limits.email, mail.text.length - limits.text]
     .some((over) => over > 0);
 }
 
 const problems: readonly (readonly [(mail: Mail) => boolean, string])[] = [
-  [incomplete, "Please fill in every field."],
+  [incomplete, "Please write your name and a message."],
   [badName, "Please write your name without line breaks or angle brackets."],
   [badEmail, "Please give a valid email address."],
   [tooLong, "The message is too long."],
@@ -65,7 +73,7 @@ export function parseContact(body: string): Contact {
   const data = readJson(body);
   if (data === null) return invalid("The message could not be read.");
   if (field(data, "website")) return { kind: "trap" };
-  const mail = { name: field(data, "name"), email: field(data, "email"), text: field(data, "message") };
+  const mail = { name: field(data, "name"), email: field(data, "email") || null, text: field(data, "message") };
   const error = check(mail);
   return error === null ? { kind: "mail", mail } : invalid(error);
 }
@@ -78,5 +86,32 @@ export function createLimiter(windowMs: number, max: number): Limiter {
     recent.push(now);
     hits.set(key, recent);
     return recent.length > max;
+  };
+}
+
+function sender(mail: Mail): string {
+  return mail.email === null ? mail.name : `${mail.name} <${mail.email}>`;
+}
+
+export function resendMailer(config: MailConfig): Send {
+  return async (mail) => {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: config.from,
+          to: config.to,
+          ...(mail.email === null ? {} : { reply_to: sender(mail) }),
+          subject: `Contact form: ${mail.name}`,
+          text: `From: ${sender(mail)}\n\n${mail.text}`,
+        }),
+      });
+      if (!response.ok) console.error("Resend refused the message:", response.status, await response.text());
+      return response.ok;
+    } catch (error) {
+      console.error("The message could not be sent:", error);
+      return false;
+    }
   };
 }

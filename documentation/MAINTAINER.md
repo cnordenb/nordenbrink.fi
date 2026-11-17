@@ -42,7 +42,7 @@ about ten minutes.
    `updated` is the date of the project's last commit (`git log -1 --format=%cs`). `languages` holds the counts of
    step 1. Spell a tag the same way in every project, such as `Node.js`, or the filters list it twice.
 3. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
-   Test 57 fails, its message names the project and the field, such as
+   Test 61 fails, its message names the project and the field, such as
    `projects.json: project 27: updated must be a date as YYYY-MM-DD`: mend that field and run it again.
 4. **Look at the page.** Run `npm start` and open http://127.0.0.1:3000/portfolio/. The project is in the list, and in
    the Overview tab its languages are in the pie chart. Stop the server with Ctrl+C.
@@ -53,20 +53,20 @@ about ten minutes.
 The website is three pages in `web/`, each a folder with its own `index.html` (Rule 32): the landing page at `/`, the
 portfolio page at `/portfolio/` and the contact page at `/contact/`. Each page loads `site.css`, its own style sheet
 and one script. The scripts are TypeScript in `src/`, which the build compiles into `web/js/`; nothing else is
-bundled, and there is no framework. The server, `server/main.ts`, serves `web/` and takes the contact form's messages.
-Node runs its TypeScript as it is, without a build.
+bundled, and there is no framework. The server, `server/main.ts`, serves `web/`, takes the contact form's messages and
+fetches the commit graph from GitHub. Node runs its TypeScript as it is, without a build.
 
 ### Files and folders
 
 | File or folder | What it holds |
 | --- | --- |
-| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the header and tagline, the buttons), `landing.css` and `logo.svg`. |
-| `web/portfolio/` | The portfolio page, its style sheet and the catalogue, `projects.json`. |
-| `web/contact/` | The contact page and its style sheet. |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout) and `logo.svg` (the logo, which every page draws, and the icon in the browser's tab). |
+| `web/portfolio/` | The portfolio page, its style sheet, the catalogue `projects.json`, and `github.svg`, GitHub's mark. |
+| `web/contact/` | The contact page, its style sheet, and `linkedin.svg`, LinkedIn's mark. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
 | `src/` | The pages' TypeScript: `landing.ts` (the intro line), `contact-form.ts` (sends the contact form), `fields.ts` (reads a field of outside JSON) and `tsconfig.web.json`, the build's settings. |
-| `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (shares, KLOC, commits per week), `charts.ts` (the SVG charts) and `portfolio.ts`, which ties them to the page. |
-| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address), `mailer.ts` (sends it with Resend), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
+| `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart and the commit graph, in SVG) and `portfolio.ts`, which ties them to the page. |
+| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.ts` (fetches the commit graph from GitHub, at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
 | `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `package.json`, `package-lock.json` | The commands `npm run ...` runs, and the exact versions of the tools: TypeScript, Playwright, c8. |
@@ -91,32 +91,61 @@ flowchart LR
   portfolioTs --> browseTs["browse.ts"]
   portfolioTs --> overviewTs["overview.ts"]
   portfolioTs --> chartsTs["charts.ts"]
-  portfolioTs -- "events" --> github["GitHub API"]
+  portfolioTs --> calendarTs["calendar.ts"]
+  portfolioTs -- "GET /api/commit-graph" --> appTs["server/app.ts"]
   contactPage["web/contact/index.html"] --> contactTs["src/contact-form.ts"]
-  contactTs -- "POST /api/contact" --> appTs["server/app.ts"]
+  contactTs -- "POST /api/contact" --> appTs
   mainTs["server/main.ts"] --> appTs
-  appTs --> contactCheck["server/contact.ts"]
   appTs --> filesTs["server/files.ts"]
-  mainTs --> mailerTs["server/mailer.ts"]
-  mailerTs --> resend["Resend"]
+  appTs --> contactCheck["server/contact.ts"]
+  contactCheck --> resend["Resend"]
+  appTs --> githubTs["server/github.ts"]
+  githubTs --> github["GitHub API"]
+  githubTs --> calendarTs
 ```
 
 ### The pages
 
 - **Colours.** `web/site.css` names every colour once, as `--bg`, `--text`, `--accent` and so on, and names them again
   under `@media (prefers-color-scheme: dark)`. So the device chooses light or dark mode (Rule 31); change a colour in
-  both places. The colours meet WCAG 2.2 AAA contrast, 7 to 1 for text.
-- **No scrolling.** The landing and contact pages must fit every screen (Rule 29). Their sizes use `clamp()` with
-  `vmin`, so they shrink on a short screen, such as a phone on its side. Test 54 tries five screen sizes.
-- **The intro line's words** are in the `data-words` attribute of `web/index.html`, and the first of them is also
-  written in the line itself. `src/landing.ts` fades the word out every 3 seconds (`showMs`), changes it, and fades it
-  in; the fade itself is the `transition` in `web/landing.css`. A device set to reduce motion sees the first word only.
-- **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). The logo
-  is most of it, about 8 kB. Test 40 measures it.
+  both places. All three pages use them. `web/portfolio/portfolio.css` adds the commit graph's four greens, `--g1` to
+  `--g4`, which are GitHub's own, and the pie's six colours, `.c0` to `.c5`. The contact page sets `--accent` to the
+  text's colour, so its button and the border of the field being typed in are drawn in it. Every text must meet
+  WCAG 2.2 AA contrast against what is behind it, as `.github/ACCESSIBILITY.md` asks: 4.5 to 1, or 3 to 1 for large
+  text. Check a new colour in both modes, and on hover too: the Portfolio button's hover tint, `--tint`, changes the
+  background behind its label.
+- **The top bar** is `<header class="top-bar">` on every page, styled in `web/site.css`. On the landing page it holds
+  the header, "Carl Nordenbrink"; on the contact and portfolio pages, the logo at the left, a link named "Home" to the
+  landing page, and the page's title, `<h1 class="page-title">`, at the centre. On screens less than 30rem (480 px)
+  tall, it is lower. The landing page's `<footer class="bottom-bar">` holds the tagline; the contact page's, the link
+  to LinkedIn.
+- **Links out of the website**, to LinkedIn and GitHub, have the class `out`: `site.css` puts "↗" after them, and each
+  has a hidden "(opens in a new tab)" for screen readers, as they open in a new tab. The portfolio page's project links
+  say the same through `aria-describedby="new-tab"`.
+- **The contact form** names each field by its placeholder, "Your name (required)" and so on; the same words are in a
+  hidden `<span class="sr">` in each `<label>`, so screen readers read them too. The email is optional.
+- **The landing page's middle** is the grid `.centre` in `web/landing.css`, three rows over the whole screen: the
+  logo at the foot of the first, the intro line in the second and the buttons at the top of the third. The two outer
+  rows are always as tall as each other, so the intro line stays at the centre of the screen (Req. 6).
+- **The logo** is kept once, in `web/logo.svg`, as the symbol `#logo`: the path `#mono` drawn first in white with a
+  thick outline, then over it in the colour of whatever draws it. Each page draws it with
+  `<svg viewBox="0 0 540 540"><use href="logo.svg#logo"/></svg>` (`../logo.svg` from a folder), in `--navy` through
+  `fill: currentColor`, so it changes with light and dark mode. The file draws it in navy too, as the icon in the
+  browser's tab.
+- **No scrolling.** The landing and contact pages must fit every screen (Rule 29). The contact page's message box
+  shrinks to fit, and the intro line's size follows the screen's width. Test 58 tries five screen sizes.
+- **The intro line's words** are the `<span>`s inside `<span class="words">` in `web/index.html`. The word shown has
+  the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from the
+  word shown, and when that word has faded out, gives `on` to the next. The fade itself is the `transition` in
+  `web/landing.css`. All the words share one cell of a grid, aligned right, so the line keeps the width of the longest
+  word and does not move. To add a word, add a `<span>`. A device set to reduce motion sees the first word only.
+- **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). It is about
+  3.4 kB, `logo.svg` included. Test 42 measures it.
 
 ### The catalogue
 
-`web/portfolio/projects.json` holds `account`, the GitHub account of the commit graph, and `projects`. Each project's
+`web/portfolio/projects.json` holds `account`, the GitHub account of the commit graph, which the server reads when it
+starts, and `projects`. Each project's
 `languages` counts its lines of code for each language: the KLOC are those counts in thousands. `catalogue.ts` checks
 the file when the page loads; a wrong field stops the page with "The projects could not be loaded.", and the
 browser's console names the field.
@@ -125,16 +154,32 @@ browser's console names the field.
   `Node.js`, `pyth` finds `Python`. Case does not matter.
 - **Filters** keep a project that has any chosen tag of a kind, and that for every kind something is chosen in: Python
   or TypeScript, and Node.js.
-- **The commit graph** asks GitHub for the account's public events, three pages of 100, when Overview is first opened,
-  and again every 5 minutes. Each push counts its commits, or one where GitHub does not say how many. GitHub allows
-  60 such requests an hour for each visitor.
+- **The pie chart** names the five languages with the most lines and puts the rest together as "Other", so that no two
+  slices share a colour; with six languages or fewer, it names them all (`slices` in `overview.ts`).
+- **The commit graph** is GitHub's contribution graph of the account, as on its profile: a square for each day of the
+  last year, a column for each week from Sunday at the top, in GitHub's five shades of green. GitHub chooses each
+  day's shade, by how many contributions it has: commits, pull requests, issues and reviews. The page asks the
+  website's server for it, at `/api/commit-graph`, when Overview is first opened and again every 5 minutes. The
+  server reads it at most once an hour (`hourly` in `server/github.ts`) from the page that GitHub's profile draws it
+  from, `https://github.com/users/<account>/contributions`, which needs no token. From each day's square there it takes
+  the date and the shade, from the hidden text beside it the count, such as "3 contributions on November 23rd.", and
+  `calendar.ts` checks what it found. While GitHub cannot be reached, the server keeps the last graph it read.
 
 ### The server
 
-`npm start` builds the pages and serves them at http://127.0.0.1:3000/. To send the contact form's messages, copy
+`npm start` builds the pages and serves them at http://127.0.0.1:3000/. Open the website there, not as files nor
+through a server of files only, such as VS Code's Live Server: the commit graph and the contact form ask this server,
+which those do not run, and they say they could not load or send. To send the contact form's messages, copy
 `server/.env.example` to `server/.env` and fill in `RESEND_API_KEY` (from resend.com), `MAIL_TO` (where messages go)
 and `MAIL_FROM` (a sender on a domain Resend has verified). Without them the form answers "The contact form is not set
 up yet." Git leaves `server/.env` out; never commit it.
+
+The commit graph needs no setting. If the Overview tab says "The commits could not be loaded from GitHub.", the
+server's console says why. `GitHub answered 404.` means that GitHub has no such account: check `account` in
+`projects.json`. `The commit graph has no weeks.` (or days, date, count, level) means that GitHub has changed its page:
+open
+`https://github.com/users/<account>/contributions` in a browser, see how a day is written there now, and change
+`server/github.ts` and the page in Test 21 (`githubPage` in `tests/unit/server.test.ts`) to match.
 
 On a server on the internet, run it behind a web server such as nginx that forwards to `127.0.0.1:3000`. The server
 limits each address to 5 messages in 10 minutes. It takes the address from the last entry of `X-Forwarded-For`, so the
@@ -148,11 +193,12 @@ Run all the tests with `npm test`. GitHub runs them on every push and pull reque
 repository's **Actions** tab means they all passed. `npm test` runs, in order:
 
 1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
-2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 19.
-3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 20 to 56. Playwright builds the pages, starts
-   the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue and
+2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 22. Those of the server fake Resend's and
    GitHub's answers.
-4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 57 to 60.
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 23 to 60. Playwright builds the pages, starts
+   the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue and
+   commit graph.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 61 to 64.
 
 `TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
 into `coverage/lcov.info`.

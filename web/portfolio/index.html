@@ -12,9 +12,10 @@
 <script type="module" src="../js/portfolio/portfolio.js"></script>
 </head>
 <body class="portfolio-page">
-<header class="bar">
-<a class="home" href="../">Carl Nordenbrink</a>
-<h1>Portfolio</h1>
+<header class="top-bar">
+<a class="home" href="../" aria-label="Home"><svg viewBox="0 0 540 540" aria-hidden="true">
+<use href="../logo.svg#logo"/></svg></a>
+<h1 class="page-title">Portfolio</h1>
 </header>
 <main class="portfolio">
 <div class="tabs" role="tablist" aria-label="Portfolio views">
@@ -40,26 +41,37 @@ tabindex="-1">Overview</button>
 </div>
 <p class="count" id="count" aria-live="polite"></p>
 <ul class="projects" id="projects" tabindex="0" aria-label="Projects"></ul>
+<span id="new-tab" hidden>Opens in a new tab</span>
 </section>
 <section class="panel overview" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"
 hidden>
-<figure class="languages">
+<div class="stats">
+<figure class="card">
 <figcaption>Languages</figcaption>
+<div class="languages">
 <div class="pie" id="pie"></div>
 <ul class="legend" id="legend"></ul>
+</div>
 </figure>
-<table class="stats">
+<div class="card">
+<table class="size">
 <caption>Size</caption>
 <tbody>
 <tr><th scope="row">Total KLOC</th><td id="total"></td></tr>
 <tr><th scope="row">Average KLOC per project</th><td id="average"></td></tr>
 </tbody>
 </table>
-<figure class="commits">
+</div>
+<figure class="card wide">
 <figcaption>Commits</figcaption>
-<div class="graph" id="graph"></div>
 <p class="graph-status" id="graph-status">Loading the commits from GitHub.</p>
+<div class="graph" id="graph"></div>
+<p class="levels" aria-hidden="true">Less<i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i
+class="g4"></i>More</p>
 </figure>
+</div>
+<p class="foot-link"><a class="out" id="github" href="https://github.com/" target="_blank" rel="noopener">GitHub<span
+class="gh"></span><span class="sr"> (opens in a new tab)</span></a></p>
 </section>
 </main>
 </body>

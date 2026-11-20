@@ -45,15 +45,15 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Rule 33: the guides say `npm ci`, and agents are denied `npm install`**, with `npm i` and `npm add`, which do
   the same, by `.claude/settings.json`.
-  [2026-11-20 07:00:22](DEVLOG/DEVLOG1.md#070022-the-tools-installed-with-npm-ci-only)
+  [2026-11-20 07:00:22](DEVLOG/DEVLOG2.md#070022-the-tools-installed-with-npm-ci-only)
 - **Rule 33 is checked by `check-rules.sh`**: a line that names `npm install`, `npm i` or `npm add` fails (Rule 33)
   unless it names Rule 33 too. The log and `.claude/settings.json` are not searched.
-  [2026-11-20 07:04:28](DEVLOG/DEVLOG1.md#070428-rule-33-checked-by-the-script-and-a-way-to-change-a-tools-version)
+  [2026-11-20 07:04:28](DEVLOG/DEVLOG2.md#070428-rule-33-checked-by-the-script-and-a-way-to-change-a-tools-version)
 - **Rule 33 forbids `npm install` in every form**, also with `--package-lock-only` (Rule 33). A tool's version is
   changed in `package.json`, then `npm update` with the tool's name and `--package-lock-only`, then `npm ci`.
   Replaced: `npm update` without the tool's name, which also moves packages the other tools depend on.
-  [2026-11-20 07:04:28](DEVLOG/DEVLOG1.md#070428-rule-33-checked-by-the-script-and-a-way-to-change-a-tools-version)
-  [2026-11-20 07:08:31](DEVLOG/DEVLOG1.md#070831-a-tools-version-changed-by-the-tools-name-tried-on-the-project)
+  [2026-11-20 07:04:28](DEVLOG/DEVLOG2.md#070428-rule-33-checked-by-the-script-and-a-way-to-change-a-tools-version)
+  [2026-11-20 07:08:31](DEVLOG/DEVLOG2.md#070831-a-tools-version-changed-by-the-tools-name-tried-on-the-project)
 
 ## Requirements, and how they are read
 
@@ -71,38 +71,45 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
 - **The landing page's background has the rain**, though no requirement asks for it yet: green signs lit by falling
   light, drawn by `src/rain.ts`, and none for a device set to reduce motion.
-  [2026-11-20 07:18:31](DEVLOG/DEVLOG1.md#071831-rain-in-the-landing-pages-background)
+  [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
 - **The rain is never drawn behind text, the logo or a button**, so every text keeps its AA contrast, and it fades
   within three signs of them.
-  [2026-11-20 07:18:31](DEVLOG/DEVLOG1.md#071831-rain-in-the-landing-pages-background)
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The rain is made to look as that of github.com/Rezmason/matrix, the reference**: signs standing still in a
   grid, lit by waves of light that fall down the columns, each wave with a pale tip; and the reference's glyphs,
-  colours, glow, size and speed. A sign is 24 px, and a screen has at most 80 along its longer side. Replaced:
-  signs of 32 px, with light at half the reference's speed; drops that draw signs as they fall, a row every 120 ms.
-  [2026-11-20 07:27:23](DEVLOG/DEVLOG1.md#072723-rain-twice-as-big-and-twice-as-slow)
-  [2026-11-20 07:37:03](DEVLOG/DEVLOG1.md#073703-rain-as-in-rezmasonmatrix-still-signs-lit-by-falling-light)
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  colours, glow and size. A sign is 24 px, and a screen has at most 80 along its longer side. The light falls a
+  fifth slower than the reference's: `fallSpeed` is 0.24, where the reference has 0.3. Replaced: the reference's
+  own speed; signs of 32 px, with light at half the reference's speed; drops that draw signs as they fall, a row
+  every 120 ms.
+  [2026-11-20 07:27:23](DEVLOG/DEVLOG2.md#072723-rain-twice-as-big-and-twice-as-slow)
+  [2026-11-20 07:37:03](DEVLOG/DEVLOG2.md#073703-rain-as-in-rezmasonmatrix-still-signs-lit-by-falling-light)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 14:36:37](DEVLOG/DEVLOG2.md#143637-rain-a-fifth-slower-and-slightly-fainter-than-the-reference)
 - **The rain is drawn with canvas 2D, not with WebGL as the reference is**: the reference's shaders are GLSL and
   its glyphs a PNG texture of 86 kB, which Rule 5 does not allow and Rule 28's 14 kB have no room for. Its glyphs
   are traced into `web/glyphs.svg`, from its texture where its SVG source differs, and its bloom is made as glow
   from five small pictures stretched over the screen. Replaced: no bloom, and the device's own katakana.
-  [2026-11-20 07:37:03](DEVLOG/DEVLOG1.md#073703-rain-as-in-rezmasonmatrix-still-signs-lit-by-falling-light)
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
-- **The rain is at full strength**, as the reference, since it is never behind text. Replaced: half strength, the
-  `opacity` of 0.5.
-  [2026-11-20 07:18:31](DEVLOG/DEVLOG1.md#071831-rain-in-the-landing-pages-background)
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
-- **The rain lies on the website's own background**, `--bg`, in dark mode `#141517`, not on the reference's black.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 07:37:03](DEVLOG/DEVLOG2.md#073703-rain-as-in-rezmasonmatrix-still-signs-lit-by-falling-light)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+- **The rain is slightly fainter than the reference**: `.rain` in `web/landing.css` has an `opacity` of 0.85, in
+  light and dark mode. Replaced: full strength, as the reference; half strength, the `opacity` of 0.5.
+  [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 14:36:37](DEVLOG/DEVLOG2.md#143637-rain-a-fifth-slower-and-slightly-fainter-than-the-reference)
+- **The landing page's background is black in dark mode**, as the reference's: `.landing` in `web/landing.css`
+  sets `--bg` to `#000000` for that page alone. The portfolio and contact pages keep `#141517`, and light mode is
+  not changed. Replaced: the rain on the website's own dark background.
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 14:28:15](DEVLOG/DEVLOG2.md#142815-black-behind-the-rain-in-dark-mode)
 - **In light mode the rain is green ink with a soft green glow**, darker the brighter the reference would be: the
   reference has no light mode.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The rain has no film grain.** The reference's dither is left out, but for what it does to the glow, which ends
   close to the signs.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **Rule 25: no test for the rain** until a requirement asks for it.
-  [2026-11-20 07:18:31](DEVLOG/DEVLOG1.md#071831-rain-in-the-landing-pages-background)
+  [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
 - **Requirement 6: six adjectives.** Maintainable, Accessible, Secure, Tested, Sustainable and Usable, a new one
   every 2.6 seconds, each fading out and in over 0.4 seconds, in one cell aligned right so the line does not move.
   The line ends "by default." with a full stop, as Requirement 6 now says. The word stays when the device asks to
@@ -208,13 +215,13 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **The rain's colours are written as `#rrggbb`** in `web/site.css`: `rain.ts` reads the seven properties that
   start with `--rain` and mixes each level's colour itself.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The rain is drawn less often where drawing is slow**: frames are left out until drawing takes at most a quarter
   of the time, so that a device without a graphics card stays easy to use.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The reference's licence is kept in the glyph sheet**, in the `<desc>` of `web/glyphs.svg`, so that the notice
   goes wherever the glyphs go; it weighs 0.8 kB of Rule 28's 14.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 
 ## Tests
 
@@ -226,7 +233,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **A browser test moves the clock with `fastForward`**, which fires each timer once, and not with `runFor`, which
   runs every frame of the rain and takes seconds: Tests 36 and 37.
-  [2026-11-20 11:29:48](DEVLOG/DEVLOG1.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 
 ## Documents
 

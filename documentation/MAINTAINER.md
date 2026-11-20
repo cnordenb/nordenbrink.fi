@@ -67,7 +67,7 @@ fetches the commit graph from GitHub. Node runs its TypeScript as it is, without
 
 | File or folder | What it holds |
 | --- | --- |
-| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout, and its black background in dark mode), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
 | `web/portfolio/` | The portfolio page, its style sheet, the catalogue `projects.json`, and `github.svg`, GitHub's mark. |
 | `web/contact/` | The contact page, its style sheet, and `linkedin.svg`, LinkedIn's mark. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
@@ -120,9 +120,10 @@ flowchart LR
   both places. All three pages use them. `web/portfolio/portfolio.css` adds the commit graph's four greens, `--g1` to
   `--g4`, which are GitHub's own. The pie's colours are those of the languages, in the catalogue. The contact page
   sets `--accent` to the text's colour, so its button and the border of the field being typed in are drawn in it.
-  Every text must meet WCAG 2.2 AA contrast against what is behind it, as `.github/ACCESSIBILITY.md` asks: 4.5 to 1,
-  or 3 to 1 for large text. Check a new colour in both modes, and on hover too: the Portfolio button's hover tint,
-  `--tint`, changes the background behind its label.
+  The landing page sets `--bg` to black in dark mode, in `web/landing.css`, as the rain's reference has it; the
+  other pages keep the `--bg` of `site.css`. Every text must meet WCAG 2.2 AA contrast against what is behind it,
+  as `.github/ACCESSIBILITY.md` asks: 4.5 to 1, or 3 to 1 for large text. Check a new colour in both modes, and on
+  hover too: the Portfolio button's hover tint, `--tint`, changes the background behind its label.
 - **The top bar** is `<header class="top-bar">` on every page, styled in `web/site.css`. On the landing page it holds
   the header, "Carl Nordenbrink"; on the contact and portfolio pages, the logo at the left, a link named "Home" to the
   landing page, and the page's title, `<h1 class="page-title">`, at the centre. On screens less than 30rem (480 px)
@@ -173,9 +174,11 @@ flowchart LR
   are left out until drawing takes at most a quarter of the time (`maxLoad`).
 - **The rain and the text.** No sign is drawn where the header, the logo, a line of text or a button is, so their
   contrast stays as it was; `landing.ts` names those parts. Within three signs of them (`reach`) the rain fades.
-- **Changing the rain.** Slower or faster: `fallSpeed`. Bigger signs: `minCell`. Longer waves: `raindropLength`.
-  More or less glow: the strengths of `glowLook`. Other colours: the `--rain` colours in `web/site.css`. Then run
-  `npm start` and look at the landing page in light and dark mode; no test looks at the rain.
+- **Changing the rain.** Slower or faster: `fallSpeed`, now 0.24, where the reference has 0.3. Fainter or stronger:
+  the `opacity` of `.rain` in `web/landing.css`, now 0.85. Bigger signs: `minCell`. Longer waves: `raindropLength`.
+  More or less glow: the strengths of `glowLook`. Other colours: the `--rain` colours in `web/site.css`. The black
+  behind the rain in dark mode: `--bg` in `web/landing.css`. Then run `npm start` and look at the landing page in
+  light and dark mode; no test looks at the rain.
 - **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). It is about
   11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 42 measures it.
 

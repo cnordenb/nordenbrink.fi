@@ -150,6 +150,15 @@ check_code() {
   done < <(printf '%s\n' "$all_files" | grep -E "$code_pattern" || true)
 }
 
+check_npm() {
+  local hits
+  hits="$(git grep --untracked -nE 'npm (install|i|add)([^a-z-]|$)' -- . ':!documentation/DEVLOG' \
+    ':!.claude/settings.json' | grep -v 'Rule 33' || true)"
+  [ -z "$hits" ] && return 0
+  fail "Lines that name a forbidden way to install, where only npm ci may be used (Rule 33):"
+  printf '%s\n' "$hits" | indent
+}
+
 run() {
   local before=$errors status
   "$2"
@@ -165,6 +174,7 @@ run "unique file names (Rule 15)" check_names
 run "development log (Rules 16 to 22)" check_devlog
 run "TESTS.md (Rules 5 and 6)" check_tests_doc
 run "lengths of lines and files (Rules 12 and 13)" check_code
+run "tools installed with npm ci only (Rule 33)" check_npm
 if [ "$errors" -gt 0 ]; then
   printf '\n%s failed.\n' "$errors"
   exit 1

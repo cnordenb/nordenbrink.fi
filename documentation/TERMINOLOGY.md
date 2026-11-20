@@ -16,6 +16,15 @@ logo - the monogram CN of nordenbrink.fi/brand/logo.svg, redrawn in one colour a
 icon - the logo in navy, as web/logo.svg draws it, shown in the browser's tab
 intro line - the line "[adjective] software by default.", whose adjective fades into the next every 2.6 s (Req. 6)
 landing page - the page at /: the header, the logo above the intro line, two buttons and the tagline (Req. 2-7)
+glyph - one of the 57 shapes of the code in the film The Matrix: mirrored katakana, digits and marks, e.g. "Z"
+sign - one square of a grid over the screen, showing one glyph, which turns into another about twice a second
+rain - the green signs in the landing page's background, lit by falling light, never behind its text, logo or buttons
+reference - github.com/Rezmason/matrix, whose digital rain the rain is made to look like
+glyph sheet - web/glyphs.svg: the glyphs in one column, as the reference shows them
+tip - the lowest sign of a wave of the rain's light, drawn pale in dark mode and dark in light mode
+level - how brightly a sign of the rain is lit at a moment: 0, dark, to 24, and 25 for a tip
+glow - the soft light around the rain's lit signs, strongest around the brightest
+coat - one of the three drawings the rain is laid from: the signs' cores, their bolder rims, and the glow
 top bar - the top of every page: the header on the landing page, elsewhere the logo as a link home and the page's title
 contact form - the form for a name, an optional email address and a message, which the server mails on (Req. 8)
 contact page - the page at /contact/: the top bar with the title "Contact", the contact form and a link to LinkedIn

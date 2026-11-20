@@ -15,7 +15,7 @@ A portfolio website for a software engineer, with a landing page, a portfolio pa
 You need [Node.js](https://nodejs.org/) 26 or newer. In the project's folder:
 
 ```
-npm install
+npm ci
 npm start
 ```
 
@@ -42,3 +42,8 @@ Development of portfolioshowoff was accelerated with Claude Opus 5.5.
 
 The GitHub mark in `web/portfolio/github.svg` is `mark-github` from GitHub's [Octicons](https://github.com/primer/octicons),
 under the MIT licence.
+
+The rain on the landing page is made to look like the digital rain of
+[Rezmason/matrix](https://github.com/Rezmason/matrix), under the MIT licence: its glyphs, in `web/glyphs.svg`, are
+traced from that project's texture and SVG source, and its light, colours and glow follow that project's shaders.
+The licence's notice is kept in `web/glyphs.svg`.

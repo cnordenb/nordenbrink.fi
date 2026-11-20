@@ -1,3 +1,5 @@
+import { rain } from "./rain.ts";
+
 const turnMs = 2600;
 
 function rotate(words: readonly HTMLElement[]): void {
@@ -13,4 +15,8 @@ function rotate(words: readonly HTMLElement[]): void {
 }
 
 const words = [...document.querySelectorAll<HTMLElement>(".words > span")];
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) rotate(words);
+const canvas = document.querySelector("canvas");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  rotate(words);
+  if (canvas !== null) rain(canvas, [...document.querySelectorAll("h1, p, a, .logo")]);
+}

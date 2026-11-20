@@ -36,6 +36,14 @@
       "PowerShell(*gh* pr create*)",
       "PowerShell(*gh* pr merge*)",
       "PowerShell(*gh* api *pulls*)",
+      "Bash(*npm install*)",
+      "Bash(*npm i)",
+      "Bash(*npm i *)",
+      "Bash(*npm add*)",
+      "PowerShell(*npm install*)",
+      "PowerShell(*npm i)",
+      "PowerShell(*npm i *)",
+      "PowerShell(*npm add*)",
       "Edit(/documentation/REQUIREMENTS.md)"
     ]
   }

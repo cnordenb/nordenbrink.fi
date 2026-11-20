@@ -73,7 +73,7 @@ test("Test 35: the intro line is above the two buttons", async ({ page }) => {
 test("Test 36: the intro line's word turns into the next word of the list", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
-  await page.clock.runFor(3000);
+  await page.clock.fastForward(3000);
   await expect(page.getByText("software by default"))
     .toHaveText("Accessible software by default.", { useInnerText: true });
 });
@@ -82,7 +82,7 @@ test("Test 37: the intro line's word fades out before it turns", async ({ page }
   await page.clock.install();
   await page.goto("/");
   const word = page.getByText("Maintainable", { exact: true });
-  await page.clock.runFor(2600);
+  await page.clock.fastForward(2600);
   const fading = () => word.evaluate((element) => {
     const opacity = Number(getComputedStyle(element).opacity);
     return opacity > 0 && opacity < 1;

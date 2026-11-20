@@ -14,7 +14,7 @@
 
 You need Node.js 26 or newer, Git (on Windows, Git Bash), and a clone of the project you add. The project must be a
 public repository of the account in `projects.json`, and not a fork: the website shows anyone its name, description
-and code. Once, in the project's folder, run `npm install` and then `npx playwright install chromium`, which fetches
+and code. Once, in the project's folder, run `npm ci` and then `npx playwright install chromium`, which fetches
 the browser the tests use. It takes about ten minutes.
 
 1. **Count the project's lines.** In Git Bash, in the folder of the project you add, count the lines that are not blank,
@@ -67,11 +67,11 @@ fetches the commit graph from GitHub. Node runs its TypeScript as it is, without
 
 | File or folder | What it holds |
 | --- | --- |
-| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout) and `logo.svg` (the logo, which every page draws, and the icon in the browser's tab). |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
 | `web/portfolio/` | The portfolio page, its style sheet, the catalogue `projects.json`, and `github.svg`, GitHub's mark. |
 | `web/contact/` | The contact page, its style sheet, and `linkedin.svg`, LinkedIn's mark. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
-| `src/` | The pages' TypeScript: `landing.ts` (the intro line), `contact-form.ts` (sends the contact form), `fields.ts` (reads a field of outside JSON) and `tsconfig.web.json`, the build's settings. |
+| `src/` | The pages' TypeScript: `landing.ts` (the intro line), `rain.ts` (the rain), `contact-form.ts` (sends the contact form), `fields.ts` (reads a field of outside JSON) and `tsconfig.web.json`, the build's settings. |
 | `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart and the commit graph, in SVG) and `portfolio.ts`, which ties them to the page. |
 | `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.ts` (fetches the commit graph from GitHub, at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
 | `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
@@ -93,6 +93,8 @@ fetches the commit graph from GitHub. Node runs its TypeScript as it is, without
 ```mermaid
 flowchart LR
   landing["web/index.html"] --> landingTs["src/landing.ts"]
+  landingTs --> rainTs["src/rain.ts"]
+  rainTs --> glyphs["web/glyphs.svg"]
   portfolioPage["web/portfolio/index.html"] --> portfolioTs["src/portfolio/portfolio.ts"]
   portfolioTs --> catalogueTs["catalogue.ts"]
   portfolioTs --> browseTs["browse.ts"]
@@ -146,8 +148,36 @@ flowchart LR
   word shown, and when that word has faded out, gives `on` to the next. The fade itself is the `transition` in
   `web/landing.css`. All the words share one cell of a grid, aligned right, so the line keeps the width of the longest
   word and does not move. To add a word, add a `<span>`. A device set to reduce motion sees the first word only.
+- **The rain** is drawn by `src/rain.ts` on `<canvas class="rain">`, which lies behind everything else on the landing
+  page. It is made to look as the reference, github.com/Rezmason/matrix: the signs stand still in a grid, and only
+  light falls. A sign is a square of 24 px (`minCell`); a screen whose longer side is over 1920 px gets bigger
+  signs, never more than 80 along that side (`maxColumns`). `light` gives each sign its light at a moment: down
+  every column runs a wave, brightest at its lower end and fading upwards, at a speed (`fallSpeed`) and a start of
+  the column's own. `hue` turns the light into a level, 0 to 24; the lowest sign of a wave is the tip, level 25.
+  Each sign turns into another glyph about every half second (`cycleSpeed`). A device set to reduce motion gets no
+  rain.
+- **The rain's glyphs** are in `web/glyphs.svg`, the glyph sheet: one path that draws the 57 glyphs in one column,
+  each in a square of 640 units, already mirrored. Its `<desc>` holds the reference's licence; keep it.
+- **The rain's coats.** Every frame, `paint` lays the rain from three coats: the cores of the signs, their rims,
+  which are the same glyphs drawn bolder and fainter, and the glow. A coat's look (`signLooks`, `glowLook`) lists
+  stops, as a gradient does: from which level on which colour, and how strongly it is drawn. The colours are the
+  seven that start with `--rain` in `web/site.css`, one set for light and one for dark mode; the script reads
+  them, so each must be written as `#rrggbb`. The glow is drawn small, 7 pixels a sign (`glowPitch`), and stretched
+  over the screen, which makes it soft; `halo` adds four more layers of it, each half as big as the one before
+  and so twice as blurred, as strongly as `glowShares` says. `cutFaint` first drops what is faint from each layer,
+  so that only bright signs glow: a higher `cutGain` keeps more.
+- **The rain's speed of drawing.** A coat keeps the shapes of all lit signs (`shapes`), where `stamp` changes a
+  sign only when its glyph changes, and colours them with a picture of one pixel a sign (`small`). The canvas has
+  three quarters of the screen's pixels (`sharpness`), as the reference has, and at most 27 a sign (`maxPitch`).
+  It is drawn at every frame of the browser. When drawing is slow, as on a device without a graphics card, frames
+  are left out until drawing takes at most a quarter of the time (`maxLoad`).
+- **The rain and the text.** No sign is drawn where the header, the logo, a line of text or a button is, so their
+  contrast stays as it was; `landing.ts` names those parts. Within three signs of them (`reach`) the rain fades.
+- **Changing the rain.** Slower or faster: `fallSpeed`. Bigger signs: `minCell`. Longer waves: `raindropLength`.
+  More or less glow: the strengths of `glowLook`. Other colours: the `--rain` colours in `web/site.css`. Then run
+  `npm start` and look at the landing page in light and dark mode; no test looks at the rain.
 - **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). It is about
-  3.4 kB, `logo.svg` included. Test 42 measures it.
+  11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 42 measures it.
 
 ### The catalogue
 
@@ -253,6 +283,10 @@ server`; it takes the coverage from `npm run coverage`.
 - No two files with the same name, except `SKILL.md` and `index.html`.
 - No comments in the code. Explain what needs explaining in this guide instead.
 - The landing page stays within 14 kB gzipped, and neither it nor the contact page scrolls.
+- The tools are installed with `npm ci`, never with `npm install` (Rule 33). To change a tool's version, change it in
+  `package.json`, run `npm update` with the tool's name, such as `npm update typescript --package-lock-only`, which
+  brings `package-lock.json` up to date for that tool only, then `npm ci`, then `npm test`. After changing
+  Playwright, `npx playwright install chromium` fetches its browser again.
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.
 - Record what you change, and why, in the last part of `documentation/DEVLOG/`, under the day's date, and list any
   decision in `DECISIONS.md`.

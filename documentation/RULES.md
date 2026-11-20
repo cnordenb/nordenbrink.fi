@@ -77,3 +77,5 @@ Rule 30: UX must be the same for all devices (desktop, phone, tablet).
 Rule 31: The page will automatically decide whether to use dark mode or light mode.
 
 Rule 32: This website is a SPA. Each page has its own index.html.
+
+Rule 33: npm install is strictly forbidden. npm ci may be used instead.

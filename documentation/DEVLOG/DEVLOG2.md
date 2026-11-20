@@ -447,3 +447,128 @@ Part 2 of the development log. It follows [part 1](DEVLOG1.md). The decisions ma
 3. **Earlier questions.** Question 1 of [14:28:15](#142815-black-behind-the-rain-in-dark-mode), the other pages'
    background, and Questions 1 and 3 to 8 of
    [11:29:48](#112948-rain-with-the-references-glyphs-colours-and-glow) are still open.
+
+### 17:41:49: a plan for going live, in DEPLOYMENT.md
+
+#### What changed
+
+- **Why.** A plan and steps were asked for, for putting the website at nordenbrink.fi.
+- **`documentation/DEPLOYMENT.md`**, new: where things stand, the target, the work left in the code, the steps to
+  set the Raspberry Pi up once, to go live, to check and to go back, and seven open questions. No code changed.
+- **What it rests on.** nordenbrink.fi was read: static pages served by nginx on a Raspberry Pi with Linux, behind
+  the tunnel, with more pages than this project has. repo-kloc-counter was read: a web page in JavaScript that
+  counts one total of lines for a repository through GitHub's API. Nothing was run on the Pi.
+- **Answers given while it was written.** The server refreshes the catalogue itself once a day; KLOC come from
+  repo-kloc-counter, changed where it must be; framework and technology tags come from each repository's topics;
+  a commit on `master` goes live through a runner on the Pi; the current contact backend stays; the old pages are
+  not deleted and not linked, and the new page wins where an address is in both.
+- **Tests.** 65, as before; none ran, as only documents changed.
+- **Documents.** `MAINTAINER.md`: the table of files. `TERMINOLOGY.md`: tunnel and runner. `DECISIONS.md`.
+
+#### Not done
+
+- None of the plan is built: the contact page on the current backend, the daily catalogue, the changes to
+  repo-kloc-counter, the deploy job.
+- No step was tried on the Pi; its system, its nginx configuration and its contact backend are not known here.
+
+#### Questions
+
+1. **The plan's own questions** are in `DEPLOYMENT.md`, under Open questions: the contact backend's address and
+   fields, how repo-kloc-counter enters a project of TypeScript only, a requirement for the daily refresh, Rule 14
+   in `server/`, archived repositories, the old `/projects/`, and the Pi itself.
+
+### 17:52:12: server/ exempt from Rule 14, and the plan with the contact server known
+
+#### What changed
+
+- **Rules.** Rule 14 does not apply to `server/` any more: the change to `RULES.md` was asked for. `exempt_folders`
+  in `check-rules.sh` names `server` too, and `MAINTAINER.md` says so under the rules for changing the code.
+- **The contact server** was read in the old website's repository: `contact-server/server.js`, on the Pi in
+  `/opt/contact-server/` as the service `contact-server`, on `127.0.0.1:3000`, reached through nginx's
+  `location /api/`. It takes what the new form sends, at the same address, but refuses a message without an email
+  address. `DEPLOYMENT.md` now says so, gives the new server port 3001, and narrows nginx's rule to `/api/contact`.
+- **The deploy job** in the plan fetches with the token of the run, as the job `checks` does, so it works while
+  the repository is private; the first release fetches the code, and the service starts with it.
+- **Answers.** Of the questions of `DEPLOYMENT.md` at
+  [17:41:49](#174149-a-plan-for-going-live-in-deploymentmd): repo-kloc-counter stays its own project beside this
+  one (2); a requirement was drafted in the plan, to be put into `REQUIREMENTS.md` by hand (3); `server/` is exempt
+  (4); archived repositories are shown (5); the old `/projects/` is left (6); the repository is private until all
+  works (8).
+- **Tests.** 65, as before; none ran, as no code of the website changed. `check-rules.sh` was run.
+- **Documents.** `DEPLOYMENT.md`, `RULES.md`, `MAINTAINER.md`, `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the plan is built, and nothing was tried on the Pi.
+
+#### Questions
+
+1. **The email address.** Should the new contact page ask for it, as the contact server does? Proposal: yes.
+2. **The requirement.** The draft in `DEPLOYMENT.md` waits to be put into `REQUIREMENTS.md`.
+
+### 17:57:17: the plan changes the contact server to take a message without an email address
+
+#### What changed
+
+- **Answers.** Of the questions of
+  [17:52:12](#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known): the new page keeps
+  the email address optional, and the contact server is changed to take a message without one, as it cannot tell
+  a real address from a made-up one (1). The old website's pages are left where they are: the landing page at `/`,
+  the two other pages one folder down, each with its own `index.html`, as nginx serves a page today.
+- **`DEPLOYMENT.md`** has the three changes to `server.js` of the contact server, how to try them, and one open
+  question fewer. No code changed, here or in the contact server.
+- **Tests.** 65, as before; none ran.
+- **Documents.** `DEPLOYMENT.md`, `DECISIONS.md`.
+
+#### Not done
+
+- The contact server is not changed yet; the plan says how.
+
+### 17:59:32: the open questions, gathered to be taken up later
+
+#### What changed
+
+- **Why.** The work is paused; every question still open was asked to be listed in one place.
+- **Nothing else changed.** The questions below are those of today's sections, restated, and links to the older ones.
+
+#### Questions
+
+Going live:
+
+1. **A requirement for the daily refresh.** The draft, number 15, is in `DEPLOYMENT.md` under "The catalogue,
+   refreshed once a day". Is it put into `REQUIREMENTS.md`, or worded otherwise? Without it Rule 25 allows no test.
+2. **The Pi.** What do `uname -m` and `node --version` print there? `aarch64` and `v26` or more are needed.
+
+The rain:
+
+3. **A requirement for the rain.** Proposal: "The landing page's background will show green signs lit by falling
+   light, never behind its text", and then three tests: it is painted, never behind text, none with reduced motion.
+4. **Speed.** A fifth slower than the reference, `fallSpeed` 0.24. Right? Should signs turn into other glyphs less
+   often too, `cycleSpeed` 1.8? Proposal: keep both.
+5. **Strength.** `opacity` 0.85 on `.rain`. Right? Proposal: keep.
+6. **Light mode.** Green ink with a soft glow, which the reference does not have. Proposal: keep.
+7. **Film grain.** The reference has it, the rain does not. Proposal: leave it out.
+8. **Size.** Signs of 24 px on every screen, 17 columns on a phone. Proposal: keep.
+9. **The other pages' background.** Only the landing page is black in dark mode; the portfolio and contact pages
+   keep `#141517`. Proposal: keep.
+10. **The licence in the glyph sheet** weighs 0.8 kB of Rule 28's 14. Proposal: keep it there.
+
+The repository:
+
+11. **`reference.png` and `current.png`** are in Git, in the main folder, which Rule 14 does not allow: 11 files
+    for 8. Proposal: delete both.
+12. **`Carl Nordenbrink — Software Engineer.html`** is a ninth file there without them. Proposal: move or delete it.
+13. **`check-rules.sh`** does not count that file, as Git writes its name in quotes. Proposal: mend `files` in it.
+14. **The Acknowledgements of `README.md`.** Is the line on what the development was accelerated with still right?
+15. **`.github/SECURITY.md`** holds the placeholder for whom to tell of a vulnerability. Which address?
+
+Older, in part 1, not answered since:
+
+16. **Colours not in the file**, and **small shares**: Questions 1 and 2 of
+    [20:56:39](DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours).
+17. **GitHub's page is not an API**: Question 1 of
+    [20:25:12](DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token).
+18. **Requirement 8's wording, commits or contributions, the fields' names, the charts' colours**: Questions 1, 2,
+    4 and 5 of
+    [19:05:30](DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph), and the
+    earlier ones its Question 6 lists.

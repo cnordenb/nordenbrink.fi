@@ -75,7 +75,7 @@ fetches the commit graph from GitHub. Node runs its TypeScript as it is, without
 | `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart and the commit graph, in SVG) and `portfolio.ts`, which ties them to the page. |
 | `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.ts` (fetches the commit graph from GitHub, at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
 | `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, `DEPLOYMENT.md` (the plan and the steps for putting the website at nordenbrink.fi), and the development log in `DEVLOG/`. |
 | `package.json`, `package-lock.json` | The commands `npm run ...` runs, and the exact versions of the tools: TypeScript, Playwright, c8. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
@@ -282,7 +282,7 @@ server`; it takes the coverage from `npm run coverage`.
 
 - TypeScript, CSS and HTML only (Rule 5); data in JSON.
 - No file over 400 lines of code, no function over 60, and no line over 120 characters.
-- No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8.
+- No folder over 7 files, except `documentation/DEVLOG/` and `server/`; the main folder may hold 8.
 - No two files with the same name, except `SKILL.md` and `index.html`.
 - No comments in the code. Explain what needs explaining in this guide instead.
 - The landing page stays within 14 kB gzipped, and neither it nor the contact page scrolls.

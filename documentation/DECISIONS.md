@@ -40,6 +40,8 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 0: no automated job commits.** The commit graph is kept up to date by the server, which asks GitHub for it,
   not by a daily CI job that would commit GitHub's data as a bot.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+- **Rule 14 does not apply to `server/`**, as the rule now says, and `check-rules.sh` leaves the folder out.
+  [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
 - **Rule 25: one check may compare cases of one thing**, as Test 10 compares six languages and seven in one
   assertion, the two sides of where Other begins, and Test 57 a first month with 3 weeks of room and one with 2.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
@@ -199,6 +201,17 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
   [2026-11-17 18:01:50](DEVLOG/DEVLOG1.md#180150-the-landing-pages-colours-at-wcag-22-aa)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+- **Going live is planned in `documentation/DEPLOYMENT.md`**: on the Raspberry Pi, behind nginx and the tunnel.
+  The current contact backend stays and the new contact page sends to it; the old pages stay reachable where the
+  new website has no page of that address; the server refreshes the catalogue once a day, with KLOC from
+  repo-kloc-counter and framework and technology tags from each repository's topics; a commit on `master` goes
+  live through a runner on the Pi once its tests passed. None of it is built yet. The contact server keeps port
+  3000 and `/api/contact`, the new server takes 3001; repo-kloc-counter stays its own project, cloned beside this
+  one on the Pi and loaded from a path in `server/.env`; archived repositories are shown; the old `/projects/` is
+  left as it is. The contact server is changed to take a message without an email address, as the new page sends.
+  [2026-11-20 17:41:49](DEVLOG/DEVLOG2.md#174149-a-plan-for-going-live-in-deploymentmd)
+  [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
+  [2026-11-20 17:57:17](DEVLOG/DEVLOG2.md#175717-the-plan-changes-the-contact-server-to-take-a-message-without-an-email-address)
 - **The server's answers.** `/api/contact` answers `{}` when a message is sent, or `{ error }`; the page reads the
   HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, or `{ error }`. Replaced: an
   answer that carries only `error`.

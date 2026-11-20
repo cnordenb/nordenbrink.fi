@@ -1,4 +1,4 @@
-exempt_folders="documentation/DEVLOG"
+exempt_folders="documentation/DEVLOG server"
 code_pattern='\.(sh|ya?ml|ts|css|html)$'
 
 errors=0

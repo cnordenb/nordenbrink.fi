@@ -1,14 +1,20 @@
+:root {
+  color-scheme: dark;
+}
+
 .landing {
+  --bg: #000000;
+  --rain-dim: #136103;
+  --rain-rim: #64c44a;
+  --rain: #89f76e;
+  --rain-bright: #b2faa0;
+  --rain-tip: #fdfed8;
+  --rain-glow: #32f20a;
+  --rain-tip-glow: #c1ff75;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-}
-
-@media (prefers-color-scheme: dark) {
-  .landing {
-    --bg: #000000;
-  }
 }
 
 .title {

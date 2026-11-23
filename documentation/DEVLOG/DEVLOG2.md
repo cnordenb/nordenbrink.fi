@@ -1,6 +1,7 @@
 # Development log, part 2
 
 - [2026-11-20](#2026-11-20)
+- [2026-11-23](#2026-11-23)
 
 Part 2 of the development log. It follows [part 1](DEVLOG1.md). The decisions made in the log are listed in
 [DECISIONS.md](../DECISIONS.md).
@@ -572,3 +573,303 @@ Older, in part 1, not answered since:
     4 and 5 of
     [19:05:30](DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph), and the
     earlier ones its Question 6 lists.
+
+## 2026-11-23
+
+### 19:59:12: the catalogue read from GitHub, the landing page always dark, the code graph and the email picture
+
+#### What changed
+
+- **Why.** Five changes were asked for: the projects in Browse kept in step with the account's public repositories
+  by themselves, without forks and without Junction2026_Sargas (1); the landing page looking the same whatever
+  mode the device prefers, the rain on black (2); the portfolio page's link to GitHub outside the tabs, where the
+  contact page has LinkedIn's (3); the picture of code per day of the account's profile in Overview (4); a message
+  box that can be made taller, the size it starts at its least and the screen its most, and the email address as
+  a picture, so that it is not gathered as easily (5).
+- **The catalogue (1)** is made by the server, as `DEPLOYMENT.md` planned. `server/sync.ts` reads the account's
+  repositories from GitHub's API once a day, without a token, and leaves out forks and the names in `hidden` of
+  `server/github.json`, the settings, which names Junction2026_Sargas. Name, description, address and last push
+  are GitHub's; framework and technology tags are the repository's topics that the settings spell; the lines are
+  counted by repo-kloc-counter, loaded from the folder `KLOC_COUNTER` names, and only again after a push. The
+  catalogue is served at `/api/catalogue`, where the page now asks, and kept over a restart in the file
+  `CATALOGUE_FILE` names. `web/portfolio/projects.json` is gone; its account, colours and four topic spellings
+  moved to the settings. A language without a colour is drawn in the muted grey and no longer refused.
+- **The counter gives one total** for a repository. Until it counts each language, the total is put under the
+  repository's main language; the server already takes lines by language when the counter gives them.
+- **The landing page (2)** links the dark colours, now in `web/dark.css`, whatever the device prefers, and says
+  `color-scheme: dark`; the other two pages link the same file for dark mode only. The rain's seven colours moved
+  to `web/landing.css`, and its set for light mode was removed. This answers Question 6 of
+  [2026-11-20 17:59:32](#175932-the-open-questions-gathered-to-be-taken-up-later): the rain has no light mode.
+- **The link to GitHub (3)** moved from the foot of Overview to the portfolio page's bottom bar. Measured at five
+  screen sizes, it is where LinkedIn's is on the contact page, to the pixel.
+- **The code graph (4)** is the profile's `profile-card-dark.svg`. The server fetches it from the address in the
+  settings, at most once an hour, and serves it at `/api/code-graph` as a picture that may run no script; Overview
+  shows it under the commit graph. The page does not load it from GitHub, which its Content-Security-Policy forbids.
+- **The message box (5)** is sized in `web/contact/contact.css` alone: it starts at 8rem, cannot be dragged
+  shorter, and stops where the send button would leave the screen.
+- **The email picture (5)**, `web/contact/email.png`, replaces the address written as a link. `npm run email-image`
+  draws it from the contact page itself, in the page's font; in dark mode it is turned to the text's colour. Its
+  alt text says the address in words. No file of the project has the address as text.
+- **Served at once.** `hourly` in `server/github.ts` now serves what the server has and asks GitHub again behind
+  the answer, for the catalogue and both graphs; a visitor waits only when the server has nothing yet.
+- **Names.** Rule 15 allows no second `catalogue.ts` or `settings.json`, so the new files are `server/sync.ts` and
+  `server/github.json`. The checks of outside JSON, shared by the pages and the server, are in `src/fields.ts`.
+- **Tests.** 75, from 65. New: 23 to 28 (the catalogue from GitHub, daily, counted after a push, kept over a
+  restart, lines from the counter; the code graph served), 33 to 35 (the message box's least and most, the email
+  picture) and 67 (the code graph in Overview). Changed: 70 has the link to GitHub among the portfolio page's
+  parts, 71 expects the landing page alone not to change with the mode, 72 reads the settings, 73 allows PNG. The
+  old 23 to 26 are 29 to 32, 27 to 57 are 36 to 66, and 58 to 65 are 68 to 75.
+- **Rule 25.** No requirement words these changes yet; each new test names the requirement its change adds to,
+  8, 13 or 14, or the rule it enforces. See Question 2.
+- **Checked.** All 75 tests pass. Each new or changed test was seen to fail with the code broken; Test 71 then
+  passed with the landing page following the device, as it compared the background only, and now compares the
+  text's colour too. The real catalogue was read once from GitHub with the counter: 13 projects in 34 seconds,
+  and after a restart on the kept file, at once and without a request. The landing page was pictured in light
+  and dark mode with reduced motion: the same, byte for byte. The pages were looked at in both modes. The
+  landing page weighs 11.5 kB.
+- **The tools of ub-mode.** crapper: 143 functions, the highest score 8.1, none at 10 or more. dryer, at 0.8: one
+  pair, the checks of a date and of a time, now one function, `matching`; then none. mutator, on the five changed
+  files of the server and of the checks, against the unit tests: 67 of 101 changes were noticed. It showed that
+  the test of the restart counted the requests to GitHub too early, and that the data of three more could not
+  show a mistake: a clock at zero, two pushes at one time, no repository without a language. All four were
+  mended. Of the 34 left, most swap `??` for `||` where both give the same, 8 change the number in an error's
+  text, and the rest are in the handling of malformed answers, the limit of a message's size and the reading
+  past 100 repositories; see Not done.
+- **Documents.** `TESTS.md`, `MAINTAINER.md`, whose first chapter now adds a project on GitHub, `TERMINOLOGY.md`,
+  `DEPLOYMENT.md`, `DECISIONS.md`, `server/.env.example`.
+- **Rules.** `check-rules.sh` passes but for Rule 14 in the main folder, as before: Questions 11 and 12 of
+  [2026-11-20 17:59:32](#175932-the-open-questions-gathered-to-be-taken-up-later).
+
+#### Not done
+
+- **Lines for each language**: repo-kloc-counter is another project and was not changed. A project's lines are
+  all under one language, so the pie chart and the language tags show each project's main language only.
+- **Topics.** No repository has topics, so no project has a framework or technology tag, and the Filters popup
+  lists languages only. The tags Node.js, npm, CMake and .NET of the old catalogue are not shown until the
+  repositories have the topics `nodejs`, `npm`, `cmake` and `dotnet`.
+- **`REQUIREMENTS.md` and `RULES.md`** were not changed. See Questions 2 and 3.
+- **Seen in Chromium only**, and the code graph and the real catalogue on one desktop screen only.
+- **More than 100 repositories** are read page by page, which no test tries, and no test gives the server
+  malformed answers from GitHub: mutator's survivors there were left, as no requirement asks for those tests.
+- **A first start without the kept file** makes the first visitor to the portfolio page wait about half a minute.
+- **The code graph is not drawn anew for light mode**: the profile's picture is dark.
+- **Rule 14 in the main folder** is still broken by `reference.png`, `current.png` and the saved HTML page.
+
+#### Questions
+
+1. **The profile's own repository is listed as a project**, with 0.0 KLOC and "Config files for my GitHub
+   profile.", as it is public and not a fork. Proposal: add its name to `hidden` in `server/github.json`.
+2. **Requirements.** Is the draft Requirement 15 in `DEPLOYMENT.md` put into `REQUIREMENTS.md`, and are 8 and 14
+   worded again for the message box, the email picture and the code graph? Until then the new tests stand on the
+   reading that what was asked for is tested under the requirement it adds to. Proposal: yes to both.
+3. **Rule 31** says the page decides between dark and light mode by itself; the landing page no longer does.
+   Proposal: word it as "every page but the landing page, which is always dark".
+4. **Lines for each language.** Is repo-kloc-counter changed as `DEPLOYMENT.md` says, under Changes to
+   repo-kloc-counter? Proposal: yes, before going live; until then the pie chart is of main languages.
+5. **Descriptions** are now GitHub's, word for word, and those written for the old catalogue are gone. Proposal:
+   keep, and edit a description on GitHub where it reads badly.
+6. **The email picture has no link**, so the address cannot be clicked or copied, and a screen reader hears it
+   spelled in words. Proposal: keep; the contact form is the way to write.
+7. **The code graph is dark in light mode.** Proposal: keep, as the card has its own dark frame; or have the
+   profile's job draw a light one too, which the page could then choose by mode.
+8. **Question 9 of 2026-11-20 17:59:32**, the other pages' dark background, stays open; nothing changed there.
+
+### 20:21:29: tags from the languages, the counter used as it is, and Rule 31 reworded
+
+#### What changed
+
+- **Why.** The eight questions of the section before this one, 19:59:12, were answered. The numbers in brackets
+  below are theirs.
+- **The profile's repository (1)** is hidden: its name was added to `hidden` in `server/github.json`. The
+  portfolio page lists 12 projects.
+- **Tags (2).** The repositories will get no topics, so topics are no longer read: `frameworks` and `technologies`
+  left the settings and `server/sync.ts`. A project's only tag is the main language GitHub names for it. The page
+  can still search and filter by a framework or technology, as Requirement 10 says, but no project has one. The
+  draft of Requirement 15 in `DEPLOYMENT.md` was worded to that.
+- **Rule 31 (3)** was reworded, as allowed: every page but the landing page decides between dark and light mode by
+  itself, and the landing page is always in dark mode.
+- **The counter (4)** is not to be changed. The server no longer takes lines by language from it, which it never
+  gave: `linesIn` puts the one total under the repository's main language. `DEPLOYMENT.md` no longer plans changes
+  to repo-kloc-counter; its section says how the counter is used as it is.
+- **Descriptions (5)** stay GitHub's, word for word. **The email picture (6)** stays without a link.
+- **The code graph in light mode (7)** was to be looked at first, and the portfolio page did not answer. It had
+  been opened through a server of files only, at port 5500, which answers 404 for `/api/catalogue`: the page then
+  says "The projects could not be loaded." and its tabs do nothing. The website was started with `npm start`, at
+  http://127.0.0.1:3000/, with the counter and the kept file, to be looked at there.
+- **Tests.** 75, as before. Test 23 expects no tag from a topic, and Test 27 a counter that gives a total only;
+  both were seen to fail before the code was changed.
+- **Checked.** All 75 tests pass. The server, started anew on the kept file, answers 12 projects, the
+  profile's repository not among them, and Overview was pictured in light and dark mode with the real code graph.
+  crapper: 142 functions, the highest score 8.1. dryer, at 0.8: nothing. mutator, on `server/sync.ts` against the
+  unit tests: 25 of 37 changes noticed; the 12 left swap `??` for `||` where both give the same, change the
+  number in an error's text, or are in the reading past 100 repositories, which no test tries. `check-rules.sh`
+  passes but for Rule 14 in the main folder.
+- **Documents.** `RULES.md`, `MAINTAINER.md`, whose first chapter lost its two steps on topics, `TERMINOLOGY.md`,
+  which lost the term topic, `TESTS.md`, `DEPLOYMENT.md`, `DECISIONS.md`.
+
+#### Not done
+
+- **`REQUIREMENTS.md`** was not changed: the draft of Requirement 15 waits in `DEPLOYMENT.md`, under "The
+  catalogue, refreshed once a day", and Requirements 8, 10 and 14 are worded as before.
+- **The code graph in light mode** is as it was, until it has been looked at. See Question 1.
+- **The page's code for framework and technology tags**, and Tests 2, 3 and 7 that use them, were kept. See
+  Question 3.
+- **Rule 14 in the main folder** is still broken by `reference.png`, `current.png` and the saved HTML page.
+
+#### Questions
+
+1. **The code graph in light mode.** The picture of code per day is drawn on a dark card, `profile-card-dark.svg`,
+   and Overview shows that dark card in light mode too, on the light page. Is that kept, or is a light card
+   wanted, which the job in the profile's repository would have to draw as well? Proposal: keep the dark card.
+2. **The other pages' dark background.** In dark mode the landing page is black, `#000000`, and the portfolio and
+   contact pages are dark grey, `#141517`. Are those two made black as well, or do they stay grey? Proposal: they
+   stay grey.
+3. **Frameworks and technologies.** Requirement 10 says the search is by language, framework or technology, and
+   the Filters popup had a group for each. With tags from GitHub alone no project has a framework or technology,
+   so such a search finds nothing and the popup lists languages only. Is Requirement 10 worded again and that code
+   and Tests 2, 3 and 7 cut down to languages? Proposal: yes, once the requirement says so.
+4. **All the languages of a repository.** GitHub's API tells each language's share of a repository, in bytes, for
+   one more request a repository after a push. Are a project's tags then all its languages, and its lines divided
+   among them by those shares, which would be estimates and not counts? Now civeditor is 26.0 KLOC of C alone.
+   Proposal: yes to both, so that the pie chart is of all the code.
+5. **When the projects cannot be loaded**, the tabs of the portfolio page do nothing, so Overview cannot be opened
+   though the commit graph and the code graph need no projects. And when the server's first read from GitHub
+   fails, it does not ask again for an hour. Proposal: let the tabs work without the projects, and ask GitHub again
+   at the next visit while the server has nothing.
+
+### 20:37:32: the work paused, and where it stands
+
+#### What changed
+
+- **Why.** The work was paused, and its state was asked to be recorded in one place, to be taken up another time.
+  Nothing but this section changed.
+- **Nothing is committed.** The whole day's work is in the working tree: 38 files changed, added or removed, among
+  them the new `server/sync.ts`, `server/github.json`, `web/dark.css`, `web/contact/email.png` and
+  `.github/scripts/email-image.ts`, and `web/portfolio/projects.json` removed. To take it up: read it with
+  `git status` and `git diff`, and commit it (Rule 0).
+- **Done, and seen to work:**
+  - The portfolio page's projects are the account's public repositories, read by the server from GitHub once a
+    day, without forks, Junction2026_Sargas and the repository of the account's profile: 12 projects now.
+  - The landing page is always dark, the rain on black, and Rule 31 says so.
+  - The link to GitHub is in the portfolio page's bottom bar, where the contact page has LinkedIn's.
+  - Overview shows the code graph under the commit graph.
+  - The contact page's message box can be dragged taller, between the size it starts at and what fits the screen,
+    and the email address is a picture.
+  - A project's only tag is its main language, and all its lines are counted under it; repo-kloc-counter is used
+    as it is, and GitHub's topics are not.
+- **How it was last checked.** `npm test`: all 75 tests pass. `bash .github/scripts/check-rules.sh`: all pass but
+  Rule 14 in the main folder. crapper: no function at 10 or more. dryer: nothing. The real catalogue and code
+  graph were read from GitHub and looked at in light and dark mode, in Chromium, on one desktop screen.
+- **To see the website**, in the project's folder, in Git Bash:
+  `KLOC_COUNTER=../repo-kloc-counter CATALOGUE_FILE=../catalogue.json npm start`, then
+  http://127.0.0.1:3000/portfolio/. The first start counts every project, which takes about half a minute and,
+  of GitHub's 60 requests an hour, one for the list and at least one a repository; later starts read
+  `../catalogue.json`. Without the two settings the
+  projects show 0.0 KLOC. Not through a server of files only, such as the one at port 5500: there the page says
+  "The projects could not be loaded." and its tabs do nothing.
+- **Documents.** All were brought in step in the two sections before this one; none is behind.
+
+#### Not done
+
+- **Nothing is live.** `DEPLOYMENT.md` has the plan; of its work in the code, the daily catalogue is done, and the
+  contact page on the current backend and the deploy job are not.
+- **`REQUIREMENTS.md`** says none of today's changes: agents may not change it (Rule 2). See Questions 6 to 11.
+- **The code graph in light mode** is the dark card, until it has been looked at. See Question 1.
+- **The page's code for framework and technology tags**, and Tests 2, 3 and 7, are kept though no project has such
+  a tag. See Question 3.
+- **Not tested:** more than 100 repositories, malformed answers from GitHub, and any browser but Chromium.
+- **A first start without `CATALOGUE_FILE`** makes the first visitor to the portfolio page wait half a minute.
+- **Rule 14 in the main folder** is broken by `reference.png`, `current.png` and the saved HTML page. See
+  Question 20.
+
+#### Questions
+
+Every question still open, each written out, so that no earlier section needs to be read.
+
+From today:
+
+1. **The code graph in light mode.** The picture of code per day is drawn on a dark card, and Overview shows that
+   dark card on the light page too. Kept, or a light card as well, which the job in the profile's repository
+   would have to draw? Proposal: keep the dark card.
+2. **The other pages' dark background.** In dark mode the landing page is black, `#000000`, and the portfolio and
+   contact pages dark grey, `#141517`. Black for those two as well? Proposal: they stay grey.
+3. **Frameworks and technologies.** Requirement 10 says the search is by language, framework or technology. No
+   project has a framework or technology now, so such a search finds nothing and Filters lists languages only. Is
+   Requirement 10 worded again, and that code and Tests 2, 3 and 7 cut down to languages? Proposal: yes.
+4. **All the languages of a repository.** GitHub's API gives each language's share of a repository, in bytes, for
+   one more request a repository after a push. Are a project's tags then all its languages, and its lines divided
+   among them by those shares, as estimates? Now civeditor is 26.0 KLOC of C alone. Proposal: yes to both.
+5. **When the projects cannot be loaded**, the portfolio page's tabs do nothing, though the two graphs need no
+   projects; and after a failed first read the server does not ask GitHub again for an hour. Proposal: let the
+   tabs work without the projects, and ask again at the next visit while the server has nothing.
+
+The requirements, which no longer say what the website does:
+
+6. **Requirement 0** is still the template's instruction. Proposal: "These requirements apply to the website in
+   current browsers on desktops, phones and tablets, in English."
+7. **Requirements 2 to 6.** The logo's address in 2 answers 404, `brands` for `brand`. The page has the logo at
+   the centre above the intro line, the header at the top left, and the tagline "Software Engineer in Lahti,
+   Finland." at the bottom right; the intro line ends with a full stop. Proposal: word 2 to 6 so.
+8. **Requirement 8.** The contact page has the logo as a link home, the title "Contact", the email address as a
+   picture, a form for a name, an optional email address and a message in a box that can be dragged taller, and
+   a link to LinkedIn. Proposal: word it so.
+9. **Requirement 14** says "a live commit graph"; GitHub's graph counts commits, pull requests, issues and
+   reviews, and Overview now has the code graph too. Proposal: "a live contribution graph, as on GitHub, and the
+   picture of code per day of the account's profile".
+10. **Requirement 15**, drafted in `DEPLOYMENT.md`: "The portfolio page's projects, their descriptions, dates,
+    languages and KLOC will be read from the account's public repositories on GitHub by the server, once a day,
+    without anything being committed. A project's tag is the main language GitHub names for its repository, and
+    its KLOC are counted under it." Put in as it is?
+11. **A requirement for the rain.** Proposal: "The landing page's background will show green signs lit by falling
+    light, never behind its text", and then three tests: it is painted, never behind text, none with reduced
+    motion. Without a requirement Rule 25 allows no test of the rain.
+
+The rain:
+
+12. **Speed.** A fifth slower than the reference, `fallSpeed` 0.24, and signs turn into other glyphs about twice
+    a second. Proposal: keep both.
+13. **Strength.** `.rain` has an `opacity` of 0.85. Proposal: keep.
+14. **Film grain.** The reference has it, the rain does not. Proposal: leave it out.
+15. **Size.** Signs of 24 px on every screen, which is 17 columns on a phone. Proposal: keep.
+16. **The reference's licence** is kept in the glyph sheet, where it weighs 0.8 kB of Rule 28's 14. Proposal: keep.
+
+Accessibility:
+
+17. **Pausing the intro line.** WCAG 2.2's criterion 2.2.2, level A, asks for a way to pause what changes by
+    itself for more than 5 seconds; the adjective changes every 2.6 seconds for as long as the page is open, and
+    Requirement 2 allows two buttons only. Proposal: stop after one round of the six adjectives; or allow a third,
+    small button to pause it.
+18. **A rule for accessibility.** `.github/ACCESSIBILITY.md` aims at WCAG 2.2, but no rule or requirement does,
+    so Rule 25 allows no accessibility test. Proposal: a rule that the website meets WCAG 2.2 AA, then one test a
+    page with axe-core, in light and dark mode.
+19. **Three smaller ones.** The contact form's fields are named by their placeholders only, which go when
+    something is typed; proposal: small visible labels above them. The commit graph's lightest greens are 1.17
+    and 1.84 to 1 against their card in light mode, where AA asks 3 to 1; proposal: keep GitHub's greens and give
+    the days in a table for screen readers. The pie's shares are whole per cents; proposal: one decimal for a share
+    under 1 %, as GitHub shows it.
+
+The repository:
+
+20. **`reference.png`, `current.png` and `Carl Nordenbrink — Software Engineer.html`** are in Git, in the main
+    folder, which then holds 11 files where Rule 14 allows 8. Proposal: delete the two pictures, and move the HTML
+    design out of the repository.
+21. **`check-rules.sh`** counts 10 files there and not 11: it misses the HTML file, whose name Git writes in
+    quotes. Proposal: mend `files` in the script.
+22. **The Acknowledgements of `README.md`.** Is the line on what the development was accelerated with still right?
+23. **`.github/SECURITY.md`** still holds the placeholder for whom to tell of a vulnerability. Which address?
+
+Going live:
+
+24. **The Raspberry Pi.** What do `uname -m` and `node --version` print there? `aarch64` and `v26` or more are
+    needed.
+25. **GitHub's page of contributions is not an API**, so GitHub may change it without notice; the commit graph
+    then stays as it was last read until `server/github.ts` is changed. Proposal: keep it, as it needs no token.
+
+26. **The landing page on very short screens.** It was once proposed to shrink the logo and the gaps around it
+    below 360 px of height, so that nothing overlaps at 320×256. It was not looked at today whether that is so
+    now. Proposal: try it at that size before going live.
+
+Questions of earlier sections that today's work answered, and that need no answer any more: the rain in light
+mode, as the landing page is always dark; a catalogue made by hand and what it should hold, as GitHub's
+repositories are read; a language without a colour, which is now drawn in grey. The readings of the rules that
+were never confirmed, such as the limit of 100 tests, stand as `DECISIONS.md` records them.

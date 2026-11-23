@@ -15,31 +15,35 @@ tagline - the line "Software Engineer in Lahti, Finland." at the bottom right of
 logo - the monogram CN of nordenbrink.fi/brand/logo.svg, redrawn in one colour and kept in web/logo.svg
 icon - the logo in navy, as web/logo.svg draws it, shown in the browser's tab
 intro line - the line "[adjective] software by default.", whose adjective fades into the next every 2.6 s (Req. 6)
-landing page - the page at /: the header, the logo above the intro line, two buttons and the tagline (Req. 2-7)
+landing page - the page at /, always dark: the header, the logo above the intro line, two buttons, tagline (Req. 2-7)
 glyph - one of the 57 shapes of the code in the film The Matrix: mirrored katakana, digits and marks, e.g. "Z"
 sign - one square of a grid over the screen, showing one glyph, which turns into another about twice a second
 rain - the green signs in the landing page's background, lit by falling light, never behind its text, logo or buttons
 reference - github.com/Rezmason/matrix, whose digital rain the rain is made to look like
 glyph sheet - web/glyphs.svg: the glyphs in one column, as the reference shows them
-tip - the lowest sign of a wave of the rain's light, drawn pale in dark mode and dark in light mode
+tip - the lowest sign of a wave of the rain's light, drawn pale
 level - how brightly a sign of the rain is lit at a moment: 0, dark, to 24, and 25 for a tip
 glow - the soft light around the rain's lit signs, strongest around the brightest
 coat - one of the three drawings the rain is laid from: the signs' cores, their bolder rims, and the glow
 top bar - the top of every page: the header on the landing page, elsewhere the logo as a link home and the page's title
 contact form - the form for a name, an optional email address and a message, which the server mails on (Req. 8)
-contact page - the page at /contact/: the top bar with the title "Contact", the contact form and a link to LinkedIn
+email picture - web/contact/email.png: the email address drawn as a picture, so that no page has it as text
+contact page - the page at /contact/: the top bar titled "Contact", the email picture, the contact form, LinkedIn's link
 server - server/main.ts: serves the website, and answers its requests under /api/, e.g. the contact form's messages
 proxy - a web server in front of the server, e.g. nginx, which adds each visitor's address to X-Forwarded-For
 portfolio page - the page at /portfolio/, with the tabs Browse and Overview (Req. 9)
-project - a public repository of the account, not a fork, on the portfolio page: name, description, address, date, tags
-tag - a language, framework or technology of a project, e.g. "Python", "pytest" or "Node.js"
+project - a public repository of the account on GitHub, not a fork nor hidden: name, description, address, date
+tag - a language, framework or technology of a project, e.g. "Python"; GitHub gives a project its main language only
 KLOC - thousands of lines of code, e.g. 4.2 KLOC
+counter - repo-kloc-counter, cloned beside the project: counts all the lines of code of a repository on GitHub
 language colour - the colour GitHub gives a language, e.g. #3572A5 for Python, in its pie slice and legend square
-catalogue - web/portfolio/projects.json, kept by hand: every project, its tags, lines per language, language colours
+settings - server/github.json, kept by hand: the account on GitHub, the repositories to hide, the language colours
+catalogue - every project with its tags and lines per language, and the language colours, as the server reads them daily
 Browse - the tab of the portfolio page that searches, sorts and filters the projects by tag (Req. 10-13)
 contribution - what GitHub counts for an account on a day: a commit, a pull request, an issue or a review
 commit graph - GitHub's graph of the catalogue's account: a square a day for a year, by week, shaded by contributions
-Overview - the tab of the portfolio page with a pie chart of languages, a table of KLOC and the commit graph (Req. 14)
+code graph - the picture that code-per-day draws for the account's profile on GitHub: lines added and removed a day
+Overview - the portfolio page's tab with a pie chart of languages, a table of KLOC, the commit and code graphs (Req. 14)
 Other - the slice of Overview's pie chart for all the languages after the five largest, when there are more than six
 build - "npm run build": the TypeScript in src/ compiled into web/js/, the JavaScript that the pages load
 unit test - a test that Node runs on the code alone, in tests/unit/

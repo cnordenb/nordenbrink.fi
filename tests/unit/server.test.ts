@@ -1,9 +1,14 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { createApp } from "../../server/app.ts";
-import { resendMailer, type Mail, type Send } from "../../server/contact.ts";
-import { githubCalendar, type Load } from "../../server/github.ts";
+import { createApp, type AppOptions } from "../../server/app.ts";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileStore, klocCounter, noStore, parseRepo, parseSettings, synced,
+  type Count } from "../../server/sync.ts";
+import { resendMailer, type Mail } from "../../server/contact.ts";
+import { githubCalendar, githubCodeGraph } from "../../server/github.ts";
 import type { Calendar } from "../../src/portfolio/calendar.ts";
 
 const message = { name: "Ada Lovelace", email: "ada@example.com", message: "Hello there.", website: "" };
@@ -11,6 +16,19 @@ const webRoot = fileURLToPath(new URL("../../web/", import.meta.url));
 const resend = { apiKey: "key", to: "inbox@example.com", from: "Website <site@example.com>" };
 const calendar: Calendar = { totalContributions: 3, weeks: [{ contributionDays: [
   { date: "2026-11-10", contributionCount: 3, contributionLevel: "FOURTH_QUARTILE" }] }] };
+const dayMs = 24 * 60 * 60 * 1000;
+const reposPage = "https://api.github.com/users/cnordenb/repos?type=owner&per_page=100&page=1";
+const settings = parseSettings({
+  account: "cnordenb",
+  hidden: ["hackathon"],
+  codeGraph: "https://raw.githubusercontent.com/cnordenb/cnordenb/main/code-per-day/profile-card-dark.svg",
+  colours: { C: "#555555" },
+});
+
+function repository(name: string, more: object = {}): object {
+  return { name, description: `About ${name}.`, html_url: `https://github.com/cnordenb/${name}`, fork: false,
+    pushed_at: "2026-11-20T04:42:50Z", language: "C", topics: [], ...more };
+}
 
 function githubDay(date: string, at: string, level: number, tip: string): string {
   return `<td tabindex="0" style="width: 11px" data-date="${date}" id="contribution-day-component-${at}" `
@@ -27,8 +45,10 @@ ${githubDay("2026-11-09", "1-1", 2, "2 contributions on November 9th.")}</tr>
 <div style="width: 10px; height: 10px" id="contribution-graph-legend-level-0" data-level="0"
   class="ContributionCalendar-day rounded-1 mr-1"></div>`;
 
-async function start(t: TestContext, mailed: Mail[], send?: Send, commitGraph: Load = async () => null) {
-  const server = createApp({ webRoot, send: send ?? (async (mail) => (mailed.push(mail), true)), commitGraph });
+async function start(t: TestContext, mailed: Mail[], options: Partial<AppOptions> = {}) {
+  const nothing = async () => null;
+  const server = createApp({ webRoot, send: async (mail) => (mailed.push(mail), true), commitGraph: nothing,
+    codeGraph: nothing, catalogue: nothing, ...options });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => server.close());
   const address = server.address();
@@ -121,7 +141,7 @@ test("Test 19: a message is handed to Resend for the inbox, with its sender to r
 test("Test 20: a message without an email address reaches the inbox, with no address to reply to", async (t) => {
   let mailed: unknown = null;
   fakeFetch(t, "https://api.resend.com/", (_, init) => (mailed = JSON.parse(String(init?.body)), new Response("{}")));
-  await post(await start(t, [], resendMailer(resend)), { ...message, email: "" });
+  await post(await start(t, [], { send: resendMailer(resend) }), { ...message, email: "" });
   assert.deepEqual(mailed, {
     from: "Website <site@example.com>",
     to: "inbox@example.com",
@@ -133,7 +153,7 @@ test("Test 20: a message without an email address reaches the inbox, with no add
 test("Test 21: the website serves the commit graph of the account's page on GitHub, day by day", async (t) => {
   fakeFetch(t, "https://github.com/", (input) => input === "https://github.com/users/cnordenb/contributions"
     ? new Response(githubPage) : new Response("Not Found", { status: 404 }));
-  const origin = await start(t, [], undefined, githubCalendar("cnordenb"));
+  const origin = await start(t, [], { commitGraph: githubCalendar("cnordenb") });
   assert.deepEqual(await (await fetch(`${origin}/api/commit-graph`)).json(), { totalContributions: 1237, weeks: [
     { contributionDays: [{ date: "2026-11-01", contributionCount: 0, contributionLevel: "NONE" },
       { date: "2026-11-02", contributionCount: 1, contributionLevel: "FIRST_QUARTILE" }] },
@@ -145,7 +165,7 @@ test("Test 21: the website serves the commit graph of the account's page on GitH
 test("Test 22: the website asks GitHub for the commit graph again only once it is an hour old", async (t) => {
   t.mock.timers.enable({ apis: ["Date"] });
   let asked = 0;
-  const origin = await start(t, [], undefined, async () => (asked += 1, calendar));
+  const origin = await start(t, [], { commitGraph: async () => (asked += 1, calendar) });
   const counts = [];
   for (const wait of [0, 60 * 60 * 1000 - 1000, 1000]) {
     t.mock.timers.tick(wait);
@@ -153,4 +173,80 @@ test("Test 22: the website asks GitHub for the commit graph again only once it i
     counts.push(asked);
   }
   assert.deepEqual(counts, [1, 1, 2]);
+});
+
+test("Test 23: the projects are the account's repositories on GitHub, but forks and hidden ones", async (t) => {
+  const repos = [repository("atlas-maker"), repository("dryer", { fork: true }), repository("hackathon"),
+    repository("notes", { description: null, language: null })];
+  fakeFetch(t, "https://api.github.com/", (input) => input === reposPage ? Response.json(repos)
+    : new Response("Not Found", { status: 404 }));
+  const count: Count = async ({ language }) => (language === "" ? {} : { [language]: 1038 });
+  const origin = await start(t, [], { catalogue: synced(settings, count, noStore) });
+  assert.deepEqual(await (await fetch(`${origin}/api/catalogue`)).json(), { account: "cnordenb",
+    colours: { C: "#555555" }, projects: [{ name: "atlas-maker", description: "About atlas-maker.",
+      url: "https://github.com/cnordenb/atlas-maker", updated: "2026-11-20", languages: { C: 1038 }, frameworks: [],
+      technologies: [] }, { name: "notes", description: "", url: "https://github.com/cnordenb/notes",
+      updated: "2026-11-20", languages: {}, frameworks: [], technologies: [] }] });
+});
+
+test("Test 24: the website asks GitHub for the repositories again only once they are a day old", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-11-23T12:00:00Z") });
+  const asked = fakeFetch(t, "https://api.github.com/", () => Response.json([repository("atlas-maker")]));
+  const origin = await start(t, [], { catalogue: synced(settings, async () => null, noStore) });
+  const counts = [];
+  for (const wait of [0, dayMs - 60 * 60 * 1000, 60 * 60 * 1000]) {
+    t.mock.timers.tick(wait);
+    await fetch(`${origin}/api/catalogue`);
+    counts.push(asked.mock.calls.filter((call) => call.arguments[0] === reposPage).length);
+  }
+  assert.deepEqual(counts, [1, 1, 2]);
+});
+
+test("Test 25: a project's lines are counted again only after a push to its repository", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const counted: string[] = [];
+  const count: Count = async ({ name }) => (counted.push(name), { C: 1038 });
+  let pushed = "2026-11-20T04:42:50Z";
+  fakeFetch(t, "https://api.github.com/", () =>
+    Response.json([repository("atlas-maker", { pushed_at: pushed }),
+      repository("civeditor", { pushed_at: "2026-11-19T10:00:00Z" })]));
+  const projects = synced(settings, count, noStore);
+  await projects();
+  t.mock.timers.tick(dayMs);
+  pushed = "2026-11-21T09:00:00Z";
+  await projects();
+  assert.deepEqual(counted, ["atlas-maker", "civeditor", "atlas-maker"]);
+});
+
+test("Test 26: after a restart the website has the projects it read before, without asking GitHub", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "catalogue-"));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const asked = fakeFetch(t, "https://api.github.com/", () => Response.json([repository("atlas-maker")]));
+  const run = () => synced(settings, async () => ({ C: 1038 }), fileStore(join(folder, "kept.json")))();
+  const before = await run();
+  const after = await run();
+  assert.deepEqual([after, asked.mock.callCount()], [before, 1]);
+});
+
+test("Test 27: a project's lines are those repo-kloc-counter counts, under its main language", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "counter-"));
+  t.after(() => rmSync(folder, { recursive: true }));
+  mkdirSync(join(folder, "src"));
+  writeFileSync(join(folder, "src", "count.js"), "export const countRepository = async (fetch, { owner, repo }) =>\n"
+    + "  ({ files: 1, lines: owner.length + repo.length, missed: 0, truncated: false });\n");
+  const count = await klocCounter(folder, "cnordenb");
+  const counted = [];
+  for (const repo of [repository("atlas-maker"), repository("notes", { language: null })]) {
+    counted.push(await count(parseRepo(repo, 0)));
+  }
+  assert.deepEqual(counted, [{ C: 19 }, {}]);
+});
+
+test("Test 28: the website serves the code graph of the account's profile on GitHub, as a picture", async (t) => {
+  const drawn = '<svg width="840" height="446" xmlns="http://www.w3.org/2000/svg"></svg>';
+  fakeFetch(t, "https://raw.githubusercontent.com/", (input) => input === settings.codeGraph ? new Response(drawn)
+    : new Response("Not Found", { status: 404 }));
+  const origin = await start(t, [], { codeGraph: githubCodeGraph(settings.codeGraph) });
+  const response = await fetch(`${origin}/api/code-graph`);
+  assert.deepEqual([response.headers.get("content-type"), await response.text()], ["image/svg+xml", drawn]);
 });

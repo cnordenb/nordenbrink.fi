@@ -8,6 +8,7 @@
 <meta name="description" content="The projects of Carl Nordenbrink, software engineer.">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="portfolio.css">
 <script type="module" src="../js/portfolio/portfolio.js"></script>
 </head>
@@ -39,7 +40,7 @@ tabindex="-1">Overview</button>
 <div class="popup" id="filters" hidden></div>
 </div>
 </div>
-<p class="count" id="count" aria-live="polite"></p>
+<p class="count" id="count" aria-live="polite">Loading the projects from GitHub.</p>
 <ul class="projects" id="projects" tabindex="0" aria-label="Projects"></ul>
 <span id="new-tab" hidden>Opens in a new tab</span>
 </section>
@@ -69,10 +70,17 @@ hidden>
 <p class="levels" aria-hidden="true">Less<i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i
 class="g4"></i>More</p>
 </figure>
+<figure class="card wide">
+<figcaption>Code per day</figcaption>
+<img class="code-graph" src="/api/code-graph" width="840" height="446" loading="lazy"
+alt="Code per day: the lines added and removed each day of the last month, and the languages used most">
+</figure>
 </div>
-<p class="foot-link"><a class="out" id="github" href="https://github.com/" target="_blank" rel="noopener">GitHub<span
-class="gh"></span><span class="sr"> (opens in a new tab)</span></a></p>
 </section>
 </main>
+<footer class="bottom-bar">
+<a class="out" id="github" href="https://github.com/" target="_blank" rel="noopener">GitHub<span
+class="gh"></span><span class="sr"> (opens in a new tab)</span></a>
+</footer>
 </body>
 </html>

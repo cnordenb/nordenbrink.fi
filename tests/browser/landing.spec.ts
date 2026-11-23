@@ -1,7 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { box, screen, tagline, textBox, expect, test } from "./fixtures.ts";
 
-test("Test 27: the landing page has one logo, one header, two lines of text and two buttons", async ({ page }) => {
+test("Test 36: the landing page has one logo, one header, two lines of text and two buttons", async ({ page }) => {
   await page.goto("/");
   const parts = {
     logos: await page.getByRole("img").count(),
@@ -12,7 +12,7 @@ test("Test 27: the landing page has one logo, one header, two lines of text and 
   expect(parts).toEqual({ logos: 1, headers: 1, lines: 2, buttons: 2 });
 });
 
-test("Test 28: the logo is centred above the intro line", async ({ page }) => {
+test("Test 37: the logo is centred above the intro line", async ({ page }) => {
   await page.goto("/");
   const logo = await box(page.getByRole("img"));
   const intro = await textBox(page.getByText("software by default"));
@@ -21,12 +21,12 @@ test("Test 28: the logo is centred above the intro line", async ({ page }) => {
     .toEqual({ centred: true, above: true });
 });
 
-test("Test 29: the header reads Carl Nordenbrink", async ({ page }) => {
+test("Test 38: the header reads Carl Nordenbrink", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Carl Nordenbrink");
 });
 
-test("Test 30: the header is at the top left", async ({ page }) => {
+test("Test 39: the header is at the top left", async ({ page }) => {
   await page.goto("/");
   const header = await textBox(page.getByRole("heading", { level: 1 }));
   const view = screen(page);
@@ -34,12 +34,12 @@ test("Test 30: the header is at the top left", async ({ page }) => {
     .toEqual({ left: true, top: true });
 });
 
-test("Test 31: the tagline reads Software Engineer in Lahti, Finland.", async ({ page }) => {
+test("Test 40: the tagline reads Software Engineer in Lahti, Finland.", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(tagline, { exact: true })).toBeVisible();
 });
 
-test("Test 32: the tagline is at the bottom right", async ({ page }) => {
+test("Test 41: the tagline is at the bottom right", async ({ page }) => {
   await page.goto("/");
   const line = await textBox(page.getByText(tagline, { exact: true }));
   const view = screen(page);
@@ -47,13 +47,13 @@ test("Test 32: the tagline is at the bottom right", async ({ page }) => {
     .toEqual({ right: true, bottom: true });
 });
 
-test("Test 33: the intro line reads Maintainable software by default.", async ({ page }) => {
+test("Test 42: the intro line reads Maintainable software by default.", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("software by default"))
     .toHaveText("Maintainable software by default.", { useInnerText: true });
 });
 
-test("Test 34: the intro line is at the centre of the screen", async ({ page }) => {
+test("Test 43: the intro line is at the centre of the screen", async ({ page }) => {
   await page.goto("/");
   const intro = await textBox(page.getByText("software by default"));
   const view = screen(page);
@@ -63,14 +63,14 @@ test("Test 34: the intro line is at the centre of the screen", async ({ page }) 
   }).toEqual({ across: true, down: true });
 });
 
-test("Test 35: the intro line is above the two buttons", async ({ page }) => {
+test("Test 44: the intro line is above the two buttons", async ({ page }) => {
   await page.goto("/");
   const intro = await textBox(page.getByText("software by default"));
   const buttons = await Promise.all((await page.getByRole("link").all()).map(box));
   expect(intro.y + intro.height).toBeLessThanOrEqual(Math.min(...buttons.map((button) => button.y)));
 });
 
-test("Test 36: the intro line's word turns into the next word of the list", async ({ page }) => {
+test("Test 45: the intro line's word turns into the next word of the list", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await page.clock.fastForward(3000);
@@ -78,7 +78,7 @@ test("Test 36: the intro line's word turns into the next word of the list", asyn
     .toHaveText("Accessible software by default.", { useInnerText: true });
 });
 
-test("Test 37: the intro line's word fades out before it turns", async ({ page }) => {
+test("Test 46: the intro line's word fades out before it turns", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   const word = page.getByText("Maintainable", { exact: true });
@@ -90,31 +90,31 @@ test("Test 37: the intro line's word fades out before it turns", async ({ page }
   await expect.poll(fading).toBe(true);
 });
 
-test("Test 38: the two buttons read Portfolio and Contact", async ({ page }) => {
+test("Test 47: the two buttons read Portfolio and Contact", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link")).toHaveText(["Portfolio", "Contact"]);
 });
 
-test("Test 39: the Portfolio button leads to the portfolio page", async ({ page }) => {
+test("Test 48: the Portfolio button leads to the portfolio page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Portfolio" }).click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
 });
 
-test("Test 40: the Contact button leads to the contact page", async ({ page }) => {
+test("Test 49: the Contact button leads to the contact page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL(/\/contact\/$/);
 });
 
-test("Test 41: the Portfolio button has a colour of its own", async ({ page }) => {
+test("Test 50: the Portfolio button has a colour of its own", async ({ page }) => {
   await page.goto("/");
   const colour = (name: string) => page.getByRole("link", { name })
     .evaluate((element) => getComputedStyle(element).color);
   expect(await colour("Portfolio")).not.toBe(await colour("Contact"));
 });
 
-test("Test 42: the landing page weighs at most 14 kB gzipped", async ({ page }) => {
+test("Test 51: the landing page weighs at most 14 kB gzipped", async ({ page }) => {
   const bodies = new Map<string, Promise<Buffer>>();
   page.on("response", (response) => {
     bodies.set(response.url(), response.body());

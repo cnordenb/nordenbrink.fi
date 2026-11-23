@@ -23,10 +23,15 @@
   white-space: nowrap;
 }
 
-.lede a {
-  color: var(--text);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+.email {
+  height: 1.4375em;
+  vertical-align: -0.3125em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .email {
+    filter: invert(0.91);
+  }
 }
 
 .contact-form {
@@ -65,15 +70,24 @@
   opacity: 1;
 }
 
-.message {
-  flex: 0 1 8rem;
+.contact-form .message {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
   min-height: 2.75rem;
 }
 
+.message::before {
+  content: "";
+  grid-area: 1 / 1;
+  height: 8rem;
+  max-height: 100%;
+}
+
 .message textarea {
-  flex: 1;
-  min-height: 2.75rem;
-  resize: none;
+  grid-area: 1 / 1;
+  min-height: 100%;
+  max-height: 100%;
+  resize: vertical;
 }
 
 .trap {
@@ -118,7 +132,6 @@
 
 @media (max-height: 30rem) {
   .contact-form input,
-  .contact-form textarea,
   .send .button {
     min-height: 2.75rem;
   }

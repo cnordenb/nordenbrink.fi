@@ -1,6 +1,6 @@
 import { levels, parseCalendar, weekday, type Calendar } from "../src/portfolio/calendar.ts";
 
-export type Load = () => Promise<Calendar | null>;
+export type Load<T> = () => Promise<T | null>;
 
 type Found = { readonly date: string; readonly contributionCount: number; readonly contributionLevel: unknown };
 
@@ -40,27 +40,48 @@ function calendarIn(page: string): Calendar {
   return parseCalendar({ totalContributions, weeks });
 }
 
-export function githubCalendar(account: string): Load {
+function pictureIn(page: string): string {
+  if (!page.includes("<svg")) throw new Error("The code graph is not an SVG picture.");
+  return page;
+}
+
+export async function githubPage(url: string): Promise<string> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
+  return response.text();
+}
+
+function fetched<T>(what: string, url: string, found: (page: string) => T): Load<T> {
   return async () => {
     try {
-      const response = await fetch(`https://github.com/users/${encodeURIComponent(account)}/contributions`);
-      if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
-      return calendarIn(await response.text());
+      return found(await githubPage(url));
     } catch (error) {
-      console.error("The commit graph could not be fetched from GitHub:", error);
+      console.error(`The ${what} could not be fetched from GitHub:`, error);
       return null;
     }
   };
 }
 
-export function hourly(load: Load): Load {
-  let kept: Calendar | null = null;
+export function githubCalendar(account: string): Load<Calendar> {
+  return fetched("commit graph", `https://github.com/users/${encodeURIComponent(account)}/contributions`, calendarIn);
+}
+
+export function githubCodeGraph(url: string): Load<string> {
+  return fetched("code graph", url, pictureIn);
+}
+
+export function hourly<T>(load: Load<T>): Load<T> {
+  let kept: T | null = null;
   let asked = Number.NEGATIVE_INFINITY;
+  let loading: Promise<void> = Promise.resolve();
   return async () => {
     if (Date.now() - asked >= hourMs) {
       asked = Date.now();
-      kept = (await load()) ?? kept;
+      loading = load().then((loaded) => {
+        kept = loaded ?? kept;
+      });
     }
+    if (kept === null) await loading;
     return kept;
   };
 }

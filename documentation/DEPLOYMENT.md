@@ -5,7 +5,7 @@
 3. [Work left in the code](#work-left-in-the-code)
    - [The contact page on the current backend](#the-contact-page-on-the-current-backend)
    - [The catalogue, refreshed once a day](#the-catalogue-refreshed-once-a-day)
-   - [Changes to repo-kloc-counter](#changes-to-repo-kloc-counter)
+   - [repo-kloc-counter, used as it is](#repo-kloc-counter-used-as-it-is)
    - [The deploy job](#the-deploy-job)
 4. [Set the Raspberry Pi up, once](#set-the-raspberry-pi-up-once)
 5. [Go live](#go-live)
@@ -25,7 +25,8 @@ by finding it out.
 | Contact form | Live and working at nordenbrink.fi/contact. Its backend, the contact server, stays: `/opt/contact-server/`, the service `contact-server`, on `127.0.0.1:3000`; nginx passes `/api/` on to it. |
 | Landing page, portfolio page, contact page | Built in this repository, tested, not live. |
 | Commit graph | Done: the server reads it from GitHub at most once an hour. |
-| Catalogue | Kept by hand in `web/portfolio/projects.json`. Not done: a daily refresh from GitHub. |
+| Catalogue | Done: the server reads it from GitHub once a day. A project's tag and all its lines are of its main language. |
+| Code graph | Done: the server reads it from the profile's repository at most once an hour. |
 | Releases | Not done: a commit to `master` should go live by itself. |
 | Node.js 26 on the Pi | Not known. |
 
@@ -36,7 +37,7 @@ flowchart LR
   visitor["Visitor"] --> cloudflare["Cloudflare"]
   cloudflare -- "tunnel" --> cloudflared["cloudflared"]
   cloudflared --> nginx["nginx"]
-  nginx -- "/, /portfolio/, /api/commit-graph" --> node["portfolioshowoff's server, 127.0.0.1:3000"]
+  nginx -- "/, /portfolio/, /api/ but /api/contact" --> node["portfolioshowoff's server, 127.0.0.1:3000"]
   nginx -- "the contact form's messages" --> backend["the current contact backend"]
   nginx -- "what the new website does not have" --> old["the old website's folder"]
   node -- "once a day" --> github["GitHub API"]
@@ -54,7 +55,8 @@ What was decided, on 2026-11-20:
   addresses, but no new page links to them. Only where an address is in both, `/` and `/contact/`, the new page wins.
 - **The server refreshes the catalogue itself**, once a day, and commits nothing (Rule 0).
 - **KLOC come from repo-kloc-counter**, github.com/cnordenb/repo-kloc-counter.
-- **Framework and technology tags come from each repository's topics** on GitHub.
+- **Framework and technology tags come from each repository's topics** on GitHub. Replaced on 2026-11-23: topics
+  are not used; a project's tag is its main language, and repo-kloc-counter is used as it is.
 - **Every commit on `master` goes live** through a self-hosted GitHub Actions runner on the Pi, after the tests pass.
 
 ## Work left in the code
@@ -89,54 +91,46 @@ is. Two things differ:
 
 ### The catalogue, refreshed once a day
 
-Today `catalogue.ts` checks `projects.json` when the server starts and when the page loads. The plan:
+Done on 2026-11-23; `MAINTAINER.md`, under The catalogue, says how it works.
 
-1. **A new part of the server**, `server/catalogue.ts`, built as `server/github.ts` is: it reads at most once a day,
-   keeps the last good catalogue, and serves it at `/api/catalogue`. While GitHub cannot be reached, or before the
-   first read, it serves the catalogue it has. `server/` is exempt from Rule 14, so it may hold the new file.
-   Archived repositories are shown.
-2. **What it reads**, without a token, 60 requests an hour for the Pi's address:
-   - `GET https://api.github.com/users/<account>/repos?type=owner&per_page=100`: for each repository `name`,
-     `description`, `html_url`, `pushed_at`, `fork`, `archived` and `topics`. Forks are left out, as now.
-   - The lines of each language, from repo-kloc-counter, only for repositories whose `pushed_at` has changed since
-     the last read. A day with no pushes costs one request.
-3. **Tags from topics.** A list kept in this repository says which topic is a framework and which a technology, and
-   how it is spelled on the page, such as `nodejs` for "Node.js". A topic not in the list is not shown. Then adding a
-   project is: make the repository public and give it topics. `MAINTAINER.md`'s first chapter is rewritten to that.
-4. **Colours.** A language without a colour in `colours` stops the page today. Either the refresh reads GitHub's
-   `languages.yml` too, or such a language is drawn in the muted grey until its colour is added.
-5. **The page** asks `/api/catalogue` where it now loads `projects.json`. `projects.json` shrinks to `account`,
-   `colours` and the list of topics.
-6. **Kept between restarts.** The last good catalogue is written to a file outside Git, such as
-   `/var/lib/portfolioshowoff/catalogue.json`, so that a restart, which every release is, does not cost the requests
-   again.
-7. **Tests.** GitHub's answers faked, as Tests 21 and 22 do: the catalogue is built from them, GitHub is asked once
-   a day, and a failed read keeps the last catalogue. Rule 25 allows them once a requirement asks for the refresh.
-   A draft for `REQUIREMENTS.md`, which only the chief developer may change:
+1. **In the code:** `server/sync.ts` reads the account's repositories once a day, without a token, counts a
+   repository's lines only after a push to it, and the server serves the catalogue at `/api/catalogue`. Forks and
+   the repositories in `hidden` of `server/github.json` are left out; archived repositories are shown. A
+   project's only tag is its main language, as GitHub names it; topics are not used. A language without a colour
+   is drawn in the muted grey. `web/portfolio/projects.json` is gone.
+2. **On the Pi**, in `/srv/portfolioshowoff/server/.env`, which the runner never touches:
 
-   > 15. The portfolio page's projects, their descriptions, dates, tags and KLOC will be read from the account's
-   > public repositories on GitHub by the server, once a day, without anything being committed. A language is a tag
-   > by itself; a framework or technology is a tag when it is a topic of the repository.
+   ```
+   KLOC_COUNTER=/srv/repo-kloc-counter
+   CATALOGUE_FILE=/var/lib/portfolioshowoff/catalogue.json
+   ```
 
-### Changes to repo-kloc-counter
+   The first start then reads and counts everything, which takes about half a minute, and of the hour's 60
+   requests one for the list and at least one for each repository; a restart after it, which every release is,
+   costs none.
+3. **Left: the requirement.** A draft for `REQUIREMENTS.md`, which only the chief developer may change:
+
+   > 15. The portfolio page's projects, their descriptions, dates, languages and KLOC will be read from the
+   > account's public repositories on GitHub by the server, once a day, without anything being committed. A
+   > project's tag is the main language GitHub names for its repository, and its KLOC are counted under it.
+
+### repo-kloc-counter, used as it is
 
 repo-kloc-counter is a web page in JavaScript. It counts through GitHub's API and raw files, without cloning, and
 leaves out blank lines and, in the common languages, comments. `countRepository(fetch, { owner, repo }, onProgress)`
-in its `src/count.js` returns `{ files, lines, missed, truncated }`. To be used here it needs:
+in its `src/count.js` returns `{ files, lines, missed, truncated }`. It was decided on 2026-11-23 not to change it:
 
-1. **Lines for each language.** It returns one total. The catalogue needs `{ "Python": 1038, "C": 220 }`, under the
-   names GitHub gives the languages. Its list of extensions is made from GitHub's `languages.yml`, which has the names:
-   keep the name with each extension, and add up by name.
-2. **A way in for Node.** Its only entry is `index.html`. Give `package.json` an `exports` that names `count.js` and
-   `github.js`, which use no page, and make `onProgress` optional.
-3. **Nothing more for the rate limit.** A count costs one request to the API for each repository; the files come
-   from raw.githubusercontent.com. Counting only what changed keeps a day far below 60.
-4. **A version to hold on to.** Tag a release, so that this project names an exact version.
+1. **One total for a repository.** The server puts it under the repository's main language, so the pie chart is of
+   main languages, and a repository without a main language shows 0.0 KLOC.
+2. **Loaded as a file.** The server imports `src/count.js` from the folder `KLOC_COUNTER` names; the counter needs
+   no `exports` and no release for that.
+3. **The rate limit.** A count costs one request to the API for each repository; the files come from
+   raw.githubusercontent.com. Counting only what changed keeps a day far below 60.
 
 It stays its own project, as the ub-mode tools are, since Rule 5 allows TypeScript only here: on the Pi it is
-cloned beside this one, at `/srv/repo-kloc-counter`, at a tagged version, and the server loads it from the path in
-`KLOC_COUNTER` in `server/.env`. Without that setting, as on a developer's machine and in the tests, the server keeps
-the lines it has.
+cloned beside this one, at `/srv/repo-kloc-counter`, and the server loads it from the path in `KLOC_COUNTER` in
+`server/.env`. A `git pull` there brings a newer counter. Without that setting, as on a developer's machine and
+in the tests, the server counts nothing.
 
 ### The deploy job
 
@@ -198,8 +192,10 @@ out of the commands.
    ```
 
 4. **Leave the code to the runner.** The first run of [the deploy job](#the-deploy-job) fetches it into
-   `/srv/portfolioshowoff`, with `npm ci`, never `npm install` (Rule 33), and builds it. No `server/.env` is needed
-   until the daily catalogue is built; the contact server keeps its own.
+   `/srv/portfolioshowoff`, with `npm ci`, never `npm install` (Rule 33), and builds it. Then write
+   `server/.env`, as [The catalogue](#the-catalogue-refreshed-once-a-day) says, and clone the counter:
+   `sudo git clone https://github.com/cnordenb/repo-kloc-counter /srv/repo-kloc-counter`. The contact server keeps
+   its own `.env`.
 5. **Make the server a service.** Write `/etc/systemd/system/portfolioshowoff.service`:
 
    ```ini
@@ -245,7 +241,7 @@ Until step 3 the old website is untouched and visitors see no change.
 2. **Keep the old nginx configuration.** `sudo cp /etc/nginx/sites-available/<site> ~/<site>.before`.
 3. **Send visitors to the new server first, the old folder second.** In the `server` block of nordenbrink.fi,
    narrow `location /api/` to `location = /api/contact`, which stays with the contact server on 3000, so that
-   `/api/commit-graph` reaches the new server, and replace `location /` with:
+   `/api/catalogue`, `/api/commit-graph` and `/api/code-graph` reach the new server, and replace `location /` with:
 
    ```nginx
    location / {

@@ -8,6 +8,7 @@
 <meta name="description" content="Send Carl Nordenbrink a message.">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="contact.css">
 <script type="module" src="../js/contact-form.js"></script>
 </head>
@@ -18,7 +19,8 @@
 <h1 class="page-title" id="contact-heading">Contact</h1>
 </header>
 <main class="contact-main">
-<p class="lede">Send a message from here or email me at <a href="mailto:[the email address]">[the email address]</a></p>
+<p class="lede">Send a message from here or email me at <img class="email" src="email.png"
+alt="carl at nordenbrink dot fi"></p>
 <form id="contact-form" class="contact-form" method="post" action="/api/contact" aria-labelledby="contact-heading"
 novalidate>
 <label><span class="sr">Your name (required)</span>

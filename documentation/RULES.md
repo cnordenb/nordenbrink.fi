@@ -74,7 +74,8 @@ Rule 29: no page scrolling is allowed in landing page nor in contact page.
 
 Rule 30: UX must be the same for all devices (desktop, phone, tablet).
 
-Rule 31: The page will automatically decide whether to use dark mode or light mode.
+Rule 31: Every page but the landing page will automatically decide whether to use dark mode or light mode. The
+landing page is always in dark mode.
 
 Rule 32: This website is a SPA. Each page has its own index.html.
 

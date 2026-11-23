@@ -175,7 +175,8 @@ function showOverview(catalogue: Catalogue): void {
 }
 
 async function start(): Promise<void> {
-  const response = await fetch("projects.json");
+  const response = await fetch("/api/catalogue");
+  if (!response.ok) throw new Error(`The server answered ${response.status}.`);
   const catalogue = parseCatalogue(await response.json());
   byId("github", HTMLAnchorElement).href = `https://github.com/${encodeURIComponent(catalogue.account)}`;
   let opened = false;

@@ -101,7 +101,12 @@ export function quietYear(from: string, to: string): object {
 }
 
 export async function serveProjects(page: Page, data: object = catalogue): Promise<void> {
-  await page.route("**/portfolio/projects.json", (route) => route.fulfill({ json: data }));
+  await page.route("**/api/catalogue", (route) => route.fulfill({ json: data }));
+}
+
+export async function serveCodeGraph(page: Page): Promise<void> {
+  const body = '<svg width="840" height="446" xmlns="http://www.w3.org/2000/svg"></svg>';
+  await page.route("**/api/code-graph", (route) => route.fulfill({ contentType: "image/svg+xml", body }));
 }
 
 export async function serveCommitGraph(page: Page, data: object = commitGraph): Promise<void> {

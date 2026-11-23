@@ -1,0 +1,17 @@
+{
+  "account": "cnordenb",
+  "hidden": ["Junction2026_Sargas", "cnordenb"],
+  "codeGraph": "https://raw.githubusercontent.com/cnordenb/cnordenb/main/code-per-day/profile-card-dark.svg",
+  "colours": {
+    "C": "#555555",
+    "C++": "#F34B7D",
+    "JavaScript": "#F1E05A",
+    "TypeScript": "#3178C6",
+    "CSS": "#663399",
+    "HTML": "#E34C26",
+    "Python": "#3572A5",
+    "Kotlin": "#A97BFF",
+    "Rust": "#DEA584",
+    "Go": "#00ADD8"
+  }
+}

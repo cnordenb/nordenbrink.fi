@@ -15,5 +15,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["*.ts", "../src/**/*.ts", "../tests/**/*.ts"]
+  "include": ["*.ts", "../src/**/*.ts", "../tests/**/*.ts", "../.github/scripts/*.ts"]
 }

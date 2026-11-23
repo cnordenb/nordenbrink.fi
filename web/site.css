@@ -13,35 +13,6 @@
   --tint: rgb(166 80 15 / 8%);
   --ok: #1e7a43;
   --error: #b3261e;
-  --rain-dim: #a9d7b2;
-  --rain-rim: #5fb878;
-  --rain: #2c9a4b;
-  --rain-bright: #14702f;
-  --rain-tip: #06310f;
-  --rain-glow: #6fd487;
-  --rain-tip-glow: #2c9a4b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141517;
-    --text: #e8e9eb;
-    --muted: #8c9098;
-    --line: #34363b;
-    --surface: #1f2023;
-    --accent: #f28a3d;
-    --navy: #5f7bcd;
-    --tint: rgb(242 138 61 / 10%);
-    --ok: #4fbf7a;
-    --error: #ff8a80;
-    --rain-dim: #136103;
-    --rain-rim: #64c44a;
-    --rain: #89f76e;
-    --rain-bright: #b2faa0;
-    --rain-tip: #fdfed8;
-    --rain-glow: #32f20a;
-    --rain-tip-glow: #c1ff75;
-  }
 }
 
 *,

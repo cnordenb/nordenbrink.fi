@@ -15,9 +15,18 @@ an earlier one, the earlier one is named after it, with its own link.
 - **At most 100 tests, until a rule says otherwise.** Rule 5 no longer sets the limit, but it holds as `AGENTS.md`,
   `TESTS.md` and `check-rules.sh` still state it.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
-- **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The catalogue and the settings in JSON, the SVG
-  logo and marks and `server/.env.example` are data (Rule 26), and Test 63 allows them.
+- **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The settings in JSON, the SVG logo and marks,
+  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 73 allows them.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **Rule 31: the landing page is always dark**, whatever the device prefers, as was asked for; the portfolio and
+  contact pages follow the device. The rule now says so. Replaced: the rule left as it was.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **Rule 25: what was asked for is tested under the requirement it adds to**, until `REQUIREMENTS.md` words it: the
+  catalogue from GitHub under Requirements 13 and 14, the code graph under 14, the message box and the email picture
+  under 8.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Rules 15 and 32: a folder and an `index.html` for each page.** Each page is a folder of `web/` with its own
   `index.html`, as Rule 15 now allows, and `check-rules.sh` allows it too.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
@@ -25,9 +34,9 @@ an earlier one, the earlier one is named after it, with its own link.
   hand.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Rule 28: the 14 kB are gzipped.** Everything the landing page loads, each file gzipped, adds up to at most
-  14 000 bytes (Test 42).
+  14 000 bytes (Test 51).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 60).
+- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 70).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The accessibility goal is WCAG 2.2 AA**, as `.github/ACCESSIBILITY.md` says, not AAA. Each text meets 4.5 to 1,
   or 3 to 1 when large, against the background of its own mode, light or dark, at rest and on hover.
@@ -43,7 +52,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 14 does not apply to `server/`**, as the rule now says, and `check-rules.sh` leaves the folder out.
   [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
 - **Rule 25: one check may compare cases of one thing**, as Test 10 compares six languages and seven in one
-  assertion, the two sides of where Other begins, and Test 57 a first month with 3 weeks of room and one with 2.
+  assertion, the two sides of where Other begins, and Test 66 a first month with 3 weeks of room and one with 2.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Rule 33: the guides say `npm ci`, and agents are denied `npm install`**, with `npm i` and `npm add`, which do
   the same, by `.claude/settings.json`.
@@ -95,18 +104,22 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-20 07:37:03](DEVLOG/DEVLOG2.md#073703-rain-as-in-rezmasonmatrix-still-signs-lit-by-falling-light)
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The rain is slightly fainter than the reference**: `.rain` in `web/landing.css` has an `opacity` of 0.85, in
-  light and dark mode. Replaced: full strength, as the reference; half strength, the `opacity` of 0.5.
+  whatever the device prefers. Replaced: full strength, as the reference; half strength, the `opacity` of 0.5.
   [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
   [2026-11-20 14:36:37](DEVLOG/DEVLOG2.md#143637-rain-a-fifth-slower-and-slightly-fainter-than-the-reference)
-- **The landing page's background is black in dark mode**, as the reference's: `.landing` in `web/landing.css`
-  sets `--bg` to `#000000` for that page alone. The portfolio and contact pages keep `#141517`, and light mode is
-  not changed. Replaced: the rain on the website's own dark background.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **The landing page is always dark, on black**, as the reference's: it links `web/dark.css` whatever the device
+  prefers, and `.landing` in `web/landing.css` sets `--bg` to `#000000` for that page alone. The portfolio and
+  contact pages keep `#141517` in dark mode. Replaced: the rain on the website's own dark background; black in
+  dark mode only.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
   [2026-11-20 14:28:15](DEVLOG/DEVLOG2.md#142815-black-behind-the-rain-in-dark-mode)
-- **In light mode the rain is green ink with a soft green glow**, darker the brighter the reference would be: the
-  reference has no light mode.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **The rain has no light mode**, as the reference has none. Replaced: in light mode, green ink with a soft green
+  glow, darker the brighter the reference would be.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **The rain has no film grain.** The reference's dither is left out, but for what it does to the glow, which ends
   close to the signs.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
@@ -133,15 +146,50 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Requirement 8: messages are mailed through Resend.** A hidden field catches bots; each address may send 5
   messages in 10 minutes.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+- **Requirement 8: the email address is shown as a picture**, `web/contact/email.png`, and not written in the page
+  nor linked with `mailto:`, so that it is not gathered as easily; its alt text says it in words. The picture is
+  drawn from the contact page itself by `npm run email-image`. That it cannot be clicked or copied was accepted.
+  Replaced: the address written as a link.
+  [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **Requirement 8: the message box can be dragged taller**, never shorter than it starts, and never so tall that
+  the send button leaves the screen; `web/contact/contact.css` does it without a script.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Requirement 8: the email address is optional**, as in the design. A message without one is mailed with nothing
   to reply to; one that is given must be valid.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
-- **Requirements 9 to 14: the catalogue is kept by hand.** `web/portfolio/projects.json` lists the projects, their
-  tags and their lines of code per language.
+- **Requirements 9 to 14: the server makes the catalogue from GitHub**, once a day and without a token: a project's
+  name, description, address and last push are GitHub's, word for word, its lines those repo-kloc-counter counts,
+  counted again only after a push. The server serves it at `/api/catalogue` and keeps it over a restart in the
+  file `CATALOGUE_FILE` names. Replaced: the catalogue kept by hand, in `web/portfolio/projects.json`.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Requirements 9 to 14: only public repositories of the account that are not forks.** Private repositories and
-  forks are left out of the catalogue itself, not hidden by the page, as anyone can read the file.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **A project's only tag is its main language**, as GitHub names it: GitHub's topics are not used, so no project
+  has a framework or technology tag, though the page can still search and filter by them. Replaced: framework and
+  technology tags from the repository's topics, spelled in `server/github.json`.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **Requirements 9 to 14: only public repositories of the account that are not forks, nor named in `hidden`** of
+  `server/github.json`, which names Junction2026_Sargas and the repository of the account's profile. The server
+  leaves the others out; the page does not hide them, as anyone can read what the server answers.
   [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **repo-kloc-counter is used as it is, and all of a project's lines are under its main language**, the one GitHub
+  names for the repository; the pie chart is of main languages. Replaced: so only until the counter counts each
+  language, with the server ready to take them.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **The portfolio page's link to GitHub is in the bottom bar**, below the tabs, where the contact page has
+  LinkedIn's. Replaced: at the foot of the Overview tab.
+  [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **Requirement 14: Overview shows the code graph**, the picture of code per day on the account's profile. The
+  server fetches it from the address in `server/github.json`, at most once an hour, and serves it at
+  `/api/code-graph` as a picture that may run no script. It is drawn dark in both modes, as the profile's is.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Requirement 10: search by the start of a tag**, or of a word in it, whatever the case.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Requirement 11: three ways to sort.** "Recently updated", the first, "Name" and "Size".
@@ -167,11 +215,12 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
 - **Requirement 14: each language in the colour GitHub gives it**, in its slice of the pie and its square in the
-  legend, and Other in the muted grey. The colours are kept in the catalogue's `colours`, copied from
-  `github_languages.csv` of the `colour_codes` repository; a language without one is refused. Replaced: six
-  colours of the page's own, in the order of the slices.
+  legend, and Other in the muted grey. The colours are kept in `colours` of `server/github.json`, copied from
+  `github_languages.csv` of the `colour-codes` repository; a language without one is drawn in the muted grey too.
+  Replaced: six colours of the page's own, in the order of the slices; a language without a colour refused.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Requirement 14: the table keeps the total and average KLOC**, not the design's six figures for the last 30
   days, for which the catalogue has no data.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
@@ -187,7 +236,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as
   it is.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 64 and 65.
+- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 74 and 75.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The server behind a proxy.** It listens on 127.0.0.1 and takes the visitor's address from the last entry of
   `X-Forwarded-For`.
@@ -195,29 +244,44 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The website runs on a Raspberry Pi**, at nordenbrink.fi, with its server, so the commit graph and the contact form
   work there.
   [2026-11-17 20:56:39](DEVLOG/DEVLOG1.md#205639-public-repositories-only-and-githubs-language-colours)
-- **The design's colours on every page**, set once in `web/site.css`, but for two changed to meet AA: the orange in
+- **The design's colours on every page**, set in `web/site.css` for light mode and `web/dark.css` for dark, but
+  for two changed to meet AA: the orange in
   light mode, `#a6500f`, and the blue in dark mode, `#5f7bcd`. Replaced: all of the design's colours as they
   were; the design's colours on the landing page only, in `web/landing.css`.
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
   [2026-11-17 18:01:50](DEVLOG/DEVLOG1.md#180150-the-landing-pages-colours-at-wcag-22-aa)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Going live is planned in `documentation/DEPLOYMENT.md`**: on the Raspberry Pi, behind nginx and the tunnel.
   The current contact backend stays and the new contact page sends to it; the old pages stay reachable where the
   new website has no page of that address; the server refreshes the catalogue once a day, with KLOC from
-  repo-kloc-counter and framework and technology tags from each repository's topics; a commit on `master` goes
-  live through a runner on the Pi once its tests passed. None of it is built yet. The contact server keeps port
+  repo-kloc-counter, used as it is, and no tags but the main language; a commit on `master` goes
+  live through a runner on the Pi once its tests passed. Of it, the daily catalogue is built. The contact server
+  keeps port
   3000 and `/api/contact`, the new server takes 3001; repo-kloc-counter stays its own project, cloned beside this
   one on the Pi and loaded from a path in `server/.env`; archived repositories are shown; the old `/projects/` is
   left as it is. The contact server is changed to take a message without an email address, as the new page sends.
   [2026-11-20 17:41:49](DEVLOG/DEVLOG2.md#174149-a-plan-for-going-live-in-deploymentmd)
   [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
   [2026-11-20 17:57:17](DEVLOG/DEVLOG2.md#175717-the-plan-changes-the-contact-server-to-take-a-message-without-an-email-address)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
 - **The server's answers.** `/api/contact` answers `{}` when a message is sent, or `{ error }`; the page reads the
-  HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, or `{ error }`. Replaced: an
-  answer that carries only `error`.
+  HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, `/api/catalogue` the
+  catalogue, and `/api/code-graph` the code graph as `image/svg+xml`; each `{ error }` when it has nothing.
+  Replaced: an answer that carries only `error`.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **What the server has from GitHub it serves at once**, and asks GitHub again behind the answer once that is an
+  hour old; a visitor waits for GitHub only when the server has nothing yet. Replaced: the hour's first visitor
+  waiting for GitHub.
+  [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+- **`server/sync.ts` and `server/github.json`** are named so, as Rule 15 allows no second `catalogue.ts` or
+  `settings.json`.
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **`server/mailer.ts` is part of `server/contact.ts`**, so that `server/` holds 7 files with `github.ts`
   (Rule 14).
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
@@ -226,9 +290,10 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The marks of LinkedIn and GitHub are files**, `linkedin.svg` and `github.svg` (Octicons, MIT), as the
   Content-Security-Policy blocks the design's `data:` images.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
-- **The rain's colours are written as `#rrggbb`** in `web/site.css`: `rain.ts` reads the seven properties that
-  start with `--rain` and mixes each level's colour itself.
+- **The rain's colours are written as `#rrggbb`** in `web/landing.css`: `rain.ts` reads the seven properties that
+  start with `--rain` and mixes each level's colour itself. Replaced: in `web/site.css`, a set for each mode.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+  [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **The rain is drawn less often where drawing is slow**: frames are left out until drawing takes at most a quarter
   of the time, so that a device without a graphics card stays easy to use.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
@@ -245,7 +310,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No test for limits that no requirement sets** (Rule 25): the size of a message and the number per address.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **A browser test moves the clock with `fastForward`**, which fires each timer once, and not with `runFor`, which
-  runs every frame of the rain and takes seconds: Tests 36 and 37.
+  runs every frame of the rain and takes seconds: Tests 45 and 46.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 
 ## Documents

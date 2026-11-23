@@ -14,7 +14,8 @@
     "test:maintainability": "node --test --test-concurrency=1 tests/maintainability/*.test.ts",
     "test": "npm run check && npm run test:unit && npm run test:browser && npm run test:maintainability",
     "coverage": "c8 --reporter=lcovonly --reports-dir=coverage --exclude-after-remap --include=src/** --include=server/** npm run test:covered",
-    "test:covered": "npm run test:unit && npm run test:browser"
+    "test:covered": "npm run test:unit && npm run test:browser",
+    "email-image": "node .github/scripts/email-image.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

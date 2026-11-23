@@ -277,7 +277,6 @@ export function rain(canvas: HTMLCanvasElement, dry: readonly Element[]): void {
       last = now;
     };
     addEventListener("resize", refit);
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refit);
     requestAnimationFrame(frame);
   });
   sheet.src = new URL("../glyphs.svg", import.meta.url).href;

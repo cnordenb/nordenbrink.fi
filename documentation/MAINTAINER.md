@@ -12,48 +12,32 @@
 
 ## Add a project to the portfolio
 
-You need Node.js 26 or newer, Git (on Windows, Git Bash), and a clone of the project you add. The project must be a
-public repository of the account in `projects.json`, and not a fork: the website shows anyone its name, description
-and code. Once, in the project's folder, run `npm ci` and then `npx playwright install chromium`, which fetches
-the browser the tests use. It takes about ten minutes.
+The website lists the projects by itself: once a day the server reads the public repositories of the account in
+`server/github.json` from GitHub. So a project is added on GitHub, in a browser, signed in to that account.
 
-1. **Count the project's lines.** In Git Bash, in the folder of the project you add, count the lines that are not blank,
-   once for each language, here Python:
+1. **Make the repository public.** It must belong to the account and not be a fork: the website shows anyone its
+   name, description, main language and lines of code. On the repository's page: Settings, then Change visibility.
+2. **Describe it.** On the repository's page, the gear beside About: what you write under Description is what the
+   portfolio page shows under the project's name. The project's tag is the language GitHub shows first for it.
+3. **Wait a day, or read at once.** The project is on the website within a day. To see it at once, on the machine
+   of the server, delete the file that `CATALOGUE_FILE` in `server/.env` names and restart the server; the first
+   visit to the portfolio page then takes about half a minute, while every project is counted again.
 
-   ```
-   git ls-files '*.py' ':!.github' ':!.claude' | xargs cat | grep -cv '^[[:space:]]*$'
-   ```
+That is all, unless something of the project is new to the website. Then change `server/github.json`, for which
+you need Node.js 26 or newer and Git, and once, in the project's folder, `npm ci` and then
+`npx playwright install chromium`, which fetches the browser the tests use; it takes about ten minutes.
 
-   It prints a number, such as `1038`. Do the same with `'*.c'`, `'*.css'` and so on for each language it has.
-2. **Add the project to the catalogue.** Open `web/portfolio/projects.json` and add an entry to `projects`, anywhere in
-   the list, since the page sorts it:
-
-   ```json
-   {
-     "name": "atlas-maker",
-     "description": "A Windows app that packs PNG images of one resolution into a single atlas.",
-     "url": "https://github.com/cnordenb/atlas-maker",
-     "updated": "2026-10-27",
-     "languages": { "C": 1038 },
-     "frameworks": [],
-     "technologies": ["CMake"]
-   }
-   ```
-
-   `updated` is the date of the project's last commit (`git log -1 --format=%cs`). `languages` holds the counts of
-   step 1, under the names GitHub gives the languages. Spell a tag the same way in every project, such as `Node.js`,
-   or the filters list it twice.
-3. **Give a new language its colour.** If a language is not yet in `colours`, at the top of `projects.json`, add it
-   there with the colour GitHub gives it, such as `"Rust": "#DEA584"`. The colours are in `github_languages.csv` of
-   the `colour_codes` repository, or else in GitHub's own list, `languages.yml` of github.com/github-linguist/linguist,
+4. **Give a new language its colour.** A language that is not in `colours` is drawn in grey in the pie chart. Add
+   it with the colour GitHub gives it, such as `"Rust": "#DEA584"`. The colours are in `github_languages.csv` of the
+   `colour-codes` repository, or else in GitHub's own list, `languages.yml` of github.com/github-linguist/linguist,
    as `color`.
-4. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
-   Test 62 fails, its message names the project and the field, or the language without a colour, such as
-   `projects.json: project 5: updated must be a date as YYYY-MM-DD` or
-   `projects.json: colours: Rust must be a colour as #rrggbb, e.g. #3572A5`: mend it and run the tests again.
-5. **Look at the page.** Run `npm start` and open http://127.0.0.1:3000/portfolio/. The project is in the list, and in
-   the Overview tab its languages are in the pie chart. Stop the server with Ctrl+C.
-6. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it.
+5. **Keep a repository off the website.** Add its name to `hidden`, which now holds Junction2026_Sargas and the
+   repository of the account's profile.
+6. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
+   Test 72 fails, its message names what is wrong in the file, such as
+   `github.json: colours: Rust must be a colour as #rrggbb, e.g. #3572A5`: mend it and run the tests again.
+7. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it. The
+   website has it when the commit is live and the server has started again.
 
 ## How the code works
 
@@ -61,19 +45,20 @@ The website is three pages in `web/`, each a folder with its own `index.html` (R
 portfolio page at `/portfolio/` and the contact page at `/contact/`. Each page loads `site.css`, its own style sheet
 and one script. The scripts are TypeScript in `src/`, which the build compiles into `web/js/`; nothing else is
 bundled, and there is no framework. The server, `server/main.ts`, serves `web/`, takes the contact form's messages and
-fetches the commit graph from GitHub. Node runs its TypeScript as it is, without a build.
+reads the catalogue, the commit graph and the code graph from GitHub. Node runs its TypeScript as it is, without a
+build.
 
 ### Files and folders
 
 | File or folder | What it holds |
 | --- | --- |
-| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (colours, light and dark mode, the top bar, the buttons, links out of the website), `landing.css` (the landing page's layout, and its black background in dark mode), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
-| `web/portfolio/` | The portfolio page, its style sheet, the catalogue `projects.json`, and `github.svg`, GitHub's mark. |
-| `web/contact/` | The contact page, its style sheet, and `linkedin.svg`, LinkedIn's mark. |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (the colours of light mode, the top bar, the bottom bar, the buttons, links out of the website), `dark.css` (the colours of dark mode), `landing.css` (the landing page's layout, its black background and the rain's colours), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
+| `web/portfolio/` | The portfolio page, its style sheet, and `github.svg`, GitHub's mark. |
+| `web/contact/` | The contact page, its style sheet, `linkedin.svg`, LinkedIn's mark, and `email.png`, the email picture. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
-| `src/` | The pages' TypeScript: `landing.ts` (the intro line), `rain.ts` (the rain), `contact-form.ts` (sends the contact form), `fields.ts` (reads a field of outside JSON) and `tsconfig.web.json`, the build's settings. |
-| `src/portfolio/` | The portfolio page: `catalogue.ts` (the data and its checks), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart and the commit graph, in SVG) and `portfolio.ts`, which ties them to the page. |
-| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.ts` (fetches the commit graph from GitHub, at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server and the tests) and `.env.example`. |
+| `src/` | The pages' TypeScript: `landing.ts` (the intro line), `rain.ts` (the rain), `contact-form.ts` (sends the contact form), `fields.ts` (checks outside JSON field by field, for the pages and the server) and `tsconfig.web.json`, the build's settings. |
+| `src/portfolio/` | The portfolio page: `catalogue.ts` (the catalogue's shape and its checks, used by the server too), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart and the commit graph, in SVG) and `portfolio.ts`, which ties them to the page. |
+| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.json` (the settings), `sync.ts` (reads the settings, and the catalogue from GitHub once a day), `github.ts` (fetches the commit graph and the code graph from GitHub, at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server, the tests and the scripts) and `.env.example`. |
 | `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, `DEPLOYMENT.md` (the plan and the steps for putting the website at nordenbrink.fi), and the development log in `DEVLOG/`. |
 | `package.json`, `package-lock.json` | The commands `npm run ...` runs, and the exact versions of the tools: TypeScript, Playwright, c8. |
@@ -86,6 +71,7 @@ fetches the commit graph from GitHub. Node runs its TypeScript as it is, without
 | `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, and the pull request form. |
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
+| `.github/scripts/email-image.ts` | Draws the email picture: `npm run email-image -- name@example.com`. |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 
 ### Diagram
@@ -101,39 +87,60 @@ flowchart LR
   portfolioTs --> overviewTs["overview.ts"]
   portfolioTs --> chartsTs["charts.ts"]
   portfolioTs --> calendarTs["calendar.ts"]
-  portfolioTs -- "GET /api/commit-graph" --> appTs["server/app.ts"]
+  portfolioTs -- "GET /api/catalogue, /api/commit-graph" --> appTs["server/app.ts"]
+  portfolioPage -- "GET /api/code-graph" --> appTs
   contactPage["web/contact/index.html"] --> contactTs["src/contact-form.ts"]
   contactTs -- "POST /api/contact" --> appTs
   mainTs["server/main.ts"] --> appTs
+  mainTs --> githubJson["server/github.json"]
+  mainTs --> syncTs["server/sync.ts"]
   appTs --> filesTs["server/files.ts"]
   appTs --> contactCheck["server/contact.ts"]
   contactCheck --> resend["Resend"]
   appTs --> githubTs["server/github.ts"]
-  githubTs --> github["GitHub API"]
+  syncTs --> githubTs
+  syncTs --> counter["../repo-kloc-counter"]
+  syncTs --> catalogueTs
+  githubTs --> github["GitHub"]
   githubTs --> calendarTs
 ```
 
 ### The pages
 
-- **Colours.** `web/site.css` names every colour once, as `--bg`, `--text`, `--accent` and so on, and names them again
-  under `@media (prefers-color-scheme: dark)`. So the device chooses light or dark mode (Rule 31); change a colour in
-  both places. All three pages use them. `web/portfolio/portfolio.css` adds the commit graph's four greens, `--g1` to
-  `--g4`, which are GitHub's own. The pie's colours are those of the languages, in the catalogue. The contact page
-  sets `--accent` to the text's colour, so its button and the border of the field being typed in are drawn in it.
-  The landing page sets `--bg` to black in dark mode, in `web/landing.css`, as the rain's reference has it; the
-  other pages keep the `--bg` of `site.css`. Every text must meet WCAG 2.2 AA contrast against what is behind it,
-  as `.github/ACCESSIBILITY.md` asks: 4.5 to 1, or 3 to 1 for large text. Check a new colour in both modes, and on
-  hover too: the Portfolio button's hover tint, `--tint`, changes the background behind its label.
+- **Colours.** `web/site.css` names every colour once, as `--bg`, `--text`, `--accent` and so on, for light mode,
+  and `web/dark.css` names them again for dark mode; change a colour in both files. The portfolio and contact
+  pages link `dark.css` with `media="(prefers-color-scheme: dark)"`, so the device chooses light or dark mode
+  (Rule 31). The landing page links it without `media`, and so is always dark, whatever the device prefers; on top
+  of it `web/landing.css` sets `--bg` to black, as the rain's reference has it, and says `color-scheme: dark`.
+  `web/portfolio/portfolio.css` adds the commit graph's four greens, `--g1` to `--g4`, which are GitHub's own. The
+  pie's colours are those of the languages, in the settings. The contact page sets `--accent` to the text's colour,
+  so its button and the border of the field being typed in are drawn in it. Every text must meet WCAG 2.2 AA
+  contrast against what is behind it, as `.github/ACCESSIBILITY.md` asks: 4.5 to 1, or 3 to 1 for large text. Check
+  a new colour in both modes, and on hover too: the Portfolio button's hover tint, `--tint`, changes the background
+  behind its label.
 - **The top bar** is `<header class="top-bar">` on every page, styled in `web/site.css`. On the landing page it holds
   the header, "Carl Nordenbrink"; on the contact and portfolio pages, the logo at the left, a link named "Home" to the
   landing page, and the page's title, `<h1 class="page-title">`, at the centre. On screens less than 30rem (480 px)
   tall, it is lower. The landing page's `<footer class="bottom-bar">` holds the tagline; the contact page's, the link
-  to LinkedIn.
+  to LinkedIn; the portfolio page's, the link to the account on GitHub, below the tabs, in the same place.
 - **Links out of the website**, to LinkedIn and GitHub, have the class `out`: `site.css` puts "↗" after them, and each
   has a hidden "(opens in a new tab)" for screen readers, as they open in a new tab. The portfolio page's project links
   say the same through `aria-describedby="new-tab"`.
 - **The contact form** names each field by its placeholder, "Your name (required)" and so on; the same words are in a
   hidden `<span class="sr">` in each `<label>`, so screen readers read them too. The email is optional.
+- **The message box** can be dragged taller by its corner, never shorter than it starts, and never so tall that the
+  send button leaves the screen. `web/contact/contact.css` does it without a script. The box's `<label>` is a grid
+  of one row that takes the room the form has left. An empty `::before` of 8rem in that row is the size the box
+  starts at, and the box's `min-height: 100%` keeps it as tall as the row, so 8rem is its least; on a low screen
+  the row, and so the box, is lower. `max-height: 100%` stops it at the row, which never grows past the screen.
+- **The email picture.** The contact page shows the email address as `web/contact/email.png`, not as text and
+  not as a link, so that a program that gathers addresses from pages finds none. Its `alt` says the address in
+  words, "carl at nordenbrink dot fi", for screen readers. To change the address, run
+  `npm run email-image -- name@example.com` with the new one: `.github/scripts/email-image.ts` opens the contact
+  page in Chromium, writes the address where the picture is, in the page's own font, and saves that as the
+  picture, black on nothing. Then change the `alt` in `web/contact/index.html`. Never write the address itself in
+  a file of the project. `.email` in `contact.css` sets the picture on the line of the text around it, and in dark
+  mode turns its black into the text's colour with `filter: invert(0.91)`.
 - **The landing page's middle** is the grid `.centre` in `web/landing.css`, three rows over the whole screen: the
   logo at the foot of the first, the intro line in the second and the buttons at the top of the third. The two outer
   rows are always as tall as each other, so the intro line stays at the centre of the screen (Req. 6).
@@ -143,7 +150,8 @@ flowchart LR
   `fill: currentColor`, so it changes with light and dark mode. The file draws it in navy too, as the icon in the
   browser's tab.
 - **No scrolling.** The landing and contact pages must fit every screen (Rule 29). The contact page's message box
-  shrinks to fit, and the intro line's size follows the screen's width. Test 59 tries five screen sizes.
+  shrinks to fit, and the intro line's size follows the screen's width. Test 69 tries five screen sizes, and
+  Test 34 the message box dragged as tall as it goes.
 - **The intro line's words** are the `<span>`s inside `<span class="words">` in `web/index.html`. The word shown has
   the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from the
   word shown, and when that word has faded out, gives `on` to the next. The fade itself is the `transition` in
@@ -162,8 +170,8 @@ flowchart LR
 - **The rain's coats.** Every frame, `paint` lays the rain from three coats: the cores of the signs, their rims,
   which are the same glyphs drawn bolder and fainter, and the glow. A coat's look (`signLooks`, `glowLook`) lists
   stops, as a gradient does: from which level on which colour, and how strongly it is drawn. The colours are the
-  seven that start with `--rain` in `web/site.css`, one set for light and one for dark mode; the script reads
-  them, so each must be written as `#rrggbb`. The glow is drawn small, 7 pixels a sign (`glowPitch`), and stretched
+  seven that start with `--rain` in `web/landing.css`; the script reads them, so each must be written as
+  `#rrggbb`. The glow is drawn small, 7 pixels a sign (`glowPitch`), and stretched
   over the screen, which makes it soft; `halo` adds four more layers of it, each half as big as the one before
   and so twice as blurred, as strongly as `glowShares` says. `cutFaint` first drops what is faint from each layer,
   so that only bright signs glow: a higher `cutGain` keeps more.
@@ -176,20 +184,39 @@ flowchart LR
   contrast stays as it was; `landing.ts` names those parts. Within three signs of them (`reach`) the rain fades.
 - **Changing the rain.** Slower or faster: `fallSpeed`, now 0.24, where the reference has 0.3. Fainter or stronger:
   the `opacity` of `.rain` in `web/landing.css`, now 0.85. Bigger signs: `minCell`. Longer waves: `raindropLength`.
-  More or less glow: the strengths of `glowLook`. Other colours: the `--rain` colours in `web/site.css`. The black
-  behind the rain in dark mode: `--bg` in `web/landing.css`. Then run `npm start` and look at the landing page in
-  light and dark mode; no test looks at the rain.
+  More or less glow: the strengths of `glowLook`. Other colours: the `--rain` colours in `web/landing.css`. The
+  black behind the rain: `--bg` there. Then run `npm start` and look at the landing page; no test looks at the
+  rain.
 - **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). It is about
-  11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 42 measures it.
+  11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 51 measures it.
 
 ### The catalogue
 
-`web/portfolio/projects.json` holds `account`, the GitHub account of the commit graph, which the server reads when it
-starts; `colours`, the colour GitHub gives each language, such as `"Python": "#3572A5"`; and `projects`, only public
-repositories of the account that are not forks. Each project's `languages` counts its lines of code for each
-language: the KLOC are those counts in thousands. `catalogue.ts` checks the file when the server starts and when the
-page loads, and asks a colour of every language a project has. A wrong field stops the server, or the page with "The
-projects could not be loaded.", and the server's or the browser's console names the field.
+Nobody writes the catalogue: the server makes it from GitHub and the settings, and the portfolio page asks for it at
+`/api/catalogue`. `server/github.json`, the settings, is the part kept by hand: `account`, the GitHub account;
+`hidden`, the names of repositories to leave out; `codeGraph`, the address of the code graph; and `colours`, the
+colour GitHub gives each language, such as `"Python": "#3572A5"`. The server checks the settings when it starts
+(`parseSettings`), and a wrong field stops it with the field's name.
+
+- **The projects** are the account's public repositories that are not forks and not in `hidden` (`shown` in
+  `server/sync.ts`). `synced` reads them from GitHub's API, `https://api.github.com/users/<account>/repos`,
+  which needs no token, when a visitor asks and what it has is a day old. A project's name, description, address and
+  date of the last push are GitHub's. Its only tag is its main language: GitHub knows no frameworks or
+  technologies of a repository, so those two kinds of tag, which the page can search and filter by, stay empty.
+- **The lines** of a project are counted by the counter, `repo-kloc-counter`, which the server loads
+  from the folder that `KLOC_COUNTER` in `server/.env` names (`klocCounter`). The KLOC are those counts in
+  thousands. Counting takes many requests, and GitHub allows a server without a token 60 an hour, so a project is
+  counted again only after a push to its repository (`entryOf`). Without `KLOC_COUNTER` nothing is counted: the
+  projects show 0.0 KLOC and the pie chart is empty. The counter gives one total for a repository, and is used as
+  it is: `linesIn` puts the total under the language GitHub names as the repository's main one, so the pie chart
+  is of main languages. A repository without a main language shows 0.0 KLOC.
+- **Kept over a restart.** With `CATALOGUE_FILE` in `server/.env`, the server writes what it read to that file
+  (`fileStore`) and starts from it the next time, so a restart costs GitHub no requests. Git must not have the
+  file: keep it outside the project's folder. Without the setting, every start reads and counts everything again.
+- **When GitHub cannot be reached**, or answers with something else than repositories, the server keeps the catalogue
+  it has, and the server's console says why. With none yet, the page says "The projects could not be loaded."
+- **The page** checks the catalogue it gets (`parseCatalogue` in `src/portfolio/catalogue.ts`); a wrong field stops
+  it with the same message, and the browser's console names the field.
 
 - **Search** keeps the projects with a tag that starts with what was typed, or has a word that does: `js` finds
   `Node.js`, `pyth` finds `Python`. Case does not matter.
@@ -197,7 +224,8 @@ projects could not be loaded.", and the server's or the browser's console names 
   or TypeScript, and Node.js.
 - **The pie chart** names the five languages with the most lines and puts the rest together as "Other", so that it
   stays readable; with six languages or fewer, it names them all (`slices` in `overview.ts`). Each slice, and its
-  square in the legend, has its language's colour from `colours`, and Other the muted grey (`colourOf`).
+  square in the legend, has its language's colour from `colours`; Other, and a language without a colour there,
+  the muted grey (`colourOf`).
 - **The commit graph** is GitHub's contribution graph of the account, as on its profile: a square for each day of the
   last year, a column for each week from Sunday at the top, in GitHub's five shades of green. GitHub chooses each
   day's shade, by how many contributions it has: commits, pull requests, issues and reviews. The page asks the
@@ -206,20 +234,32 @@ projects could not be loaded.", and the server's or the browser's console names 
   from, `https://github.com/users/<account>/contributions`, which needs no token. From each day's square there it takes
   the date and the shade, from the hidden text beside it the count, such as "3 contributions on November 23rd.", and
   `calendar.ts` checks what it found. While GitHub cannot be reached, the server keeps the last graph it read.
+- **The code graph** is the picture `profile-card-dark.svg` that the account's profile on GitHub shows: the lines
+  added and removed each day of the last month. A job in the profile's repository draws it; the website only shows
+  it, in Overview, as `<img src="/api/code-graph">`. The server fetches it from the address `codeGraph` in the
+  settings, at most once an hour, and serves it as a picture that may run no script. The page does not load it from
+  GitHub itself, since the pages may load nothing from other websites. The picture is drawn dark, in both modes.
+- **Fresh enough.** What the server has from GitHub it serves at once, and asks GitHub again in the background when
+  an hour has passed (`hourly`), so only the first visitor after a start waits for GitHub.
 
 ### The server
 
 `npm start` builds the pages and serves them at http://127.0.0.1:3000/. Open the website there, not as files nor
-through a server of files only, such as VS Code's Live Server: the commit graph and the contact form ask this server,
-which those do not run, and they say they could not load or send. To send the contact form's messages, copy
+through a server of files only, such as VS Code's Live Server: the projects, the graphs and the contact form ask this
+server, which those do not run, and they say they could not load or send. To send the contact form's messages, copy
 `server/.env.example` to `server/.env` and fill in `RESEND_API_KEY` (from resend.com), `MAIL_TO` (where messages go)
 and `MAIL_FROM` (a sender on a domain Resend has verified). Without them the form answers "The contact form is not set
 up yet." Git leaves `server/.env` out; never commit it.
 
+To have the projects' lines counted, clone the counter once next to the project's folder, with
+`git clone https://github.com/cnordenb/repo-kloc-counter` in the folder above, and set
+`KLOC_COUNTER=../repo-kloc-counter` in `server/.env`. Set `CATALOGUE_FILE` too, to a file outside the project's
+folder, such as `/var/lib/portfolioshowoff/catalogue.json`; see [The catalogue](#the-catalogue).
+
 The commit graph needs no setting. If the Overview tab says "The commits could not be loaded from GitHub.", the
 server's console says why. `GitHub answered 404.` means that GitHub has no such account: check `account` in
-`projects.json`. `The commit graph has no weeks.` (or days, date, count, level) means that GitHub has changed its page:
-open
+`server/github.json`. `GitHub answered 403.` or `429.` means that the hour's 60 requests are used up: wait an hour.
+`The commit graph has no weeks.` (or days, date, count, level) means that GitHub has changed its page: open
 `https://github.com/users/<account>/contributions` in a browser, see how a day is written there now, and change
 `server/github.ts` and the page in Test 21 (`githubPage` in `tests/unit/server.test.ts`) to match.
 
@@ -235,12 +275,12 @@ Run all the tests with `npm test`. GitHub runs them on every push and pull reque
 repository's **Actions** tab means they all passed. `npm test` runs, in order:
 
 1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
-2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 22. Those of the server fake Resend's and
+2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 28. Those of the server fake Resend's and
    GitHub's answers.
-3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 23 to 61. Playwright builds the pages, starts
-   the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue and
-   commit graph.
-4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 62 to 65.
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 29 to 71. Playwright builds the pages, starts
+   the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue,
+   commit graph and code graph, so they never ask GitHub.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 72 to 75.
 
 `TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
 into `coverage/lcov.info`.

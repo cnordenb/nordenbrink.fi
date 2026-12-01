@@ -159,6 +159,23 @@ check_npm() {
   printf '%s\n' "$hits" | indent
 }
 
+check_requirements() {
+  local file=documentation/REQUIREMENTS.md lacking
+  [ -f "$file" ] || return 0
+  lacking="$(tr -d '\r' < "$file" | "$awk_bin" '
+    function judge() {
+      if (number != "" && text !~ /(^|[^[:alpha:]])will([^[:alpha:]]|$)/) print number
+      number = ""
+    }
+    /^[0-9]+\. / { judge(); number = $1; sub(/\.$/, "", number); text = $0; next }
+    /^[[:space:]]+[^[:space:]]/ { text = text " " $0; next }
+    { judge() }
+    END { judge() }
+  ')"
+  [ -z "$lacking" ] && return 0
+  fail "Requirements without the verb \"will\" (Rule 35): $(joined "$lacking")"
+}
+
 run() {
   local before=$errors status
   "$2"
@@ -175,6 +192,7 @@ run "development log (Rules 16 to 22)" check_devlog
 run "TESTS.md (Rules 5 and 6)" check_tests_doc
 run "lengths of lines and files (Rules 12 and 13)" check_code
 run "tools installed with npm ci only (Rule 33)" check_npm
+run "requirements contain \"will\" (Rule 35)" check_requirements
 if [ "$errors" -gt 0 ]; then
   printf '\n%s failed.\n' "$errors"
   exit 1

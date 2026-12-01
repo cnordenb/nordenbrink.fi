@@ -104,9 +104,14 @@ export async function serveProjects(page: Page, data: object = catalogue): Promi
   await page.route("**/api/catalogue", (route) => route.fulfill({ json: data }));
 }
 
+export const codeDays = [
+  { date: "2026-11-28", added: 1200, removed: 300 },
+  { date: "2026-11-29", added: 0, removed: 0 },
+  { date: "2026-11-30", added: 400, removed: 600 },
+];
+
 export async function serveCodeGraph(page: Page): Promise<void> {
-  const body = '<svg width="840" height="446" xmlns="http://www.w3.org/2000/svg"></svg>';
-  await page.route("**/api/code-graph", (route) => route.fulfill({ contentType: "image/svg+xml", body }));
+  await page.route("**/api/code-graph", (route) => route.fulfill({ json: { days: codeDays } }));
 }
 
 export async function serveCommitGraph(page: Page, data: object = commitGraph): Promise<void> {
@@ -132,4 +137,15 @@ export function screen(page: Page): Size {
   const size = page.viewportSize();
   if (size === null) throw new Error("The page has no viewport.");
   return { name: "screen", ...size };
+}
+
+export function bottomRight(page: Page, shown: Box): { right: boolean; bottom: boolean } {
+  const view = screen(page);
+  return { right: shown.x >= view.width / 2, bottom: shown.y >= view.height * 3 / 4 };
+}
+
+export function topCentre(page: Page, shown: Box): { centred: boolean; top: boolean } {
+  const view = screen(page);
+  return { centred: Math.abs(shown.x + shown.width / 2 - view.width / 2) <= 2,
+    top: shown.y + shown.height <= view.height / 4 };
 }

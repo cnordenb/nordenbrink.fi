@@ -1,15 +1,16 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createLimiter, parseContact, type Limiter, type Send } from "./contact.ts";
 import { serveFile } from "./files.ts";
-import { hourly, type Load } from "./github.ts";
+import { refreshed, type Load } from "./github.ts";
 import type { Calendar } from "../src/portfolio/calendar.ts";
+import type { CodeDay } from "../src/portfolio/overview.ts";
 import type { Catalogue } from "../src/portfolio/catalogue.ts";
 
 export type AppOptions = {
   readonly webRoot: string;
   readonly send: Send | null;
   readonly commitGraph: Load<Calendar>;
-  readonly codeGraph: Load<string>;
+  readonly codeGraph: Load<{ readonly days: readonly CodeDay[] }>;
   readonly catalogue: Load<Catalogue>;
 };
 
@@ -26,14 +27,12 @@ const graphPath = "/api/commit-graph";
 const codeGraphPath = "/api/code-graph";
 const cataloguePath = "/api/catalogue";
 const maxBody = 32 * 1024;
+const hourMs = 60 * 60 * 1000;
+const dayMs = 24 * hourMs;
 const success = json({});
 
 function json(body: object, status = 200): Reply {
   return { status, type: "application/json; charset=utf-8", body: JSON.stringify(body) };
-}
-
-function picture(body: string): Reply {
-  return { status: 200, type: "image/svg+xml", body };
 }
 
 function failure(status: number, error: string): Reply {
@@ -86,19 +85,19 @@ async function contactAnswer(req: IncomingMessage, send: Send | null, limited: L
 }
 
 function fromGitHub<T>(what: string, load: Load<T>, show: (found: T) => Reply): Route {
-  const kept = hourly(load);
+  void load();
   return async () => {
-    const found = await kept();
+    const found = await load();
     return found === null ? failure(502, `The ${what} could not be fetched from GitHub.`) : show(found);
   };
 }
 
 export function createApp(options: AppOptions): Server {
-  const limited = createLimiter(10 * 60 * 1000, 5);
+  const limited = createLimiter("Europe/Helsinki", 3);
   const routes = new Map<string, Route>([
     [contactPath, (req) => contactAnswer(req, options.send, limited)],
-    [graphPath, fromGitHub("commit graph", options.commitGraph, json)],
-    [codeGraphPath, fromGitHub("code graph", options.codeGraph, picture)],
+    [graphPath, fromGitHub("commit graph", refreshed(options.commitGraph, dayMs), json)],
+    [codeGraphPath, fromGitHub("code graph", refreshed(options.codeGraph, hourMs), json)],
     [cataloguePath, fromGitHub("projects", options.catalogue, json)],
   ]);
   return createServer((req, res) => {

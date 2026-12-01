@@ -11,7 +11,11 @@ export type Settings = {
   readonly hidden: ReadonlySet<string>;
   readonly codeGraph: string;
   readonly colours: Readonly<Record<string, string>>;
+  readonly frameworks: Spellings;
+  readonly technologies: Spellings;
 };
+
+type Spellings = ReadonlyMap<string, string>;
 
 export type Repo = {
   readonly name: string;
@@ -20,6 +24,7 @@ export type Repo = {
   readonly pushed_at: string;
   readonly fork: boolean;
   readonly language: string;
+  readonly topics: readonly string[];
 };
 
 export type Entry = { readonly repo: Repo; readonly counted: string; readonly languages: Lines };
@@ -44,7 +49,13 @@ export function parseSettings(data: unknown): Settings {
     hidden: new Set(texts(root["hidden"], "github.json: hidden")),
     codeGraph: address(root["codeGraph"], "github.json: codeGraph"),
     colours: colourCodes(root["colours"], "github.json: colours"),
+    frameworks: spellings(root["frameworks"] ?? {}, "github.json: frameworks"),
+    technologies: spellings(root["technologies"] ?? {}, "github.json: technologies"),
   };
+}
+
+function spellings(value: unknown, where: string): Spellings {
+  return new Map(Object.entries(record(value, where)).map(([topic, tag]) => [topic, text(tag, `${where}: ${topic}`)]));
 }
 
 function time(value: unknown, where: string): string {
@@ -61,6 +72,7 @@ export function parseRepo(data: unknown, index: number): Repo {
     pushed_at: time(repo["pushed_at"], `${where}: pushed_at`),
     fork: repo["fork"] === true,
     language: text(repo["language"] ?? "", `${where}: language`),
+    topics: texts(repo["topics"] ?? [], `${where}: topics`),
   };
 }
 
@@ -85,23 +97,14 @@ function shown(settings: Settings, repo: Repo): boolean {
   return !repo.fork && !settings.hidden.has(repo.name);
 }
 
-async function entryOf(repo: Repo, before: Entry | undefined, count: Count): Promise<Entry> {
-  const kept = { repo, counted: before?.counted ?? "", languages: before?.languages ?? {} };
-  if (kept.counted === repo.pushed_at) return kept;
-  const languages = await count(repo).catch((error: unknown) => {
-    console.error(`The lines of ${repo.name} could not be counted:`, error);
-    return null;
-  });
-  return languages === null ? kept : { repo, counted: repo.pushed_at, languages };
+function entryOf(repo: Repo, last: Kept | null): Entry {
+  const before = last?.entries.find((entry) => entry.repo.name === repo.name);
+  return { repo, counted: before?.counted ?? "", languages: before?.languages ?? {} };
 }
 
-async function read(settings: Settings, count: Count, last: Kept | null): Promise<Kept | null> {
+async function read(settings: Settings, last: Kept | null): Promise<Kept | null> {
   try {
-    const entries: Entry[] = [];
-    for (const repo of await githubRepos(settings.account)) {
-      const before = last?.entries.find((entry) => entry.repo.name === repo.name);
-      entries.push(await entryOf(repo, before, shown(settings, repo) ? count : uncounted));
-    }
+    const entries = (await githubRepos(settings.account)).map((repo) => entryOf(repo, last));
     return { read: new Date().toISOString(), entries };
   } catch (error) {
     console.error("The repositories could not be read from GitHub:", error);
@@ -109,32 +112,94 @@ async function read(settings: Settings, count: Count, last: Kept | null): Promis
   }
 }
 
-function projectOf({ repo, languages }: Entry): Project {
+function uncountedIn(settings: Settings, kept: Kept | null): Entry[] {
+  return (kept?.entries ?? []).filter((entry) => shown(settings, entry.repo) && entry.counted !== entry.repo.pushed_at);
+}
+
+async function counted(entry: Entry, count: Count): Promise<Entry | null> {
+  const languages = await count(entry.repo).catch((error: unknown) => {
+    console.error(`The lines of ${entry.repo.name} could not be counted:`, error);
+    return null;
+  });
+  return languages === null ? null : { ...entry, counted: entry.repo.pushed_at, languages };
+}
+
+function withEntry(kept: Kept, changed: Entry): Kept {
+  return { ...kept, entries: kept.entries.map((entry) => entry.repo.name === changed.repo.name ? changed : entry) };
+}
+
+function tagged({ repo, languages }: Entry): Lines {
+  return Object.keys(languages).length > 0 || repo.language === "" ? languages : { [repo.language]: 0 };
+}
+
+function spelled(topics: readonly string[], spelling: Spellings): string[] {
+  return topics.flatMap((topic) => spelling.get(topic) ?? []);
+}
+
+function projectOf(settings: Settings, entry: Entry): Project {
+  const { repo } = entry;
   return {
     name: repo.name,
     description: repo.description,
     url: repo.html_url,
     updated: repo.pushed_at.slice(0, 10),
-    languages,
-    frameworks: [],
-    technologies: [],
+    languages: tagged(entry),
+    frameworks: spelled(repo.topics, settings.frameworks),
+    technologies: spelled(repo.topics, settings.technologies),
   };
 }
 
 function catalogueOf(settings: Settings, kept: Kept): Catalogue {
   const entries = kept.entries.filter((entry) => shown(settings, entry.repo));
-  return { account: settings.account, colours: settings.colours, projects: entries.map(projectOf) };
+  const projects = entries.map((entry) => projectOf(settings, entry));
+  return { account: settings.account, colours: settings.colours, projects };
+}
+
+type Keeper = { kept: Kept | null; readonly keep: (fresh: Kept) => Promise<void> };
+
+function keeperOf(store: Store): Keeper {
+  const keeper: Keeper = {
+    kept: store.first,
+    keep: async (fresh) => {
+      await store.save(fresh);
+      keeper.kept = fresh;
+    },
+  };
+  return keeper;
+}
+
+function stale(kept: Kept | null): boolean {
+  return kept === null || Date.now() - Date.parse(kept.read) >= dayMs;
+}
+
+async function relisted(settings: Settings, keeper: Keeper): Promise<void> {
+  const fresh = await read(settings, keeper.kept);
+  if (fresh !== null) await keeper.keep(fresh);
+}
+
+async function countAll(settings: Settings, count: Count, keeper: Keeper): Promise<void> {
+  for (const entry of uncountedIn(settings, keeper.kept)) {
+    const done = await counted(entry, count);
+    if (done !== null && keeper.kept !== null) await keeper.keep(withEntry(keeper.kept, done));
+  }
 }
 
 export function synced(settings: Settings, count: Count, store: Store): Load<Catalogue> {
-  let kept = store.first;
+  const keeper = keeperOf(store);
+  let busy: Promise<void> | null = null;
+  let listing: Promise<void> = Promise.resolve();
+  let started = false;
+  const sync = () => {
+    started = true;
+    listing = stale(keeper.kept) ? relisted(settings, keeper) : Promise.resolve();
+    busy = listing.then(() => countAll(settings, count, keeper)).finally(() => {
+      busy = null;
+    });
+  };
   return async () => {
-    if (kept === null || Date.now() - Date.parse(kept.read) >= dayMs) {
-      const fresh = await read(settings, count, kept);
-      if (fresh !== null) await store.save(fresh);
-      kept = fresh ?? kept;
-    }
-    return kept === null ? null : catalogueOf(settings, kept);
+    if (busy === null && (!started || stale(keeper.kept))) sync();
+    if (keeper.kept === null) await listing;
+    return keeper.kept === null ? null : catalogueOf(settings, keeper.kept);
   };
 }
 

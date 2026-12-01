@@ -15,8 +15,8 @@ const projects = [
   project("passgen", { TypeScript: 1000 }),
 ];
 
-test("Test 8: each language's share of the pie is its lines out of all lines, largest first", () => {
-  assert.deepEqual(languageShares(projects), [
+test("Test 8: each language's share of the pie is its lines out of all lines, largest first, none if no lines", () => {
+  assert.deepEqual(languageShares([...projects, project("notes", { Go: 0 })]), [
     { language: "TypeScript", lines: 6000, fraction: 0.5 },
     { language: "CSS", lines: 3000, fraction: 0.25 },
     { language: "Python", lines: 3000, fraction: 0.25 },

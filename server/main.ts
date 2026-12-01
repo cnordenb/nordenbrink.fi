@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.ts";
-import { fileStore, klocCounter, noStore, parseSettings, synced, uncounted } from "./sync.ts";
+import { fileStore, klocCounter, parseSettings, synced, uncounted } from "./sync.ts";
 import { resendMailer } from "./contact.ts";
 import { githubCalendar, githubCodeGraph } from "./github.ts";
 
@@ -12,7 +12,9 @@ const configured = Object.values(config).every(Boolean);
 const webRoot = fileURLToPath(new URL("../web/", import.meta.url));
 const settings = parseSettings(JSON.parse(readFileSync(new URL("github.json", import.meta.url), "utf8")));
 const count = KLOC_COUNTER === "" ? uncounted : await klocCounter(KLOC_COUNTER, settings.account);
-const catalogue = synced(settings, count, CATALOGUE_FILE === "" ? noStore : fileStore(CATALOGUE_FILE));
+const ownFile = fileURLToPath(new URL("catalogue.json", import.meta.url));
+const catalogueFile = CATALOGUE_FILE === "" ? ownFile : CATALOGUE_FILE;
+const catalogue = synced(settings, count, fileStore(catalogueFile));
 
 if (!configured) {
   console.warn("RESEND_API_KEY, MAIL_TO or MAIL_FROM is not set: the contact form says it is not set up.");

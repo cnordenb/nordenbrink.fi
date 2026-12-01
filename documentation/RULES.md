@@ -80,3 +80,13 @@ landing page is always in dark mode.
 Rule 32: This website is a SPA. Each page has its own index.html.
 
 Rule 33: npm install is strictly forbidden. npm ci may be used instead.
+
+Rule 34: A requirement must be one thing and one thing only.
+
+Rule 35: A requirement must contain the verb "will".
+
+Rule 36: A requirement must be evaluable with yes or no.
+
+Rule 37: A requirement may not be a non-functional requirement.
+
+Rule 38: The website must meet WCAG 2.2 level AA.

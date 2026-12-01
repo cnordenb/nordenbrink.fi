@@ -1,8 +1,10 @@
 import { linesOf, parseCatalogue, tagKinds, tagsOf, type Catalogue, type Project, type TagKind } from "./catalogue.ts";
 import { browse, isSortKey, noFilters, tagOptions, type Filters, type View } from "./browse.ts";
-import { colourOf, formatKloc, klocStats, languageShares, type Share } from "./overview.ts";
-import { contributions, parseCalendar } from "./calendar.ts";
-import { commitGraph, percent, pieChart } from "./charts.ts";
+import { colourOf, formatKloc, klocStats, languageShares, largestOf, latestOf, parseCodeDays, stackOf, type CodeDay,
+  type Share, type Stacked } from "./overview.ts";
+import { contributions, parseCalendar, type Calendar } from "./calendar.ts";
+import { codeGraph, commitGraph, lineCount, percent, pieChart, type Size } from "./charts.ts";
+import { attachScrollbar } from "./scrollbar.ts";
 
 const refreshMs = 5 * 60 * 1000;
 const kindNames: Readonly<Record<TagKind, string>> = {
@@ -24,11 +26,17 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", tex
   return made;
 }
 
+const stackShown = 4;
+
+function dayOf(project: Project): string {
+  return project.updated.split("-").reverse().join(".");
+}
+
 function projectFoot(project: Project): HTMLDivElement {
   const foot = make("div", "foot");
   const tags = make("p", "tags");
   tags.append(...tagKinds.flatMap((kind) => tagsOf(project, kind)).map((tag) => make("span", "tag", tag)));
-  foot.append(tags, make("span", "date", `Last commit ${project.updated.split("-").reverse().join(".")}`));
+  foot.append(tags, make("span", "date", `Last commit ${dayOf(project)}`));
   return foot;
 }
 
@@ -90,6 +98,7 @@ function setupBrowse(catalogue: Catalogue): void {
   const search = byId("search", HTMLInputElement);
   const sort = byId("sort", HTMLSelectElement);
   const popup = byId("filters", HTMLDivElement);
+  attachScrollbar(byId("projects", HTMLUListElement), byId("scrollbar", HTMLDivElement), byId("thumb", HTMLDivElement));
   search.addEventListener("input", () => update({ query: search.value }));
   sort.addEventListener("change", () => isSortKey(sort.value) && update({ sort: sort.value }));
   popup.append(...filterGroups(catalogue.projects));
@@ -146,35 +155,119 @@ function legendItem(share: Share, colour: string): HTMLLIElement {
   return item;
 }
 
-async function showCommits(): Promise<void> {
-  const status = byId("graph-status", HTMLParagraphElement);
-  const graph = byId("graph", HTMLDivElement);
+function stackItem(stacked: Stacked, most: number): HTMLLIElement {
+  const item = make("li");
+  const track = make("span", "track");
+  const bar = make("span", "bar");
+  bar.style.width = `${(100 * stacked.projects) / most}%`;
+  track.setAttribute("aria-hidden", "true");
+  track.append(bar);
+  const count = make("span", "projects", String(stacked.projects));
+  count.append(make("span", "sr", stacked.projects === 1 ? " project" : " projects"));
+  item.append(make("span", "stack-tag", stacked.tag), track, count);
+  return item;
+}
+
+function showStack(projects: readonly Project[]): void {
+  const stack = stackOf(projects).slice(0, stackShown);
+  const most = stack[0]?.projects ?? 1;
+  const items = stack.map((stacked) => stackItem(stacked, most));
+  const none = make("li", "none", "No project has a framework or technology tag yet.");
+  byId("stack", HTMLUListElement).replaceChildren(...(items.length === 0 ? [none] : items));
+}
+
+function showSize(projects: readonly Project[]): void {
+  const stats = klocStats(projects);
+  const [largest, latest] = [largestOf(projects), latestOf(projects)];
+  const cells: readonly [string, string][] = [
+    ["projects-count", String(projects.length)],
+    ["languages-count", String(tagOptions(projects).languages.length)],
+    ["total", formatKloc(stats.total)],
+    ["average", formatKloc(stats.average)],
+    ["largest", largest ? `${largest.name}, ${formatKloc(linesOf(largest) / 1000)} KLOC` : "None"],
+    ["latest", latest ? dayOf(latest) : "None"],
+  ];
+  for (const [id, text] of cells) byId(id, HTMLTableCellElement).textContent = text;
+}
+
+async function fromServer<T>(path: string, parse: (data: unknown) => T): Promise<T> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+  return parse(await response.json());
+}
+
+const commitsFromServer = () => fromServer("/api/commit-graph", parseCalendar);
+const codeFromServer = () => fromServer("/api/code-graph", (data) => parseCodeDays(data));
+
+type Draw = (size: Size) => SVGSVGElement;
+type Graph = { readonly status: HTMLParagraphElement; readonly show: (draw: Draw | null) => void };
+
+function graphIn(statusId: string, holderId: string): Graph {
+  const holder = byId(holderId, HTMLDivElement);
+  let current: Draw | null = null;
+  let drawnAt = "";
+  const measured = () => `${holder.clientWidth} ${holder.clientHeight}`;
+  const redraw = () => {
+    if (holder.clientWidth === 0 || measured() === drawnAt) return;
+    const size = { width: holder.clientWidth, height: holder.clientHeight };
+    holder.replaceChildren(...(current === null ? [] : [current(size)]));
+    holder.scrollLeft = holder.scrollWidth;
+    drawnAt = measured();
+  };
+  new ResizeObserver(redraw).observe(holder);
+  const show = (draw: Draw | null) => {
+    [current, drawnAt] = [draw, ""];
+    redraw();
+  };
+  return { status: byId(statusId, HTMLParagraphElement), show };
+}
+
+async function showGraph<T>(graph: Graph, loading: Promise<T>, said: (found: T) => [string, Draw], failed: string) {
   try {
-    const response = await fetch("/api/commit-graph");
-    if (!response.ok) throw new Error(`The server answered ${response.status}.`);
-    const calendar = parseCalendar(await response.json());
-    status.textContent = `${contributions(calendar.totalContributions)} in the last year`;
-    graph.replaceChildren(commitGraph(calendar, status.id));
-    graph.scrollLeft = graph.scrollWidth;
+    const [text, draw] = said(await loading);
+    graph.status.textContent = text;
+    graph.show(draw);
   } catch {
-    status.textContent = "The commits could not be loaded from GitHub.";
-    graph.replaceChildren();
+    graph.status.textContent = failed;
+    graph.show(null);
   }
 }
 
-function showOverview(catalogue: Catalogue): void {
+function commitsSaid(calendar: Calendar): [string, Draw] {
+  const text = `${contributions(calendar.totalContributions)} in the last year`;
+  return [text, (size) => commitGraph(calendar, "graph-status", size.width)];
+}
+
+function codeSaid(days: readonly CodeDay[]): [string, Draw] {
+  const total = (kind: "added" | "removed") => days.reduce((sum, day) => sum + day[kind], 0);
+  const [added, removed] = [total("added"), total("removed")];
+  const text = `${lineCount(added)} lines added and ${lineCount(removed)} removed in the last ${days.length} days`;
+  return [text, (size) => codeGraph(days, "code-status", size)];
+}
+
+function showGraphs(commits: Promise<Calendar>, code: Promise<readonly CodeDay[]>): void {
+  const [commitsGraph, codeGraphShown] = [graphIn("graph-status", "graph"), graphIn("code-status", "code")];
+  const show = (loadedCommits: Promise<Calendar>, loadedCode: Promise<readonly CodeDay[]>) => {
+    void showGraph(commitsGraph, loadedCommits, commitsSaid, "The commits could not be loaded from GitHub.");
+    void showGraph(codeGraphShown, loadedCode, codeSaid, "The code graph could not be loaded from GitHub.");
+  };
+  show(commits, code);
+  setInterval(() => show(commitsFromServer(), codeFromServer()), refreshMs);
+}
+
+function showOverview(catalogue: Catalogue, commits: Promise<Calendar>, code: Promise<readonly CodeDay[]>): void {
   const shares = languageShares(catalogue.projects);
-  const stats = klocStats(catalogue.projects);
   const colour = (language: string) => colourOf(catalogue.colours, language);
   byId("pie", HTMLDivElement).replaceChildren(pieChart(shares, colour));
   byId("legend", HTMLUListElement).replaceChildren(...shares.map((share) => legendItem(share, colour(share.language))));
-  byId("total", HTMLTableCellElement).textContent = formatKloc(stats.total);
-  byId("average", HTMLTableCellElement).textContent = formatKloc(stats.average);
-  void showCommits();
-  setInterval(() => void showCommits(), refreshMs);
+  showSize(catalogue.projects);
+  showStack(catalogue.projects);
+  showGraphs(commits, code);
 }
 
 async function start(): Promise<void> {
+  const [commits, code] = [commitsFromServer(), codeFromServer()];
+  for (const loading of [commits, code]) loading.catch(() => undefined);
   const response = await fetch("/api/catalogue");
   if (!response.ok) throw new Error(`The server answered ${response.status}.`);
   const catalogue = parseCatalogue(await response.json());
@@ -183,7 +276,7 @@ async function start(): Promise<void> {
   setupBrowse(catalogue);
   setupPopup();
   setupTabs(() => {
-    if (!opened) showOverview(catalogue);
+    if (!opened) showOverview(catalogue, commits, code);
     opened = true;
   });
 }

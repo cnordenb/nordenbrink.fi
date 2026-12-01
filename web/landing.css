@@ -48,6 +48,12 @@
   padding-inline: var(--pad);
 }
 
+.landing .top-bar,
+.landing .bottom-bar {
+  position: relative;
+  z-index: 1;
+}
+
 .logo {
   align-self: end;
   width: 4.5rem;

@@ -78,14 +78,15 @@ export function parseContact(body: string): Contact {
   return error === null ? { kind: "mail", mail } : invalid(error);
 }
 
-export function createLimiter(windowMs: number, max: number): Limiter {
-  const hits = new Map<string, number[]>();
+export function createLimiter(timeZone: string, max: number): Limiter {
+  const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone });
+  const hits = new Map<string, { readonly day: string; readonly count: number }>();
   return (key) => {
-    const now = Date.now();
-    const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
-    recent.push(now);
-    hits.set(key, recent);
-    return recent.length > max;
+    const day = dayOf.format(Date.now());
+    const before = hits.get(key);
+    const count = before?.day === day ? before.count + 1 : 1;
+    hits.set(key, { day, count });
+    return count > max;
   };
 }
 

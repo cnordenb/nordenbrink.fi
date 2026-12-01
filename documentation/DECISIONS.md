@@ -16,27 +16,38 @@ an earlier one, the earlier one is named after it, with its own link.
   `TESTS.md` and `check-rules.sh` still state it.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The settings in JSON, the SVG logo and marks,
-  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 73 allows them.
+  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 94 allows them.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Rule 31: the landing page is always dark**, whatever the device prefers, as was asked for; the portfolio and
   contact pages follow the device. The rule now says so. Replaced: the rule left as it was.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
-- **Rule 25: what was asked for is tested under the requirement it adds to**, until `REQUIREMENTS.md` words it: the
-  catalogue from GitHub under Requirements 13 and 14, the code graph under 14, the message box and the email picture
-  under 8.
+- **Rule 25: every requirement has at least one test**, and each test names the requirement it covers in
+  `TESTS.md`. Replaced: what was asked for tested under the requirement it added to, until `REQUIREMENTS.md` worded
+  it.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
 - **Rules 15 and 32: a folder and an `index.html` for each page.** Each page is a folder of `web/` with its own
   `index.html`, as Rule 15 now allows, and `check-rules.sh` allows it too.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 25: no accessibility tests** until a rule or requirement asks for accessibility. axe-core was run once by
-  hand.
+- **Rule 38: WCAG 2.2 AA, tested by axe-core** once a page, in light and dark mode, the portfolio page on both
+  tabs (Tests 90 to 92). Text whose contrast axe-core cannot judge fails too, but for text inside a drawn chart,
+  which it can never judge; the rain is hidden while it looks, as Requirement 21 keeps it from behind the text.
+  axe-core 4.14.1 is a development tool, added by `npm update axe-core --package-lock-only` and `npm ci` (Rule 33).
+  Replaced: no accessibility tests until a rule or requirement asked for accessibility.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
+- **The landing page's header and tagline lie above its middle grid** (`z-index: 1`), so that axe-core can judge
+  their contrast; nothing on the page moves.
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
+- **Rule 35 is checked by `check-rules.sh`**: a numbered requirement, with the lines that continue it, fails
+  unless it has the word "will".
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
 - **Rule 28: the 14 kB are gzipped.** Everything the landing page loads, each file gzipped, adds up to at most
-  14 000 bytes (Test 51).
+  14 000 bytes (Test 63).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 70).
+- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 88).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The accessibility goal is WCAG 2.2 AA**, as `.github/ACCESSIBILITY.md` says, not AAA. Each text meets 4.5 to 1,
   or 3 to 1 when large, against the background of its own mode, light or dark, at rest and on hover.
@@ -52,7 +63,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 14 does not apply to `server/`**, as the rule now says, and `check-rules.sh` leaves the folder out.
   [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
 - **Rule 25: one check may compare cases of one thing**, as Test 10 compares six languages and seven in one
-  assertion, the two sides of where Other begins, and Test 66 a first month with 3 weeks of room and one with 2.
+  assertion, the two sides of where Other begins, and Test 83 a first month with 3 weeks of room and one with 2.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Rule 33: the guides say `npm ci`, and agents are denied `npm install`**, with `npm i` and `npm add`, which do
   the same, by `.claude/settings.json`.
@@ -65,8 +76,28 @@ an earlier one, the earlier one is named after it, with its own link.
   Replaced: `npm update` without the tool's name, which also moves packages the other tools depend on.
   [2026-11-20 07:04:28](DEVLOG/DEVLOG2.md#070428-rule-33-checked-by-the-script-and-a-way-to-change-a-tools-version)
   [2026-11-20 07:08:31](DEVLOG/DEVLOG2.md#070831-a-tools-version-changed-by-the-tools-name-tried-on-the-project)
+- **Rules 34 to 37 are the template's Rules 27 to 30**, on how a requirement is written, renumbered as 27 to 33 were
+  taken. One thing (Rule 34) is one property of one part: its text, its place, what it leads to or what it does.
+  A non-functional requirement (Rule 37) says how well, not what; such demands are rules or decisions.
+  [2026-11-30 13:19:47](DEVLOG/DEVLOG3.md#131947-rules-for-the-requirements-and-a-draft-of-the-requirements)
 
 ## Requirements, and how they are read
+
+- **Requirements are named by the numbers of 2026-11-30.** Decisions taken before then name them as they were
+  numbered then, where they have not been named again since.
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+- **Requirement 3 is tested against a copy of nordenbrink.fi/brand/logo.svg**, `tests/browser/brand-logo.svg`:
+  drawn at 200 px, the blue of the two must overlap by at least 90 % (Test 43). They overlap by 94 %.
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+- **Requirement 44 and skills: on ice.** Whether a project's tags come from its GitHub topics too, so that a
+  search for "CI/CD" can find one, is left for later; Tests 2 and 3 stay meanwhile.
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
+- **Requirements 42, 46 and 64 are functional**: each says what the server does, and can be judged by yes or no
+  (Rule 37).
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
+- **Requirement 47: the search bar reads "Search by tech or skill, eg. "Python" or "CI/CD"",** and is named
+  "Search by tech or skill" for screen readers.
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
 
 - **Requirement 2: the design's logo, kept once in `web/logo.svg`.** The logo is the monogram of
   nordenbrink.fi/brand/logo.svg (nordenbrink.fi/brands/logo.svg answers 404), redrawn in one colour as the symbol
@@ -123,15 +154,19 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The rain has no film grain.** The reference's dither is left out, but for what it does to the glow, which ends
   close to the signs.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
-- **Rule 25: no test for the rain** until a requirement asks for it.
+- **Rule 25: the rain is tested as Requirements 20 to 22 ask**: green (Test 60), never behind the parts (Test 61),
+  and none with reduced motion (Test 62). How it looks is not tested. Replaced: no test for the rain.
   [2026-11-20 07:18:31](DEVLOG/DEVLOG2.md#071831-rain-in-the-landing-pages-background)
-- **Requirement 6: six adjectives.** Maintainable, Accessible, Secure, Tested, Sustainable and Usable, a new one
-  every 2.6 seconds, each fading out and in over 0.4 seconds, in one cell aligned right so the line does not move.
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+- **Requirement 10: eight adjectives.** Maintainable, Accessible, Secure, Tested, Sustainable, Usable, Robust and
+  Available, as Requirement 10 lists them, a new one every 2.6 seconds, each fading out and in over 0.4 seconds,
+  in one cell aligned right so the line does not move.
   The line ends "by default." with a full stop, as Requirement 6 now says. The word stays when the device asks to
-  reduce motion. Replaced: one every 3 seconds.
+  reduce motion. Replaced: one every 3 seconds; six adjectives, without Robust and Available.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
   [2026-11-17 18:01:50](DEVLOG/DEVLOG1.md#180150-the-landing-pages-colours-at-wcag-22-aa)
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
 - **Requirement 7: the Portfolio button outlined and lettered in orange**, the Contact button in the colour of the
   text; both round, without a background. Replaced: the Portfolio button filled with the accent colour.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
@@ -143,9 +178,13 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
-- **Requirement 8: messages are mailed through Resend.** A hidden field catches bots; each address may send 5
-  messages in 10 minutes.
+- **Requirements 29 and 35: messages are mailed through Resend.** A hidden field catches bots; each address may
+  send 3 messages a calendar day, the day as it is in Helsinki (Europe/Helsinki), every attempt from it counted.
+  The contact server that goes live is changed to the same limit, as `DEPLOYMENT.md` says. Replaced: 5 messages in
+  10 minutes; 3 in any 24 hours.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+  [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
 - **Requirement 8: the email address is shown as a picture**, `web/contact/email.png`, and not written in the page
   nor linked with `mailto:`, so that it is not gathered as easily; its alt text says it in words. The picture is
   drawn from the contact page itself by `npm run email-image`. That it cannot be clicked or copied was accepted.
@@ -161,16 +200,24 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Requirements 9 to 14: the server makes the catalogue from GitHub**, once a day and without a token: a project's
   name, description, address and last push are GitHub's, word for word, its lines those repo-kloc-counter counts,
-  counted again only after a push. The server serves it at `/api/catalogue` and keeps it over a restart in the
-  file `CATALOGUE_FILE` names. Replaced: the catalogue kept by hand, in `web/portfolio/projects.json`.
+  counted again only after a push. The server serves it at `/api/catalogue` and keeps it, with every count, over
+  a restart in a JSON file: `server/catalogue.json`, left out by Git, or the file `CATALOGUE_FILE` names.
+  Replaced: the catalogue kept by hand, in `web/portfolio/projects.json`; kept only when `CATALOGUE_FILE` was set.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
-- **A project's only tag is its main language**, as GitHub names it: GitHub's topics are not used, so no project
-  has a framework or technology tag, though the page can still search and filter by them. Replaced: framework and
-  technology tags from the repository's topics, spelled in `server/github.json`.
+  [2026-11-30 23:57:37](DEVLOG/DEVLOG3.md#235737-the-portfolio-page-ready-at-once-the-kloc-kept-in-a-json-file)
+- **A project's tags are its main language and the topics the settings spell**: a repository's GitHub topics named
+  in `frameworks` or `technologies` of `server/github.json` are its framework and technology tags, as spelled there,
+  such as `"nodejs": "Node.js"`; other topics are left out. Replaced: a project's only tag is its main language, and
+  GitHub's topics are not read.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+  [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
+- **A project's tag does not wait for its lines** (Requirement 44): a project not counted, as when `KLOC_COUNTER`
+  is not set or the count failed, has its main language with 0 lines, and a language without lines has no slice
+  in the pie chart. Replaced: a project without a count had no tag.
+  [2026-11-30 20:57:09](DEVLOG/DEVLOG3.md#205709-a-projects-tag-shown-before-its-lines-are-counted)
 - **Requirements 9 to 14: only public repositories of the account that are not forks, nor named in `hidden`** of
   `server/github.json`, which names Junction2026_Sargas and the repository of the account's profile. The server
   leaves the others out; the page does not hide them, as anyone can read what the server answers.
@@ -182,14 +229,39 @@ an earlier one, the earlier one is named after it, with its own link.
   language, with the server ready to take them.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **The portfolio page's tabs and box are at most 105.5rem wide**, the width of the reference's red rectangle, from
+  48rem.
+  [2026-11-30 23:37:24](DEVLOG/DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
+- **Browse's scrollbar is drawn by the page, 30px wide**, twice Chromium's 15px: a track and a thumb beside the
+  list, with 0.75rem before them, the browser's own hidden, so it is always shown, the same on hover and in every
+  browser, and hides no part of a project. Test 74 checks it, as a regression test. Replaced: the browser's
+  scrollbar, which in Chromium and Firefox on Windows lay over the list and showed only on hover; then
+  `::-webkit-scrollbar`, which Firefox does not read.
+  [2026-11-30 23:37:24](DEVLOG/DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
+  [2026-12-01 00:53:44](DEVLOG/DEVLOG3.md#005344-browses-scrollbar-drawn-by-the-page-in-every-browser)
 - **The portfolio page's link to GitHub is in the bottom bar**, below the tabs, where the contact page has
   LinkedIn's. Replaced: at the foot of the Overview tab.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
-- **Requirement 14: Overview shows the code graph**, the picture of code per day on the account's profile. The
-  server fetches it from the address in `server/github.json`, at most once an hour, and serves it at
-  `/api/code-graph` as a picture that may run no script. It is drawn dark in both modes, as the profile's is.
+- **Requirement 14: Overview shows the code graph**, the lines of code per day on the account's profile. The
+  server fetches its picture from the address in `server/github.json`, at most once an hour, reads each day's lines
+  from it, and serves those at `/api/code-graph`. The page draws them as the commit graph is drawn, in its own
+  colours and font, in light and dark mode, and leaves out the picture's heading, its list of languages and its two
+  rings of languages, as the Languages card shows the languages. Replaced: the picture shown as it is, dark in both
+  modes, which grew with the box's width, its text with it.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-12-01 10:28:34](DEVLOG/DEVLOG3.md#102834-overview-without-scrolling-its-graphs-drawn-to-the-size-of-their-box)
+- **Overview fits its box without scrolling** on screens 48rem wide or wider: Languages, Size and Stack; the commit
+  graph; and the code graph in the height left. Below 64rem Size has a row of its own. All its text is one size,
+  0.875rem, the graphs' too, as they are drawn a pixel to a pixel, to the width of their box, the commit graph's squares
+  10 to 30 pixels. On narrower screens, as a phone, Overview scrolls, and the commit graph scrolls sideways. Test 85
+  checks it, as a regression test. Replaced: graphs scaled to the box's width, their text with them, and Overview
+  scrolling on every screen; Languages and Size, 2 to 1, in the first row.
+  [2026-12-01 10:28:34](DEVLOG/DEVLOG3.md#102834-overview-without-scrolling-its-graphs-drawn-to-the-size-of-their-box)
+  [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
+- **Overview's stack**: the frameworks and technologies ranked by their number of projects, the four with the most
+  shown as bars, each with its count; with none, it says that no project has such a tag.
+  [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
 - **Requirement 10: search by the start of a tag**, or of a word in it, whatever the case.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Requirement 11: three ways to sort.** "Recently updated", the first, "Name" and "Size".
@@ -203,13 +275,15 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Requirement 14: the commit graph is GitHub's contribution graph** of the catalogue's account, as on its profile:
   a year of days by week in GitHub's five shades, with the months above and Mon, Wed and Fri beside. The server
-  reads it, at most once an hour, from the page that GitHub's profile draws it from,
+  reads it, at most once a day (Requirement 64), from the page that GitHub's profile draws it from,
   `github.com/users/<account>/contributions`, which needs no token, and keeps the last good graph; one with no weeks
   or days is refused. The page asks the server when Overview is first opened and every 5 minutes. Replaced: 12 weeks
-  of public GitHub events, fetched by the page; the graph fetched from GitHub's GraphQL API with a token.
+  of public GitHub events, fetched by the page; the graph fetched from GitHub's GraphQL API with a token; read
+  at most once an hour.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
 - **Requirement 14: the pie names at most six languages.** With more, it names the five largest and puts the rest
   together as Other, so that the pie stays readable. Replaced: so that no two slices share a colour.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
@@ -224,6 +298,10 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Requirement 14: the table keeps the total and average KLOC**, not the design's six figures for the last 30
   days, for which the catalogue has no data.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
+- **The Size table has six figures**, two to a row: projects, total KLOC, languages, average KLOC per project, the
+  largest project with its KLOC, and the date of the last commit, without the project's name, so that the three cards
+  fit one row on a laptop.
+  [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
 - **The portfolio page's top bar** holds the logo as a link to the landing page and the title "Portfolio", as the
   contact page's does. Replaced: the header as a link, and the heading "Portfolio".
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
@@ -236,7 +314,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as
   it is.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 74 and 75.
+- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 95 and 96.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The server behind a proxy.** It listens on 127.0.0.1 and takes the visitor's address from the last entry of
   `X-Forwarded-For`.
@@ -268,17 +346,23 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
 - **The server's answers.** `/api/contact` answers `{}` when a message is sent, or `{ error }`; the page reads the
   HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, `/api/catalogue` the
-  catalogue, and `/api/code-graph` the code graph as `image/svg+xml`; each `{ error }` when it has nothing.
+  catalogue, and `/api/code-graph` the code graph's days, `{ days }`; each `{ error }` when it has nothing.
   Replaced: an answer that carries only `error`.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
   [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
-- **What the server has from GitHub it serves at once**, and asks GitHub again behind the answer once that is an
-  hour old; a visitor waits for GitHub only when the server has nothing yet. Replaced: the hour's first visitor
-  waiting for GitHub.
+  [2026-12-01 10:28:34](DEVLOG/DEVLOG3.md#102834-overview-without-scrolling-its-graphs-drawn-to-the-size-of-their-box)
+- **The portfolio page waits for nothing.** The server asks GitHub for all the page shows as it starts, serves what
+  it has at once, and asks again behind the answer once that is a day old for the commit graph and the catalogue,
+  and an hour old for the code graph. Lines are counted behind the answers too: a project not yet counted is
+  served with 0 lines, and a count cut off by a restart is done after it. The page asks for the commit graph and
+  the code graph as it opens. A visitor waits only when the server has never read anything. Replaced: the hour's
+  first visitor waiting for GitHub; the first visitor after a start waiting for GitHub and the counter.
   [2026-11-17 20:25:12](DEVLOG/DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
+  [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
+  [2026-11-30 23:57:37](DEVLOG/DEVLOG3.md#235737-the-portfolio-page-ready-at-once-the-kloc-kept-in-a-json-file)
 - **`server/sync.ts` and `server/github.json`** are named so, as Rule 15 allows no second `catalogue.ts` or
   `settings.json`.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
@@ -310,7 +394,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No test for limits that no requirement sets** (Rule 25): the size of a message and the number per address.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **A browser test moves the clock with `fastForward`**, which fires each timer once, and not with `runFor`, which
-  runs every frame of the rain and takes seconds: Tests 45 and 46.
+  runs every frame of the rain and takes seconds: Tests 50, 53 and 54.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 
 ## Documents

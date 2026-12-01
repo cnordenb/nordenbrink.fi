@@ -69,7 +69,7 @@ the last are needed to go live, the two in the middle can follow after.
 The contact server, `contact-server/server.js` of the old website, takes `POST /api/contact` with JSON of `name`,
 `email`, `message` and the hidden `website`, and answers `{ ok }` or `{ ok, error }` with the HTTP status. The new
 form sends just that, to the same address, and reads the status and `error`: it works with the contact server as it
-is. Two things differ:
+is. Three things differ:
 
 1. **The email address.** The new page lets it be empty; the contact server answers 400, "All fields are
    required." The contact server is changed, not the page: it cannot tell a real address from a made-up one, so
@@ -87,7 +87,12 @@ is. Two things differ:
 
    It must answer `{"ok":true}`, and the mail must arrive. Do this before going live; the old contact page works
    with it as before.
-2. **The port.** Both servers default to 3000. The contact server keeps it; the new server runs on 3001.
+2. **The limit.** Requirement 35 allows 3 messages a day from one visitor's IP, the day as it is in Helsinki. The
+   contact server has a limit of its own; replace it, in the same change as the email address, with what
+   `createLimiter` in `server/contact.ts` does: per address, from the last entry of `X-Forwarded-For`, count every
+   message of the day, the day found with `new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" })`,
+   and answer 429 to the fourth. Then send four messages with the `curl` above: the fourth must answer 429.
+3. **The port.** Both servers default to 3000. The contact server keeps it; the new server runs on 3001.
 
 ### The catalogue, refreshed once a day
 
@@ -105,9 +110,11 @@ Done on 2026-11-23; `MAINTAINER.md`, under The catalogue, says how it works.
    CATALOGUE_FILE=/var/lib/portfolioshowoff/catalogue.json
    ```
 
-   The first start then reads and counts everything, which takes about half a minute, and of the hour's 60
-   requests one for the list and at least one for each repository; a restart after it, which every release is,
-   costs none.
+   The first start then reads and counts everything, which takes about half a minute behind the answers: the page
+   shows the projects at once, with 0.0 KLOC until each is counted. It costs, of the hour's 60 requests, one for
+   the list and at least one for each repository; a restart after it, which every release is, costs none. Without
+   `CATALOGUE_FILE`, the server keeps the catalogue in `server/catalogue.json`, which Git leaves out; on the Pi,
+   the setting keeps it with the server's other data.
 3. **Left: the requirement.** A draft for `REQUIREMENTS.md`, which only the chief developer may change:
 
    > 15. The portfolio page's projects, their descriptions, dates, languages and KLOC will be read from the

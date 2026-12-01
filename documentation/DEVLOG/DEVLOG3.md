@@ -1,0 +1,652 @@
+# Development log, part 3
+
+- [2026-11-30](#2026-11-30)
+- [2026-12-01](#2026-12-01)
+
+Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions made in the log are listed in
+[DECISIONS.md](../DECISIONS.md).
+
+## 2026-11-30
+
+### 13:19:47: rules for the requirements, and a draft of the requirements
+
+#### What changed
+
+- **Why.** The template's Rules 27 to 30, on how a requirement is written, were added to the project, and the
+  requirements no longer said what the website does, as the open questions 6 to 11 of 2026-11-23 at
+  [20:37:32](DEVLOG2.md#203732-the-work-paused-and-where-it-stands) said. So a draft of the whole of
+  `REQUIREMENTS.md` was written to the new rules, below, from `DECISIONS.md` and the log.
+- **Rules.** Rules 34 to 37 added, as the template's Rules 27 to 30 word for word, since 27 to 33 were taken: a
+  requirement is one thing only (34), contains the verb "will" (35), can be judged by yes or no (36), and is not a
+  non-functional requirement (37).
+- **The draft is not in `REQUIREMENTS.md`.** Only the chief developer may change it (Rule 2). It is kept here, under
+  "Draft of REQUIREMENTS.md", for it to be taken over as it is, changed or refused.
+- **Tests.** 75, as before; none was changed, as the requirements are not.
+- **Checked.** Each drafted requirement was read against Rules 34 to 37, and each test of `TESTS.md` that names a
+  requirement was given one in the draft. `check-rules.sh` was run. The tests were not run, as no code changed.
+- **Documents.** `RULES.md`: Rules 34 to 37. `TERMINOLOGY.md`: "non-functional requirement". `DEVLOG3.md`, new, as
+  the section would have taken part 2 past 1000 lines, and the first lines of `DEVLOG2.md`. `DECISIONS.md`.
+
+#### How the rules were read
+
+- **One thing (Rule 34)** is one property of one part: its text, its place, what it leads to or what it does. A list
+  of a part's pieces, such as the landing page's parts or the menu's three ways to sort, is one thing.
+- **A non-functional requirement (Rule 37)** says how well the website does something, such as its size, speed,
+  look or accessibility, not what it does. Those are rules, as Rules 28 to 31 already are, or decisions.
+- **The current `REQUIREMENTS.md` breaks the new rules**: Requirements 2 and 8 have no "will" (Rule 35), and 6, 7, 8,
+  10 and 14 hold more than one thing each (Rule 34). It stays as it is until the draft, or another, replaces it.
+
+#### Draft of REQUIREMENTS.md
+
+These requirements apply to the website in current browsers on desktops, phones and tablets, in English.
+
+The website:
+
+1. The website will have three pages: the landing page, the portfolio page and the contact page.
+
+The landing page:
+
+2. The landing page will show the logo, the header, the tagline, the intro line and two buttons, and no other text
+   or picture in front of its background.
+3. The logo will be the monogram of nordenbrink.fi/brand/logo.svg.
+4. The landing page's logo will be centred above the intro line.
+5. The header will read "Carl Nordenbrink".
+6. The header will be at the top left of the landing page.
+7. The tagline will read "Software Engineer in Lahti, Finland."
+8. The tagline will be at the bottom right of the landing page.
+9. The intro line will read "[adjective] software by default.", where [adjective] is one word of a list.
+10. The intro line's list will be, in this order: Maintainable, Accessible, Secure, Tested, Sustainable, Usable.
+11. The intro line will be at the centre of the screen.
+12. The intro line will be above the two buttons.
+13. The intro line's adjective will turn into the next of the list every 2.6 seconds, and the last into the first.
+14. The intro line's adjective will turn into the next by fading.
+15. The intro line's adjective will not change on a device set to reduce motion.
+16. The landing page's buttons will read "Portfolio" and "Contact".
+17. The "Portfolio" button will lead to the portfolio page.
+18. The "Contact" button will lead to the contact page.
+19. The "Portfolio" button will be in orange, a colour the "Contact" button does not have.
+20. The landing page's background will show the rain: green glyphs lit by light that falls down their columns.
+21. The rain will never be drawn behind the landing page's text, logo or buttons.
+22. The landing page will show no rain on a device set to reduce motion.
+
+The portfolio and contact pages:
+
+23. The portfolio page and the contact page will each have the logo at the top left, as a link to the landing page.
+
+The contact page:
+
+24. The contact page will have the title "Contact" at the top centre.
+25. The contact page will show the email address as a picture, and nowhere as text.
+26. The contact page will have a contact form with fields for a name, an email address and a message.
+27. The contact form will send a message without an email address.
+28. The contact form will refuse an email address that is not valid.
+29. The server will mail each message of the contact form to the website's inbox, with the sender's name and email
+    address.
+30. The contact page will thank the sender when a message has been sent.
+31. The contact page will say why when a message could not be sent.
+32. The contact form will send a message that could not be sent again with the same button.
+33. The contact form's message box will be draggable taller, and never shorter than it starts.
+34. The server will not mail a message whose hidden field is filled in.
+35. The server will mail at most 5 messages from one visitor's address in 10 minutes.
+36. The contact page will have a link to LinkedIn at the bottom right.
+
+The portfolio page:
+
+37. The portfolio page will have the title "Portfolio" at the top centre.
+38. The portfolio page will have two tabs: "Browse" and "Overview".
+39. The portfolio page will open on Browse.
+40. The portfolio page will have a link to the account on GitHub in its bottom bar.
+41. The projects will be the account's public repositories on GitHub, without forks and those the settings hide.
+42. The server will read the projects from GitHub once a day.
+43. The server will keep the projects it has read over a restart.
+44. A project's tag will be the main language GitHub names for its repository.
+45. A project's KLOC will be the lines of code the counter counts in its repository.
+46. The server will count a project's lines again only after a push to its repository.
+47. Browse will have a search bar that reads "Search by tech, eg. Python" while it is empty.
+48. The search bar will narrow the list to the projects with a tag that starts with what is typed, whatever the
+    case.
+49. Browse will have a "Sort by" menu of "Recently updated", "Name" and "Size", in that order.
+50. "Recently updated" will put the project last pushed to first.
+51. "Name" will order the projects from A to Z.
+52. "Size" will put the project with the most lines first.
+53. Browse will have a "Filters" button that opens a popup of the possible filters.
+54. The filters will keep the projects that have any chosen tag of each kind chosen.
+55. Browse will have a scrollable list of the projects.
+56. Each project in the list will show its name, KLOC, description, tags and the date of its last commit.
+57. Each project in the list will link to its repository on GitHub, in a new tab.
+58. Overview will have a pie chart of the projects' languages.
+59. Each language's slice of the pie chart will be its share of all the projects' lines.
+60. The pie chart will have at most six slices: with more languages, the five largest and Other.
+61. Each language will be drawn in its language colour in the pie chart and its legend, and Other in grey.
+62. Overview will have a table of the total KLOC and the average KLOC per project.
+63. Overview will have the commit graph, as GitHub shows it on the account's profile.
+64. The server will read the commit graph from GitHub again once an hour.
+65. Overview will have the code graph.
+
+#### Not done
+
+- **`REQUIREMENTS.md` is unchanged** (Rule 2), and so breaks Rules 34 and 35 until it is replaced.
+- **Tests 2 and 3**, search by framework and by technology, have no requirement in the draft, as no project has
+  such a tag. See Question 3.
+- **Requirements of the draft without a test**: 3, 15, 20 to 22, 24, 36, 37, 40, 44, 56 and 57.
+  None was written before the requirements are decided.
+- **Once a draft is taken over**, the requirements' numbers change: `TESTS.md`, `TERMINOLOGY.md` and the tests'
+  names must then be brought to the new numbers.
+- **`check-rules.sh` does not check Rules 34 to 37.** Only Rule 35 could be checked by a script.
+
+#### Questions
+
+1. **The draft.** Is the draft above put into `REQUIREMENTS.md` as it is, changed, or refused? Proposal: as it is;
+   the tests, `TESTS.md` and `TERMINOLOGY.md` are then brought to its numbers in the next section.
+2. **Requirement 0.** It is still the template's instruction, and a line of where the requirements apply is not a
+   requirement by Rules 35 and 36. Proposal: the draft's first line, unnumbered, above Requirement 1.
+3. **Frameworks and technologies.** Requirement 10 now asks for search by language, framework or technology, but
+   a project's only tag is its main language, so such a search finds nothing. Proposal: the draft's Requirement 48,
+   search by tag; Tests 2 and 3 removed, and the code for framework and technology tags cut down to languages.
+4. **When the server asks GitHub.** Drafted Requirements 42, 46 and 64 say when the server reads GitHub, partly to
+   keep within GitHub's limit of requests, which is close to non-functional (Rule 37). Proposal: keep the three, as
+   each says what the server does and can be judged by yes or no.
+5. **What Rule 37 leaves out.** The rain's look as the reference's, and accessibility, are non-functional, so no
+   requirement may ask for them, and Rule 25 allows no test of them. Proposal: a rule that the website meets
+   WCAG 2.2 AA, then one test a page with axe-core, in light and dark mode; the rain's look stays a decision.
+6. **A check of Rule 35.** Should `check-rules.sh` fail when a numbered line of `REQUIREMENTS.md` lacks "will"?
+   Proposal: yes, a few lines that need none of the 100 tests.
+
+### 13:51:20: every requirement tested, eight adjectives, three messages a day
+
+#### What changed
+
+- **Why.** `REQUIREMENTS.md` was replaced by the draft of 13:19:47, changed in five places: Requirement 10 adds
+  Robust and Available to the intro line's list; 33 keeps the message box no taller than fits without scrolling; 35
+  allows 3 messages a day from one visitor's IP; 47 gives the search bar a new text; and the file has no
+  Requirement 0 and no heading. Every requirement was then to have at least one test.
+- **Answers.** Of the questions of 13:19:47, in
+  [rules for the requirements, and a draft of the requirements](#131947-rules-for-the-requirements-and-a-draft-of-the-requirements):
+  the draft was taken over, with changes (1); no line of where the requirements apply was kept, and no
+  Requirement 0 (2). Questions 3 to 6 are not answered; they are asked again below.
+- **The intro line.** `web/index.html` has eight words, Robust and Available added after Usable.
+- **The flood limit.** `createApp` in `server/app.ts` now limits each address to 3 messages in 24 hours, where it
+  was 5 in 10 minutes.
+- **The search bar.** Its placeholder in `web/portfolio/index.html` reads `Search by tech or skill, eg. "Python" or
+  "CI/CD"`, and its `aria-label` "Search by tech or skill".
+- **Tests.** 88, up from 75. New: 28 (Req. 44), 30 (24), 38 (36), 40 (3), 47 (10), 52 (15), 57 to 59 (20 to 22),
+  61 (37), 64 (40), 71 (56) and 72 (57). Changed: 16 to 18 count 3 messages a day; 50, which was 45, checks that
+  after 8 turns of 2.6 s the first word comes again (Req. 13), as Test 47 now checks each turn; 65, which was 54,
+  the new text. Every test from 28 on was renumbered. `tests/browser/brand-logo.svg` is new: a copy of
+  nordenbrink.fi/brand/logo.svg for Test 40. `fixtures.ts` has `bottomRight` and `topCentre`, which Test 45 uses too.
+- **Checked.** Tests 16, 17, 47, 50 and 65 were run before the code changed, and failed for the reasons expected:
+  five messages allowed, six adjectives, the old text. Each new test that passed on the old code was shown to fail
+  by breaking that code on purpose: the logo's path changed, reduced motion ignored, the glow made red, the title
+  and the LinkedIn link moved left, the portfolio page's title changed, the GitHub link and a project's description
+  and `target` taken away, a framework added to every project. For Test 58 two guards had to be broken together:
+  the rain clears the parts' boxes, and also lights no sign within them. Every breakage was undone. `npm test`: all
+  88 pass. `check-rules.sh`: all pass but Rule 14 in the main folder, as before. crapper: no function of `src/` or
+  `server/` at 10 or more; the highest is `setupTabs`, 8.1. dryer: only pairs of a file of `src/` and its compiled
+  copy in `web/js/`, which is not in Git. mutator on `server/app.ts`: 14 of 19 mutants killed, all three on the
+  changed limit among them; the 5 that survive are in `readBody` and `clientAddress`, which did not change, and no
+  test was written for them (Rule 25).
+- **Documents.** `REQUIREMENTS.md` was not changed here. `TESTS.md`: Tests 1 to 88, each with the requirement it
+  covers by the new numbers. `MAINTAINER.md`: test numbers, the flood limit, how to add a word, the rain's tests,
+  `brand-logo.svg`. `TERMINOLOGY.md`: the requirements' numbers. `DECISIONS.md`.
+- **Replaced.** Six adjectives, and one every 3 seconds before that; 5 messages in 10 minutes; no test of the rain,
+  from [2026-11-20 07:18:31](DEVLOG2.md#071831-rain-in-the-landing-pages-background); what was asked for tested
+  under the requirement it added to.
+
+#### How the requirements were read
+
+- **Requirement 35, "per day"**, is any 24 hours, counted from each message, and every attempt from the address
+  counts, refused ones too, as the limit counted before.
+- **Requirement 3** is tested by drawing `web/logo.svg` and the copy of nordenbrink.fi/brand/logo.svg at 200 px and
+  comparing their blue: they overlap by 94 %, and the test asks at least 90 %. A crude change of the path gave 85 %.
+- **Requirement 20** is tested by the rain's colour: green, with nothing more than 8 below red or blue in green.
+  That the light falls down the columns is not tested.
+- **Requirement 33**'s upper limit is tested by Test 36, which also serves Rule 29.
+
+#### Not done
+
+- **The falling light of Requirement 20** has no test. See Question 4.
+- **Tests 2 and 3**, search by framework and by technology, are kept under Requirement 48, though no project has
+  such a tag (Requirement 44). See Question 1.
+- **The search bar's new text on a phone** was not looked at: it is longer, and may be cut off at 360 px.
+- **The contact server that goes live** is the current one, as `DEPLOYMENT.md` plans, with its own limit; the 3
+  messages a day hold for this project's server. See Question 3.
+- **Rule 14 in the main folder** is still broken by `reference.png`, `current.png` and the saved HTML page.
+
+#### Questions
+
+1. **Frameworks, technologies and skills.** Requirement 44 makes a project's only tag its main language, yet
+   Requirement 47's search bar suggests "CI/CD", which no project can then be found by, and Tests 2 and 3 search by
+   framework and technology. Either a project's tags come from its GitHub topics too, which changes Requirement 44,
+   or Tests 2 and 3 and the code for those tags go. Proposal: tags from the topics as well, as "CI/CD" asks.
+2. **Requirement 35's day.** Read as any 24 hours from each message, every attempt counted. Or a calendar day, or
+   only messages mailed? Proposal: keep the reading.
+3. **The live contact server.** `DEPLOYMENT.md` keeps the current contact server, which has its own limit, so
+   Requirement 35 does not hold live until that server limits 3 a day too. Proposal: change it so in the same step
+   that `DEPLOYMENT.md` already plans for it, taking a message without an email address.
+4. **The rain's falling light.** Requirement 20 says the light falls down the columns; a test could check that a
+   column's brightest sign moves down between two moments. Proposal: add it, after Test 57.
+5. **When the server asks GitHub.** Requirements 42, 46 and 64 say when the server reads GitHub, partly to keep
+   within GitHub's limit of requests, which is close to a non-functional requirement (Rule 37). Proposal: keep the
+   three, as each says what the server does and can be judged by yes or no.
+6. **What Rule 37 leaves out.** The rain's look as the reference's, and accessibility, are non-functional, so no
+   requirement may ask for them, and Rule 25 allows no test of them. Proposal: a rule that the website meets
+   WCAG 2.2 AA, then one test a page with axe-core, in light and dark mode; the rain's look stays a decision.
+7. **A check of Rule 35.** Should `check-rules.sh` fail when a numbered line of `REQUIREMENTS.md` lacks "will"?
+   Proposal: yes, a few lines that need none of the 100 tests.
+
+### 14:18:27: a day in Helsinki, the commit graph daily, and WCAG 2.2 AA tested
+
+#### What changed
+
+- **Answers.** Of the questions of 13:51:20, in
+  [every requirement tested, eight adjectives, three messages a day](#135120-every-requirement-tested-eight-adjectives-three-messages-a-day):
+  frameworks, technologies and skills are left on ice (1); Requirement 35's day is the calendar day in Helsinki (2);
+  the live contact server gets the same limit (3); Requirement 64 was changed to once a day, and 42 and 46 are kept
+  as they are (5); a rule for WCAG 2.2 AA, with one test a page (6); `check-rules.sh` checks Rule 35 (7). Question 4
+  was not understood, and is asked again below in other words.
+- **The flood limit.** `createLimiter` in `server/contact.ts` counts each address's messages of the calendar day in
+  `Europe/Helsinki`, every attempt counted, and refuses the fourth; at midnight in Helsinki the count starts again.
+  It was any 24 hours.
+- **The commit graph, once a day.** `hourly` in `server/github.ts` is now `refreshed`, which takes how long to keep
+  what it read. `createApp` keeps the commit graph a day, as Requirement 64 now asks, and the code graph and the
+  catalogue an hour, as before.
+- **Rule 38.** `RULES.md` has Rule 38: the website must meet WCAG 2.2 level AA.
+- **axe-core 4.14.1** is a development tool in `package.json`, added with
+  `npm update axe-core --package-lock-only` and then `npm ci` (Rule 33). `package-lock.json` gained its entry
+  only.
+- **The landing page's header and tagline** lie above its middle grid, `z-index: 1` in `web/landing.css`. axe-core
+  took them for covered by the grid, and could not judge their contrast. Nothing on the page moves.
+- **`check-rules.sh`** has `check_requirements`: a numbered requirement, with the indented lines that continue it,
+  fails unless it has the word "will" (Rule 35).
+- **`DEPLOYMENT.md`**: the change to the contact server now has a second step, the limit of 3 messages a Helsinki
+  day, and a `curl` to try it; the port is the third.
+- **Tests.** 91, up from 88. New: 85 to 87, at the end of `tests/browser/site.spec.ts`, as `tests/browser/` already
+  holds 7 files (Rule 14): each page checked by axe-core for WCAG 2.2 A and AA in light and dark mode, the
+  portfolio page on both tabs, with the page's Content-Security-Policy bypassed so that axe-core can be added.
+  Text whose contrast axe-core cannot judge fails the test too, but for text inside a drawn chart; the rain is
+  hidden while it looks. Changed: 16, three messages at 22:00 Helsinki time, a fourth at 23:59 refused and a fifth
+  at 00:01 allowed; 22, a day instead of an hour. Tests 88 to 91 were 85 to 88.
+- **Checked.** Tests 16 and 22 failed before the code changed, for the reasons expected. Tests 85 to 87 were shown
+  to fail on purpose: the tagline in `#222222` on the black, the portfolio page's text in `#f0f0f0`, the contact
+  page's button in `#e8e8e8`; at first the landing page's breakage was not caught, which led to counting unjudged
+  contrast and to the `z-index`. Every breakage was undone. `check_requirements` was tried on a sample with a
+  requirement whose only "will" is in "willing" and one without: it named both, and passes on `REQUIREMENTS.md`.
+  `npm test`: all 91 pass. `check-rules.sh`: all pass but Rule 14 in the main folder, as before. crapper: no
+  function at 10 or more; `createLimiter` 3.0, `refreshed` 4.1. mutator on `server/contact.ts` and
+  `server/github.ts`: 38 of 52 mutants killed; all 6 of `createLimiter`.
+  Of `refreshed`, `loaded ?? kept` turned into `||` survives, which acts the same for every value GitHub's graphs
+  can have. The other 12 that survive, and the one not reached, are in code this change did not touch; no test was
+  written for them (Rule 25).
+- **Documents.** `RULES.md`: Rule 38. `TESTS.md`: Tests 16 and 22, the new 85 to 87 under Accessibility, and 88 to
+  91. `MAINTAINER.md`: the commit graph daily, `refreshed`, the Helsinki day, the accessibility tests, the
+  header's `z-index`, the check of Rule 35, the test numbers. `DEPLOYMENT.md`. `DECISIONS.md`.
+- **Replaced.** 3 messages in any 24 hours; the commit graph read once an hour; no accessibility tests, from
+  [2026-11-10 14:20:06](DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype).
+- **Rules.** Rule 38 added.
+
+#### Not done
+
+- **Text inside the charts**, such as the months and weekdays of the commit graph, is not judged for contrast:
+  axe-core cannot judge text inside a picture.
+- **The contact server that goes live** still has its old limit until the change in `DEPLOYMENT.md` is made.
+- **The falling light of Requirement 20** has no test. See Question 1.
+- **The search bar's text on a phone**, Tests 2 and 3, and Rule 14 in the main folder are as they were.
+
+#### Questions
+
+1. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 57 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+### 20:57:09: a project's tag shown before its lines are counted
+
+#### What changed
+
+- **Why.** On the portfolio page every project showed no tag and 0.0 KLOC. `server/.env` did not exist, so
+  `KLOC_COUNTER` was not set and nothing was counted; and a project's tag, its main language, was kept only with
+  its count, so without a count it had none, against Requirement 44. With the counter set, 12 of 13 projects
+  had their language and lines; `skills` has no main language on GitHub.
+- **The tag.** `tagged` in `server/sync.ts` gives a project that has no count its main language with 0 lines.
+- **The pie chart.** `languageShares` in `src/portfolio/overview.ts` leaves out a language without lines; with no
+  project counted, every share would have been 0 of 0.
+- **`server/.env`** was made on the development machine from `server/.env.example`, with
+  `KLOC_COUNTER=../repo-kloc-counter`. Git leaves it out.
+- **Tests.** 91, as before. Changed: 8, a language with 0 lines has no share; 28, the tag of a project whose lines
+  were not counted.
+- **Checked.** Tests 8 and 28 failed before the code changed, for the reasons expected: Go with a share of 0, and
+  no tag. With the fix, `/api/catalogue` without `KLOC_COUNTER` gave each project its main language. `npm test`:
+  all 91 pass. crapper: `tagged` 3.0, `languageShares` 6.0. mutator: two survivors in the new code, 0 lines made 1
+  for a project not counted, and `count > 0` made `count > 1`; each changes only a project or language of one
+  line, and was left.
+- **Documents.** `TESTS.md`: Tests 8 and 28, and the lines of 28 and 29. `MAINTAINER.md`: the lines, without the
+  counter. `DECISIONS.md`.
+- **Replaced.** A project without a count having no tag, from
+  [2026-11-23 20:21:29](DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded).
+
+#### Not done
+
+- The live server was not looked at; if it shows 0.0 KLOC, its `server/.env` lacks `KLOC_COUNTER`, as
+  `DEPLOYMENT.md` says.
+- `CATALOGUE_FILE` was left unset on the development machine, so each start counts every project again.
+
+#### Questions
+
+1. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 57 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+### 23:37:24: the portfolio page wider, and Browse's scrollbar always shown
+
+#### What changed
+
+- **The width.** `.portfolio` in `web/portfolio/portfolio.css` is at most 105.5rem wide, with its padding, up from
+  48rem: the width of the red rectangle in the reference, `temp/reference.png`, measured against the box's
+  border there, 1072 pixels for 48rem, and so 1690 CSS pixels at the reference's zoom. It is 1688 now.
+- **The scrollbar.** Browse's list, `.projects`, has a scrollbar of its own, 30px wide, a grey thumb on the
+  `--surface` track, with no style for hover; `scrollbar-gutter: stable` keeps its place even when the list is
+  short, and 0.75rem lies between the projects and it. Chromium on Windows had laid its scrollbar over the list,
+  shown only on hover.
+- **Tests.** 91, as before. No test was added: neither the width nor the scrollbar is in a requirement or a rule,
+  and Rule 25 allows a test only for those.
+- **Checked.** At the reference's size, 2743 by 1336 CSS pixels at 1.396 pixels each, in dark mode, with the
+  projects from GitHub: the box is 1688 pixels wide; the scrollbar 30 pixels, beside the projects, the last of them
+  ending 12 pixels before it. Pictures of Browse and Overview there, and at 1280 by 800, were looked at.
+  `npm test`: all 91 pass, the accessibility tests among them. crapper, dryer and mutator do not read CSS, and were
+  not run.
+- **Documents.** `MAINTAINER.md`: the portfolio page's width and scrollbar. `DECISIONS.md`.
+
+#### Not done
+
+- Firefox does not read `::-webkit-scrollbar`, and shows its own scrollbar, which may lie over the list.
+- The width and the scrollbar have no test, as no requirement asks for them. See Question 1.
+- "Twice as wide" was read as twice Chromium's usual 15 pixels. See Question 2.
+
+#### Questions
+
+1. **A requirement for the width and the scrollbar?** Without one, Rule 25 allows no test of them, and a later
+   change could undo them unseen. Proposal: requirements such as "Browse's list will have a scrollbar that is
+   always shown and covers no part of a project", and a test for each.
+2. **How wide is the scrollbar to be?** "Twice as wide" was read as twice Chromium's usual 15 pixels, so 30. The
+   overlay scrollbar seen on hover before may have been narrower. Proposal: keep 30, or name the width in pixels.
+3. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 57 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+### 23:57:37: the portfolio page ready at once, the KLOC kept in a JSON file
+
+#### What changed
+
+- **Why.** The first visit to the portfolio page after the server started took about half a minute: `synced` in
+  `server/sync.ts` counted every project's lines before it answered, and kept nothing over a restart unless
+  `CATALOGUE_FILE` was set. Overview, besides, asked for the commit graph only once it was chosen, and loaded the
+  code graph only once it was shown.
+- **The catalogue file.** The server always keeps the projects and their KLOC in a JSON file:
+  `server/catalogue.json`, which `.gitignore` leaves out, or the file `CATALOGUE_FILE` names, as on the Pi.
+- **Counting behind the answers.** `synced` answers with what it has at once. It reads the list of repositories
+  when it starts and when the list is a day old, and counts the projects not yet counted after it (`countAll`),
+  saving each count to the file as it comes. A project not yet counted is served with 0 lines and its language.
+  A count cut off by a restart is done after it, not a day later. Only when the server has never read anything
+  does a visitor wait, for the list alone.
+- **Asked at start.** `fromGitHub` in `server/app.ts` asks for the commit graph, the code graph and the catalogue
+  as the server starts. The catalogue is no longer kept an hour on top of what `synced` keeps.
+- **The page.** `start` in `src/portfolio/portfolio.ts` asks for the commit graph with the projects, and Overview
+  draws it when chosen; the code graph's picture is no longer `loading="lazy"`.
+- **Tests.** 94, up from 91. New: 30, the projects answered while their lines are still being counted; 31, GitHub
+  asked as the server starts; 32, a count cut off by a restart done after it. Changed: 23, 25 and 26 wait for the
+  counting to end. Tests 33 to 94 were 30 to 91.
+- **Checked.** Tests 30 and 31 failed before the code changed: the answer waited for the counter until 5 seconds
+  had passed, and nothing was asked at start. Test 32 failed with `started` set to `true` from the beginning; it
+  was set back. With the counter, on a first start without a file, `/api/catalogue`, `/api/commit-graph` and
+  `/api/code-graph` answered in 0.21 seconds, as fast as a page from `web/`, and all 12 counts were in within 40
+  seconds; after a restart, the same. `npm test`: all 94 pass. crapper: `synced` was 12.1, and was split into
+  `keeperOf`, `stale`, `relisted` and `countAll`; now no function at 10 or more. dryer: only pairs of a source and
+  its compiled copy in `web/js/`. mutator on `server/sync.ts` and `server/app.ts`: of the survivors in new code,
+  `?? ""` made `|| ""` acts the same, and `&&` made `||` in `synced` would start a second reading while one runs,
+  only when the list turns a day old during it; the rest are in code not changed.
+- **Documents.** `TESTS.md`: Tests 23 and 26, the new 30 to 32, and 33 to 94. `MAINTAINER.md`: the catalogue file
+  in the table of files, the first chapter's third step, the projects, the lines, kept over a restart, fresh
+  enough, the counter's setting, and test numbers. `DEPLOYMENT.md`: the first start on the Pi. `DECISIONS.md`: the
+  catalogue file, the page waiting for nothing, and two test numbers that were wrong before this change: Rule
+  30's test is 86, not 87, and the tests that need the compiler are 93 and 94, not 74 and 75. `MAINTAINER.md` had
+  one such too: the test of no scrolling is 85, not 86.
+- **Replaced.** The first visitor after a start waiting for GitHub and the counter, from
+  [2026-11-17 20:25:12](DEVLOG1.md#202512-the-commit-graph-read-from-githubs-own-page-without-a-token); the
+  catalogue kept over a restart only with `CATALOGUE_FILE`, from
+  [2026-11-23 19:59:12](DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture).
+
+#### Not done
+
+- On the very first start, with no catalogue file, the first visitor waits for the list of repositories, about a
+  second. The commit graph and the code graph are not kept in a file, and are asked for again at every start.
+- The live server was not tried.
+
+#### Questions
+
+1. **A requirement for the speed?** "The portfolio page will show the projects without waiting for GitHub or the
+   counter" would let Tests 30 to 32 stand on a requirement rather than as regression tests. Proposal: add it.
+2. **A requirement for the width and the scrollbar?** Without one, Rule 25 allows no test of them, and a later
+   change could undo them unseen. Proposal: requirements such as "Browse's list will have a scrollbar that is
+   always shown and covers no part of a project", and a test for each.
+3. **How wide is the scrollbar to be?** "Twice as wide" was read as twice Chromium's usual 15 pixels, so 30. The
+   overlay scrollbar seen on hover before may have been narrower. Proposal: keep 30, or name the width in pixels.
+4. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 60 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+## 2026-12-01
+
+### 00:53:44: Browse's scrollbar drawn by the page, in every browser
+
+#### What changed
+
+- **Why.** The scrollbar of
+  [the portfolio page wider, and Browse's scrollbar always shown](#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
+  was made with `::-webkit-scrollbar`, which Chromium, Edge and Safari read and Firefox does not. In Firefox, the
+  browser it was looked at in, the scrollbar was unchanged: shown on hover only, over the projects, and narrow. No
+  CSS sets the width of Firefox's scrollbar, nor keeps it from lying over the list.
+- **The scrollbar.** The page draws it: the list, `#projects`, hides the browser's scrollbar, and beside it, in a
+  new `.list-box`, stand a track 30px wide, `#scrollbar`, and its thumb, `#thumb`, 0.75rem from the projects.
+  `attachScrollbar` in the new `src/portfolio/scrollbar.ts` places the thumb as the list scrolls, changes size or
+  changes its projects; dragging the thumb scrolls the list, and a click on the track scrolls it by a screen. The
+  wheel, touch and keys scroll the list as before. The track is hidden from screen readers, which read the list.
+- **Tests.** 95, up from 94. New: 74, Browse's scrollbar is the page's own, 30 pixels wide, beside the projects,
+  its thumb as tall as the share of the list in view and at the bottom when the list is; a regression test, as no
+  requirement asks for the scrollbar. Tests 75 to 95
+  were 74 to 94.
+- **Checked.** Test 74 failed before the change: the browser's scrollbar, no track. In Playwright's Firefox 159, at
+  1280 by 800 with the projects from GitHub: the browser's scrollbar 0 pixels wide, the track 30, the projects
+  ending 12 pixels before it; the wheel moved the thumb; dragging the thumb to the window's lower edge scrolled the
+  list to its end. A picture of it was looked at. Dragging beyond the window's edge was not checked there:
+  Playwright's Firefox then gives the pointer as above the window. `npm test`: all 95 pass. crapper: no function of
+  `scrollbar.ts` above 3. dryer: only pairs of a source and its compiled copy. mutator on `scrollbar.ts`: 11 of
+  15 killed in `thumbPlace`; a survivor that made the thumb fill the whole track led Test 74 to check the thumb's
+  height too, and Test 74 then failed with that mutation put in by hand, which was undone.
+- **Documents.** `TESTS.md`: Test 74, and 75 to 95. `MAINTAINER.md`: `scrollbar.ts` in the table of files, and
+  Browse's scrollbar. `TERMINOLOGY.md`: Browse's scrollbar. `DECISIONS.md`.
+- **Replaced.** The scrollbar made with `::-webkit-scrollbar`, from
+  [the portfolio page wider, and Browse's scrollbar always shown](#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown).
+
+#### Not done
+
+- Dragging the thumb and clicking the track are tried by hand above, but no test makes them: mutator finds them
+  uncovered. No requirement asks for them, and Rule 25 allows no test for its own sake. Of the other survivors, two
+  in `thumbPlace` guard a track too short for the thumb, and two are the options `passive` and `childList`.
+- Firefox on the development machine itself was not driven: its headless picture is taken before the projects load.
+- The Overview tab and the Filters popup keep the browser's scrollbar.
+
+#### Questions
+
+1. **The Overview tab and the Filters popup.** They scroll too, with the browser's scrollbar. Should they get the
+   same scrollbar as Browse? Proposal: yes, with the same `attachScrollbar`.
+2. **How wide is the scrollbar to be?** "Twice as wide" was read as twice Chromium's usual 15 pixels, so 30.
+   Proposal: keep 30, or name the width in pixels.
+3. **A requirement for the speed?** "The portfolio page will show the projects without waiting for GitHub or the
+   counter" would let Tests 30 to 32 stand on a requirement rather than as regression tests. Proposal: add it.
+4. **A requirement for the width and the scrollbar?** Without one, Rule 25 allows only regression tests of them.
+   Proposal: requirements such as "Browse's list will have a scrollbar that is always shown and covers no part of
+   a project", and Test 74 named after it.
+5. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 60 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+### 10:28:34: Overview without scrolling, its graphs drawn to the size of their box
+
+#### What changed
+
+- **Why.** Overview scrolled, and looked bloated: at 1920 by 1080 its content was 1415 pixels tall in a box of 924.
+  Both graphs were scaled to the box's width, their text with them. The code graph's picture was 864 pixels tall,
+  with text of 19 to 43 pixels beside the page's 13 to 15, its own heading under the card's caption, its own list
+  of languages and two rings of languages 186 pixels across beside the pie's 72. Making the graphs one size, the
+  text one size, and the box filled without scrolling was asked for; cropping the picture to its bars was proposed
+  and accepted. A cropped picture, stretched to fill the box, would still grow its text, so its numbers are drawn
+  instead, as the commit graph's are.
+- **The code graph's days.** `githubCodeGraph` in `server/github.ts` now reads the picture's days (`codeDaysIn`):
+  each bar's tip, such as "2026-11-29: +8,102 additions", gives a day's lines, and the first bar's place on the
+  axis, with "Last 31 days", gives the first day. `/api/code-graph` serves `{ days }`, every day of the period,
+  with its lines added and removed, as JSON instead of the picture; `parseCodeDays` in
+  `src/portfolio/overview.ts` checks them. Read from the real picture: 31 days, 270,666 lines added and 75,877
+  removed, as the picture itself says.
+- **Drawn by the page.** `codeGraph` in `src/portfolio/charts.ts` draws a green bar up for the lines added and a
+  red bar down for those removed, each half scaled to its own largest day, with the dates of every fifth day. Above
+  it, as for the commit graph, a status, such as "270,666 lines added and 75,877 removed in the last 31 days", which
+  names the graph for screen readers, and a key, Added and Removed. The colours are `--added` and `--removed`,
+  GitHub's green and red for light and for dark mode, at 4.1 to 6.4 to 1 against the card. The picture's heading,
+  list of languages and rings are left out: the Languages card shows the languages.
+- **A pixel to a pixel.** `commitGraph` and `codeGraph` draw at the size of their box, `#graph` and `#code`, and
+  `graphIn` in `src/portfolio/portfolio.ts` draws them again when that box changes size. The commit graph's squares
+  grow with the width, from 10 to 30 pixels; the code graph fills its box.
+- **One text size.** All of Overview's text is `--overview-text`, 0.875rem: captions, legend, table, status, keys
+  and the graphs' labels.
+- **The layout.** On screens 48rem wide or wider, Overview is a grid of three rows: Languages and Size, 2 to 1; the
+  commit graph; the code graph, in the height left. Each graph's caption, status and key share one row. The pie is
+  6rem across, and the legend's two columns stand beside it, not spread over the card. On a phone the legend wraps
+  under the pie; there Overview scrolls, and the commit graph scrolls sideways, as before.
+- **Style sheets.** Overview's styles moved from `web/portfolio/portfolio.css`, at 397 of Rule 13's 400 lines, to a
+  new `web/portfolio/overview-tab.css`.
+- **Tests.** 96, up from 95. New: 85, Overview fits its box without scrolling on a tablet, a laptop and a desktop; a
+  regression test, as no requirement asks for it. Changed: 29, the server serves the code graph's days; 84, the
+  code graph's bars, up and down, inside the graph. Tests 86 to 96 were 85 to 95.
+- **Checked.** Tests 29, 84 and 85 failed before the code changed: the server answered the picture, the page drew
+  no bars, and Overview scrolled on all three screens. In Chromium with the real data, Overview's content was as
+  tall as its box at 1920 by 1080, 1366 by 768 and 768 by 1024; the code graph's box was 379, 122 and 428 pixels
+  tall, and the commit graph's squares 30, 22 and 10 pixels. Pictures of it in light and dark mode, and on a phone,
+  were looked at. Test 83 failed once, as the graph was drawn twice at the same size while the test measured it; it
+  is now drawn again only when its box's size changes. `npm test`: all 96 pass. crapper: `codeDaysIn` was 10.1, and
+  its checks became `axisIn`; now no new function above 3. dryer: only pairs of a source and its compiled copy.
+  mutator on `server/github.ts`: of the new code, three survive: the check for a picture without an axis, which no
+  test tries; `bars[0]` made `bars[1]`, the same day as every bar is on one axis; and `to - from` made `to + from`,
+  which rounds to the same day in Test 29's picture. mutator on `src/portfolio/charts.ts` with Tests 77 to 85 gave
+  55 survivors of 71, but did not test what it changed: a bar of 0 lines, one of them, failed Test 84 when made by
+  hand. Two more made by hand passed: the zero line placed above the graph, its bars drawn outside it; and each
+  square of the commit graph larger than its place. Test 84 now also checks that every bar lies inside the graph,
+  and failed with that zero line; it was put back.
+- **Documents.** `TESTS.md`: Tests 29, 84 and 85, and 86 to 96. `MAINTAINER.md`: Overview fits its box, the code
+  graph, the colours, the table of files, the diagram, and test numbers. `TERMINOLOGY.md`: code graph.
+  `DECISIONS.md`: the code graph, Overview without scrolling, the server's answers, and test numbers.
+- **The log.** The section at 00:53:44 was written on 2026-12-01 under the day 2026-11-30; the day 2026-12-01 is now
+  above it, and in the list of days.
+- **Replaced.** The code graph shown as GitHub's picture, dark in both modes, from
+  [2026-11-23 19:59:12](DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture).
+
+#### Not done
+
+- A month without a line of code would leave the picture without bars; the server would then keep the code graph it
+  read last, and say "The code graph has no bars."
+- If code-per-day changes how it writes a bar's tip or its axis, the server can no longer read the code graph.
+- On a laptop, 1366 by 768, the code graph is 122 pixels tall.
+- Firefox was not tried; only Chromium.
+- No test checks the size of the commit graph's squares: no requirement asks for it, so Rule 25 allows none.
+- mutator could not be used with the browser tests; only three of its changes to `charts.ts` were tried by hand.
+
+#### Questions
+
+1. **A requirement for Overview without scrolling?** Rule 29 forbids scrolling on the landing and contact pages
+   only. "Overview will be shown without scrolling on a screen as wide as a tablet or wider" would let Test 85 stand
+   on a requirement rather than as a regression test. Proposal: add it.
+2. **The code graph's languages by commit.** The picture also had a ring of the languages by commit, which Overview
+   does not show elsewhere; it is now left out. Proposal: leave it out, as the pie shows the languages.
+3. **A requirement for the speed?** "The portfolio page will show the projects without waiting for GitHub or the
+   counter" would let Tests 30 to 32 stand on a requirement rather than as regression tests. Proposal: add it.
+4. **A requirement for the scrollbar?** Without one, Rule 25 allows only regression tests of Browse's scrollbar.
+   Proposal: "Browse's list will have a scrollbar that is always shown and covers no part of a project", and
+   Test 74 named after it.
+5. **How wide is Browse's scrollbar to be?** "Twice as wide" was read as twice Chromium's usual 15 pixels, so 30.
+   Proposal: keep 30, or name the width in pixels.
+6. **The Filters popup.** It scrolls with the browser's scrollbar. Should it get the same scrollbar as Browse?
+   Proposal: yes, with the same `attachScrollbar`.
+7. **Does the rain have to be seen falling?** Requirement 20 asks for two things in one sentence: green glyphs,
+   and light that falls down their columns. Test 60 checks only the first. If the rain stood still, or its light
+   rose instead of falling, every test would still pass. A test could take two pictures of the rain a moment apart
+   and check that its brightest signs have moved down. Proposal: add that test.
+
+### 12:11:34: a stack and a fuller size table in Overview, tags from GitHub's topics
+
+#### What changed
+
+- **Why.** Overview looked empty: the Size card held two figures in a third of the row. A third card of the
+  frameworks and technologies, and more figures in Size, were asked for. No project had a framework or technology
+  tag, as only its main language was read, so the third card would have been empty; GitHub's topics were chosen as
+  those tags. This takes up again Question 1 of 13:51:20, in
+  [every requirement tested, eight adjectives, three messages a day](#135120-every-requirement-tested-eight-adjectives-three-messages-a-day),
+  which had been left on ice.
+- **Tags from topics.** `parseRepo` in `server/sync.ts` reads each repository's `topics`, which GitHub's list of
+  repositories gives; a kept file without them reads as none. `projectOf` makes a topic a framework or technology tag
+  when the settings spell it (`spelled`): `server/github.json` has `frameworks`, `"dotnet": ".NET"`, and
+  `technologies`, `nodejs`, `npm`, `cmake` and `ci-cd`, spelled Node.js, npm, CMake and CI/CD. Other topics are
+  left out. Today no shown repository has one of these topics, so no project has such a tag yet.
+- **The stack.** A third card, Stack, ranks the frameworks and technologies by their number of projects (`stackOf` in
+  `src/portfolio/overview.ts`) and shows the four with the most as bars, each with its count, for screen readers as
+  "6 projects". With none, it says "No project has a framework or technology tag yet."
+- **The Size table** has six figures, two to a row: projects, total KLOC, languages, average KLOC per project, the
+  largest project with its KLOC (`largestOf`), and the date of the last commit (`latestOf`). Each figure's cell names
+  its heading with `headers`. The last commit's project was left out, as with it the three cards did not fit one row
+  on a laptop.
+- **The layout.** From 64rem, Languages, Size and Stack share the first row. On a tablet, below 64rem, Languages and
+  Stack share it and Size has the row under them. Where the Size card is narrow, below 48rem and between 64rem and
+  80rem, its figures stand one under the other (`display: contents` on its rows), and between 64rem and 80rem the
+  pie's legend has one column. In Chromium the table keeps its three rows, six row headers and six cells at both
+  widths.
+- **Tests.** 96, as before. Changed: 28, a project's tags are its main language and the topics the settings spell,
+  where it was its main language only; 80, the table named Size reads the total and then the average KLOC, wherever
+  they stand in its rows.
+- **Checked.** Test 28 failed before the code changed: the topics gave no tags. Test 80 failed with the new table, and
+  again with the total put in place of the average; that was undone. Test 85 failed on the first layout, which was
+  wider than a laptop and a tablet; the layout was changed until it passed. Measured in Chromium with the real data,
+  and again with eight topic tags added in the browser: Overview is as tall as its box at 1920 by 1080, 1366 by 768,
+  1280 by 800, 1024 by 768 and 768 by 1024. The code graph's box is 379, 122 and 277 pixels tall at 1920, 1366 and 768
+  wide, as before, and 116 at 1366 with the tags; at 1024 by 768 it is 76. Pictures at all five sizes, and on a
+  phone, were looked at. `npm test`: all 96 pass. crapper: no new function above 6.0 (`showSize`). dryer: only pairs
+  of a source and its compiled copy. mutator on `server/sync.ts`: the new lines' survivors are `??` made `||` on
+  values that are never empty; a fallback in `spelled` that could never be reached was taken out, the spellings
+  becoming a `Map`.
+- **Documents.** `TESTS.md`: Tests 28 and 80, and the lines of Tests 29 to 32. `MAINTAINER.md`: topics in the first
+  chapter, a new step 5, the settings, the projects' tags, Overview's layout and the stack, `overview.ts` in the table
+  of files. `TERMINOLOGY.md`: tag, topic, settings, stack and Overview. `DECISIONS.md`: tags from topics, Overview's
+  layout, the stack and the Size table.
+- **Replaced.** A project's only tag is its main language, from
+  [2026-11-23 20:21:29](DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded).
+
+#### Not done
+
+- No repository has a spelled topic yet, so the stack shows its line for none until topics are added on GitHub.
+- No test checks the stack, nor the Size table's new figures: no requirement asks for them, so Rule 25 allows none.
+- At 1024 by 768 the code graph's box is 76 pixels tall.
+- A topic not in the settings is not shown, and nothing says that it was left out.
+- Firefox was not tried; only Chromium.
+
+#### Questions
+
+1. **Requirements for the stack and the Size figures?** Without them Rule 25 allows no test of either. Proposal:
+   "Overview will rank the frameworks and technologies by the number of projects tagged with them" and "Overview's
+   table will show the number of projects and languages, the largest project and the date of the last commit".
+2. **Requirement 44 and the topics.** It names the main language as a project's tag; the topics now give tags too.
+   Proposal: "A project's tags will be its main language and those of its GitHub topics that the settings spell".
+3. **Topics the settings do not spell** are left out, so a topic added on GitHub shows only once the settings spell
+   it. Showing every topic as written would need no settings, but shows words such as "config" as tags. Proposal:
+   keep them left out.
+4. **Four tags in the stack.** More do not fit a laptop's first row. Proposal: keep four.

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="overview-tab.css">
 <script type="module" src="../js/portfolio/portfolio.js"></script>
 </head>
 <body class="portfolio-page">
@@ -26,7 +27,8 @@ tabindex="-1">Overview</button>
 </div>
 <section class="panel" id="browse" role="tabpanel" aria-labelledby="tab-browse">
 <div class="tools">
-<input type="search" id="search" placeholder="Search by tech, eg. Python" aria-label="Search by tech">
+<input type="search" id="search" placeholder='Search by tech or skill, eg. "Python" or "CI/CD"'
+aria-label="Search by tech or skill">
 <div class="sort">
 <label for="sort">Sort by</label>
 <select id="sort">
@@ -41,7 +43,10 @@ tabindex="-1">Overview</button>
 </div>
 </div>
 <p class="count" id="count" aria-live="polite">Loading the projects from GitHub.</p>
+<div class="list-box">
 <ul class="projects" id="projects" tabindex="0" aria-label="Projects"></ul>
+<div class="scrollbar" id="scrollbar" aria-hidden="true"><div class="thumb" id="thumb"></div></div>
+</div>
 <span id="new-tab" hidden>Opens in a new tab</span>
 </section>
 <section class="panel overview" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"
@@ -54,26 +59,39 @@ hidden>
 <ul class="legend" id="legend"></ul>
 </div>
 </figure>
-<div class="card">
+<div class="card size-card">
 <table class="size">
 <caption>Size</caption>
 <tbody>
-<tr><th scope="row">Total KLOC</th><td id="total"></td></tr>
-<tr><th scope="row">Average KLOC per project</th><td id="average"></td></tr>
+<tr><th id="size-projects">Projects</th><td headers="size-projects" id="projects-count"></td>
+<th id="size-total">Total KLOC</th><td headers="size-total" id="total"></td></tr>
+<tr><th id="size-languages">Languages</th><td headers="size-languages" id="languages-count"></td>
+<th id="size-average">Average KLOC per project</th><td headers="size-average" id="average"></td></tr>
+<tr><th id="size-largest">Largest project</th><td headers="size-largest" id="largest"></td>
+<th id="size-latest">Last commit</th><td headers="size-latest" id="latest"></td></tr>
 </tbody>
 </table>
 </div>
-<figure class="card wide">
-<figcaption>Commits</figcaption>
-<p class="graph-status" id="graph-status">Loading the commits from GitHub.</p>
-<div class="graph" id="graph"></div>
-<p class="levels" aria-hidden="true">Less<i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i
-class="g4"></i>More</p>
+<figure class="card">
+<figcaption id="stack-caption">Stack</figcaption>
+<ul class="stack" id="stack" aria-labelledby="stack-caption"></ul>
 </figure>
 <figure class="card wide">
+<figcaption>Commits</figcaption>
+<div class="head">
+<p class="graph-status" id="graph-status">Loading the commits from GitHub.</p>
+<p class="levels" aria-hidden="true">Less<i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i
+class="g4"></i>More</p>
+</div>
+<div class="graph" id="graph"></div>
+</figure>
+<figure class="card wide code">
 <figcaption>Code per day</figcaption>
-<img class="code-graph" src="/api/code-graph" width="840" height="446" loading="lazy"
-alt="Code per day: the lines added and removed each day of the last month, and the languages used most">
+<div class="head">
+<p class="graph-status" id="code-status">Loading the code graph from GitHub.</p>
+<p class="key" aria-hidden="true"><i class="added"></i>Added<i class="removed"></i>Removed</p>
+</div>
+<div class="graph code-graph" id="code"></div>
 </figure>
 </div>
 </section>

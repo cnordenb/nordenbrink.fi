@@ -13,5 +13,14 @@
     "Kotlin": "#A97BFF",
     "Rust": "#DEA584",
     "Go": "#00ADD8"
+  },
+  "frameworks": {
+    "dotnet": ".NET"
+  },
+  "technologies": {
+    "nodejs": "Node.js",
+    "npm": "npm",
+    "cmake": "CMake",
+    "ci-cd": "CI/CD"
   }
 }

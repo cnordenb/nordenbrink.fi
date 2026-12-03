@@ -9,7 +9,7 @@ day - the entry of the log for one date, titled by it, e.g. "2026-11-02", never 
 section - one change recorded under its day, titled by its time if it was the first written in that minute
 decision - a choice made in a section and listed by subject in DECISIONS.md, with a link to that section
 question - a numbered point for the chief developer at the end of a section, open until a later section answers it
-website - the pages that portfolioshowoff serves, each from a folder of web/ with its own index.html (Rule 32)
+website - the pages that nordenbrink.fi serves, each from a folder of web/ with its own index.html (Rule 32)
 page - one address of the website, e.g. the landing page at / or the contact page at /contact/
 header - the heading "Carl Nordenbrink" at the top left of the landing page (Req. 5, 6)
 tagline - the line "Software Engineer in Lahti, Finland." at the bottom right of the landing page (Req. 7, 8)

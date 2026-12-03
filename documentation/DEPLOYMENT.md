@@ -1,4 +1,4 @@
-# portfolioshowoff: going live
+# nordenbrink.fi: going live
 
 1. [Where things stand](#where-things-stand)
 2. [The target](#the-target)
@@ -15,7 +15,8 @@
 9. [Check, and go back](#check-and-go-back)
 10. [Open questions](#open-questions)
 
-This is the plan for putting portfolioshowoff at nordenbrink.fi. Commands in angle brackets, such as `<user>`, are to
+This is the plan for putting the website at nordenbrink.fi. The service and its folders on the Pi keep the
+project's former name, `portfolioshowoff`. Commands in angle brackets, such as `<user>`, are to
 be filled in. Nothing here has been run on the Raspberry Pi yet: where a fact about it is not known, the step starts
 by finding it out.
 
@@ -40,7 +41,7 @@ flowchart LR
   visitor["Visitor"] --> cloudflare["Cloudflare"]
   cloudflare -- "tunnel" --> cloudflared["cloudflared"]
   cloudflared --> nginx["nginx"]
-  nginx -- "/, /portfolio/, /api/ but /api/contact" --> node["portfolioshowoff's server, 127.0.0.1:3000"]
+  nginx -- "/, /portfolio/, /api/ but /api/contact" --> node["the website's server, 127.0.0.1:3000"]
   nginx -- "the contact form's messages" --> backend["the current contact backend"]
   nginx -- "what the new website does not have" --> old["the old website's folder"]
   node -- "once a day" --> github["GitHub API"]

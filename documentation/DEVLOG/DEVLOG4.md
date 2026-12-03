@@ -546,3 +546,27 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
   committing as GitHub's private address from now on, are left, as they change commits.
 - The repository was not made public.
 - The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 19:00:38: the project called nordenbrink.fi
+
+#### What changed
+
+- **Why.** The project and its repository are now called nordenbrink.fi, no longer portfolioshowoff.
+- **The name.** `AGENTS.md`, `README.md` (its badge and its link to the issues), `RULES.md` (Rule 1),
+  `TERMINOLOGY.md` (website), `TESTS.md`, the titles of `MAINTAINER.md` and `DEPLOYMENT.md`, and the issue
+  templates in `.github/ISSUE_TEMPLATE/` name nordenbrink.fi and `cnordenb/nordenbrink.fi`.
+- **Kept.** The service `portfolioshowoff` on the Pi and its folders, `/srv/portfolioshowoff` and
+  `/var/lib/portfolioshowoff`, as they are named on the Pi and in `.forgejo/workflows/release.yml`; `DEPLOYMENT.md`
+  now says they keep the former name. The name in `package.json`, `package-lock.json` and the server's message on
+  start, which are not documents. The earlier log sections, which describe the past.
+- **Tests.** 99, as before.
+- **Checked.** The rule check passed.
+- **Documents.** Those above, and `DECISIONS.md`.
+- **Rules.** Rule 1 names nordenbrink.fi; its meaning is unchanged.
+- **Replaced.** The name portfolioshowoff, from
+  [the project set up from the template](DEVLOG1.md#120836-the-project-set-up-from-the-template).
+
+#### Not done
+
+- The service and folders on the Pi were not renamed.
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.

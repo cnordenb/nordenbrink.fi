@@ -1,4 +1,4 @@
-[![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/portfolioshowoff)](#)
+[![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/nordenbrink.fi)](#)
 [![language](https://img.shields.io/badge/language-TypeScript-3178C6)](#)
 [![license](https://img.shields.io/badge/license-MIT-007FFF)](LICENSE)
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
@@ -62,7 +62,7 @@ To run the tests: `npm test`.
 
 ## Contributing
 
-Anyone is welcome to open an [issue](https://github.com/cnordenb/portfolioshowoff/issues) to submit a bug report or suggest a new feature. Alternatively, you may fork or copy the repository and take it in any direction you wish.
+Anyone is welcome to open an [issue](https://github.com/cnordenb/nordenbrink.fi/issues) to submit a bug report or suggest a new feature. Alternatively, you may fork or copy the repository and take it in any direction you wish.
 
 If you wish to contribute work into this repository, please consult [CONTRIBUTING.md](.github/CONTRIBUTING.md) before any commits or pull requests.
 

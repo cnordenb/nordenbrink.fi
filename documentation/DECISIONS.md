@@ -453,8 +453,10 @@ an earlier one, the earlier one is named after it, with its own link.
   `<wireguard-network>`; WireGuard is still named. The address in the 2026-11-10 section of `DEVLOG1.md` was
   replaced by "[the email address]", the one time an earlier log section was rewritten, as was allowed for it.
   [2026-12-03 18:01:40](DEVLOG/DEVLOG4.md#180140-no-email-address-or-network-address-in-the-files-before-the-repository-goes-public)
-- **The project is called portfolioshowoff**, after its repository on GitHub, `cnordenb/portfolioshowoff`.
+- **The project is called nordenbrink.fi**, after its repository, `cnordenb/nordenbrink.fi`. The service and
+  folders on the Pi keep the former name. Replaced: portfolioshowoff, after its repository then.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
+  [2026-12-03 19:00:38](DEVLOG/DEVLOG4.md#190038-the-project-called-nordenbrinkfi)
 - **The description is read from the requirements** until one is given: a portfolio website with a landing page,
   a portfolio page and a contact page.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)

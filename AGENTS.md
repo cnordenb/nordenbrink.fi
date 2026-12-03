@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-portfolioshowoff: a portfolio website for a software engineer, with a landing page, a portfolio page to browse and sum
+nordenbrink.fi: a portfolio website for a software engineer, with a landing page, a portfolio page to browse and sum
 up the projects, and a contact page, for anyone who wants to see the work and get in touch.
 
 - Stack: TypeScript 6.0, HTML and CSS, no framework; the server runs on Node.js 26, which runs its TypeScript as it

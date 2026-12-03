@@ -1,4 +1,4 @@
-# portfolioshowoff: maintainer's guide
+# nordenbrink.fi: maintainer's guide
 
 1. [Add a project to the portfolio](#add-a-project-to-the-portfolio)
 2. [How the code works](#how-the-code-works)

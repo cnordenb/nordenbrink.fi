@@ -783,3 +783,27 @@ The portfolio page:
 - The new Test 26 was not run in WSL; the next push shows whether the release passes there.
 - A save that is cut off halfway, as by a power cut, still leaves `kept.json` broken; the website then asks GitHub
   again once, which was left as it is.
+
+### 13:08:59: the contact page's first line fits a phone in any sans-serif font
+
+#### What changed
+
+- **Why.** The runner's release stopped at the tests again: Test 87 found that the contact page scrolled on a phone.
+  It passed on Windows. Test 26, mended at 12:58:17, passed on the runner this time.
+- **The cause.** The line "Send a message from here or email me at", with the email picture, was kept on one line
+  (`white-space: nowrap`) at `3.4vw`. In WSL's Ubuntu, `system-ui` is DejaVu Sans, which is wider than Segoe UI: the
+  line ended at 391 px on a screen 360 px wide. On Windows it needed 337 px of the 320 px between the paddings, and so
+  already ran 17 px into the right padding, which no test sees.
+- **`.lede` in `web/contact/contact.css`.** The line may now break, and its size is `min(1rem, 3.2vw)`, was
+  `min(1rem, 3.4vw)`. With Segoe UI it stays one line at every width, now inside the paddings; with a wider font,
+  as on many Linux desktops, the email picture goes to a second line instead of making the page scroll.
+- **Tests.** 96, as before; none changed. Test 87 already covers this.
+- **Checked.** Test 87 failed in a copy of the project in WSL's Ubuntu, as on the runner, and passed there after the
+  change. All 96 tests passed on Windows and in WSL. On Windows, the line was measured as one line at 360, 480 and
+  640 px wide, the email picture ending at 337 px of 340 at 360. The rule check passed.
+- **Documents.** `DECISIONS.md`.
+
+#### Not done
+
+- The release was not run on the runner again; the next push shows whether it passes there.
+- The contact page was not looked at by hand on a real phone, only measured in Chromium.

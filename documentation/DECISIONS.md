@@ -394,6 +394,9 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The reference's licence is kept in the glyph sheet**, in the `<desc>` of `web/glyphs.svg`, so that the notice
   goes wherever the glyphs go; it weighs 0.8 kB of Rule 28's 14.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
+- **The contact page's first line may break** where the font is too wide for one line, rather than make the page
+  scroll (Rule 29); at `3.2vw` it is one line with Segoe UI.
+  [2026-12-03 13:08:59](DEVLOG/DEVLOG3.md#130859-the-contact-pages-first-line-fits-a-phone-in-any-sans-serif-font)
 
 ## Tests
 

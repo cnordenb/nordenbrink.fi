@@ -19,8 +19,7 @@
 .lede {
   margin: 0 0 clamp(0.75rem, 4vh, 1.75rem);
   color: var(--muted);
-  font-size: min(1rem, 3.4vw);
-  white-space: nowrap;
+  font-size: min(1rem, 3.2vw);
 }
 
 .email {

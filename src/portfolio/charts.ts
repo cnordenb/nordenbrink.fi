@@ -87,8 +87,9 @@ function dayCell(day: Day, week: number, pitch: number): SVGElement {
   return shape("rect", { ...place, ...size, class: level }, `${contributions(day.contributionCount)} on ${day.date}`);
 }
 
-export function commitGraph(calendar: Calendar, labelledBy: string, width: number): SVGSVGElement {
-  const pitch = Math.min(mostPitch, Math.max(leastPitch, (width - left) / calendar.weeks.length));
+export function commitGraph(calendar: Calendar, labelledBy: string, room: Size): SVGSVGElement {
+  const tall = room.height > top ? (room.height - top) / 7 : mostPitch;
+  const pitch = Math.min(mostPitch, tall, Math.max(leastPitch, (room.width - left) / calendar.weeks.length));
   const drawn = sizedChart({ width: left + calendar.weeks.length * pitch, height: top + 7 * pitch }, labelledBy);
   drawn.append(
     ...months(calendar.weeks).map((month) => label(month.name, left + month.week * pitch, top - 6)),

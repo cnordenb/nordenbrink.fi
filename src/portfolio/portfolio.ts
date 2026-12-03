@@ -32,10 +32,26 @@ function dayOf(project: Project): string {
   return project.updated.split("-").reverse().join(".");
 }
 
+const languageIcons: Readonly<Record<string, string>> = {
+  C: "c", "C++": "cpp", JavaScript: "javascript", TypeScript: "typescript", CSS: "css", HTML: "html",
+  Python: "python", Kotlin: "kotlin", Rust: "rust", Go: "go",
+};
+
+function tagOf(kind: TagKind, tag: string): HTMLSpanElement {
+  const icon = kind === "languages" ? languageIcons[tag] : undefined;
+  if (icon === undefined) return make("span", "tag", tag);
+  const shown = make("span", "tag icon", tag);
+  const logo = make("img");
+  logo.src = `languages.svg#${icon}`;
+  logo.alt = "";
+  shown.append(logo);
+  return shown;
+}
+
 function projectFoot(project: Project): HTMLDivElement {
   const foot = make("div", "foot");
   const tags = make("p", "tags");
-  tags.append(...tagKinds.flatMap((kind) => tagsOf(project, kind)).map((tag) => make("span", "tag", tag)));
+  tags.append(...tagKinds.flatMap((kind) => tagsOf(project, kind).map((tag) => tagOf(kind, tag))));
   foot.append(tags, make("span", "date", `Last commit ${dayOf(project)}`));
   return foot;
 }
@@ -162,7 +178,7 @@ function stackItem(stacked: Stacked, most: number): HTMLLIElement {
   bar.style.width = `${(100 * stacked.projects) / most}%`;
   track.setAttribute("aria-hidden", "true");
   track.append(bar);
-  const count = make("span", "projects", String(stacked.projects));
+  const count = make("span", "stack-count", String(stacked.projects));
   count.append(make("span", "sr", stacked.projects === 1 ? " project" : " projects"));
   item.append(make("span", "stack-tag", stacked.tag), track, count);
   return item;
@@ -196,8 +212,21 @@ async function fromServer<T>(path: string, parse: (data: unknown) => T): Promise
   return parse(await response.json());
 }
 
-const commitsFromServer = () => fromServer("/api/commit-graph", parseCalendar);
-const codeFromServer = () => fromServer("/api/code-graph", (data) => parseCodeDays(data));
+type Loaded = {
+  readonly commits: Promise<Calendar>;
+  readonly forgejo: Promise<Calendar>;
+  readonly code: Promise<readonly CodeDay[]>;
+};
+
+function loadGraphs(): Loaded {
+  const loaded = {
+    commits: fromServer("/api/commit-graph", parseCalendar),
+    forgejo: fromServer("/api/forgejo-graph", parseCalendar),
+    code: fromServer("/api/code-graph", (data) => parseCodeDays(data)),
+  };
+  for (const loading of Object.values(loaded)) loading.catch(() => undefined);
+  return loaded;
+}
 
 type Draw = (size: Size) => SVGSVGElement;
 type Graph = { readonly status: HTMLParagraphElement; readonly show: (draw: Draw | null) => void };
@@ -233,9 +262,9 @@ async function showGraph<T>(graph: Graph, loading: Promise<T>, said: (found: T) 
   }
 }
 
-function commitsSaid(calendar: Calendar): [string, Draw] {
-  const text = `${contributions(calendar.totalContributions)} in the last year`;
-  return [text, (size) => commitGraph(calendar, "graph-status", size.width)];
+function commitsSaid(statusId: string): (calendar: Calendar) => [string, Draw] {
+  return (calendar) => [`${contributions(calendar.totalContributions)} in the last year`,
+    (size) => commitGraph(calendar, statusId, size)];
 }
 
 function codeSaid(days: readonly CodeDay[]): [string, Draw] {
@@ -245,29 +274,32 @@ function codeSaid(days: readonly CodeDay[]): [string, Draw] {
   return [text, (size) => codeGraph(days, "code-status", size)];
 }
 
-function showGraphs(commits: Promise<Calendar>, code: Promise<readonly CodeDay[]>): void {
-  const [commitsGraph, codeGraphShown] = [graphIn("graph-status", "graph"), graphIn("code-status", "code")];
-  const show = (loadedCommits: Promise<Calendar>, loadedCode: Promise<readonly CodeDay[]>) => {
-    void showGraph(commitsGraph, loadedCommits, commitsSaid, "The commits could not be loaded from GitHub.");
-    void showGraph(codeGraphShown, loadedCode, codeSaid, "The code graph could not be loaded from GitHub.");
+function showGraphs(first: Loaded): void {
+  const commits = graphIn("graph-status", "graph");
+  const forgejo = graphIn("forgejo-status", "forgejo");
+  const code = graphIn("code-status", "code");
+  const show = (loaded: Loaded) => {
+    const failed = (source: string) => `The commits could not be loaded from ${source}.`;
+    void showGraph(commits, loaded.commits, commitsSaid("graph-status"), failed("GitHub"));
+    void showGraph(forgejo, loaded.forgejo, commitsSaid("forgejo-status"), failed("Forgejo"));
+    void showGraph(code, loaded.code, codeSaid, "The code graph could not be loaded from GitHub.");
   };
-  show(commits, code);
-  setInterval(() => show(commitsFromServer(), codeFromServer()), refreshMs);
+  show(first);
+  setInterval(() => show(loadGraphs()), refreshMs);
 }
 
-function showOverview(catalogue: Catalogue, commits: Promise<Calendar>, code: Promise<readonly CodeDay[]>): void {
+function showOverview(catalogue: Catalogue, graphs: Loaded): void {
   const shares = languageShares(catalogue.projects);
   const colour = (language: string) => colourOf(catalogue.colours, language);
   byId("pie", HTMLDivElement).replaceChildren(pieChart(shares, colour));
   byId("legend", HTMLUListElement).replaceChildren(...shares.map((share) => legendItem(share, colour(share.language))));
   showSize(catalogue.projects);
   showStack(catalogue.projects);
-  showGraphs(commits, code);
+  showGraphs(graphs);
 }
 
 async function start(): Promise<void> {
-  const [commits, code] = [commitsFromServer(), codeFromServer()];
-  for (const loading of [commits, code]) loading.catch(() => undefined);
+  const graphs = loadGraphs();
   const response = await fetch("/api/catalogue");
   if (!response.ok) throw new Error(`The server answered ${response.status}.`);
   const catalogue = parseCatalogue(await response.json());
@@ -276,7 +308,7 @@ async function start(): Promise<void> {
   setupBrowse(catalogue);
   setupPopup();
   setupTabs(() => {
-    if (!opened) showOverview(catalogue, commits, code);
+    if (!opened) showOverview(catalogue, graphs);
     opened = true;
   });
 }

@@ -28,7 +28,7 @@ by finding it out.
 | Contact form | Live and working at nordenbrink.fi/contact. Its backend, the contact server, stays: `/opt/contact-server/`, the service `contact-server`, on `127.0.0.1:3000`; nginx passes `/api/` on to it. |
 | Landing page, portfolio page, contact page | Built in this repository, tested, not live. |
 | Commit graph | Done: the server reads it from GitHub at most once an hour. |
-| Catalogue | Done: the server reads it from GitHub once a day. A project's tag and all its lines are of its main language. |
+| Catalogue | Done: the server reads it from GitHub once a day. A project's lines are shared by language, and up to 3 languages with 5% or more are its tags. |
 | Code graph | Done: the server reads it from the profile's repository at most once an hour. |
 | Releases | Planned: a push to `master` on Forgejo is tested on this PC and copied to the Pi. |
 | The Pi | 32-bit (`armv7l`), 921 MiB of memory, 3.1 GB free, Node.js v22.23.0. Node.js 26 has no 32-bit build. |
@@ -114,7 +114,12 @@ Done on 2026-11-23; `MAINTAINER.md`, under The catalogue, says how it works.
    ```
    KLOC_COUNTER=/srv/repo-kloc-counter
    CATALOGUE_FILE=/var/lib/portfolioshowoff/catalogue.json
+   FORGEJO_URL=http://127.0.0.1:3002
+   FORGEJO_TOKEN=<a token of the account on Forgejo, with read access to user>
    ```
+
+   `FORGEJO_URL` and `FORGEJO_TOKEN` give Overview Forgejo's commit graph; make the token in Forgejo under Settings,
+   Applications. Without the token the graph shows only public repositories' activity.
 
    The first start then reads and counts everything, which takes about half a minute behind the answers: the page
    shows the projects at once, with 0.0 KLOC until each is counted. It costs, of the hour's 60 requests, one for
@@ -133,11 +138,12 @@ repo-kloc-counter is a web page in JavaScript. It counts through GitHub's API an
 leaves out blank lines and, in the common languages, comments. `countRepository(fetch, { owner, repo }, onProgress)`
 in its `src/count.js` returns `{ files, lines, missed, truncated }`. It was decided on 2026-11-23 not to change it:
 
-1. **One total for a repository.** The server puts it under the repository's main language, so the pie chart is of
-   main languages, and a repository without a main language shows 0.0 KLOC.
+1. **One total for a repository.** The server shares it out by GitHub's bytes per language, from
+   `/repos/<account>/<repo>/languages`; a repository for which GitHub names no language shows 0.0 KLOC.
 2. **Loaded as a file.** The server imports `src/count.js` from the folder `KLOC_COUNTER` names; the counter needs
    no `exports` and no release for that.
-3. **The rate limit.** A count costs one request to the API for each repository; the files come from
+3. **The rate limit.** A count costs two requests to the API for each repository, the count and the languages; the
+   files come from
    raw.githubusercontent.com. Counting only what changed keeps a day far below 60.
 
 It stays its own project, as the ub-mode tools are, since Rule 5 allows TypeScript only here: on the Pi it is

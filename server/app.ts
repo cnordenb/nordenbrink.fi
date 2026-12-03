@@ -10,6 +10,7 @@ export type AppOptions = {
   readonly webRoot: string;
   readonly send: Send | null;
   readonly commitGraph: Load<Calendar>;
+  readonly forgejoGraph: Load<Calendar>;
   readonly codeGraph: Load<{ readonly days: readonly CodeDay[] }>;
   readonly catalogue: Load<Catalogue>;
 };
@@ -24,6 +25,7 @@ type Route = (req: IncomingMessage) => Promise<Reply>;
 
 const contactPath = "/api/contact";
 const graphPath = "/api/commit-graph";
+const forgejoGraphPath = "/api/forgejo-graph";
 const codeGraphPath = "/api/code-graph";
 const cataloguePath = "/api/catalogue";
 const maxBody = 32 * 1024;
@@ -84,11 +86,11 @@ async function contactAnswer(req: IncomingMessage, send: Send | null, limited: L
     .catch(() => failure(400, "The message could not be read."));
 }
 
-function fromGitHub<T>(what: string, load: Load<T>, show: (found: T) => Reply): Route {
+function fromSource<T>(what: string, source: string, load: Load<T>, show: (found: T) => Reply): Route {
   void load();
   return async () => {
     const found = await load();
-    return found === null ? failure(502, `The ${what} could not be fetched from GitHub.`) : show(found);
+    return found === null ? failure(502, `The ${what} could not be fetched from ${source}.`) : show(found);
   };
 }
 
@@ -96,9 +98,10 @@ export function createApp(options: AppOptions): Server {
   const limited = createLimiter("Europe/Helsinki", 3);
   const routes = new Map<string, Route>([
     [contactPath, (req) => contactAnswer(req, options.send, limited)],
-    [graphPath, fromGitHub("commit graph", refreshed(options.commitGraph, dayMs), json)],
-    [codeGraphPath, fromGitHub("code graph", refreshed(options.codeGraph, hourMs), json)],
-    [cataloguePath, fromGitHub("projects", options.catalogue, json)],
+    [graphPath, fromSource("commit graph", "GitHub", refreshed(options.commitGraph, dayMs), json)],
+    [forgejoGraphPath, fromSource("commit graph", "Forgejo", refreshed(options.forgejoGraph, hourMs), json)],
+    [codeGraphPath, fromSource("code graph", "GitHub", refreshed(options.codeGraph, hourMs), json)],
+    [cataloguePath, fromSource("projects", "GitHub", options.catalogue, json)],
   ]);
   return createServer((req, res) => {
     const route = routes.get(new URL(String(req.url), "http://localhost").pathname);

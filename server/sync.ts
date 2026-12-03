@@ -220,9 +220,23 @@ export function fileStore(file: string): Store {
   return { first: keptIn(file), save };
 }
 
-function linesIn(counted: unknown, repo: Repo): Lines {
+export function splitLines(total: number, bytes: Lines, main: string): Lines {
+  const all = Object.values(bytes).reduce((sum, size) => sum + size, 0);
+  if (all === 0) return main === "" ? {} : { [main]: total };
+  const split = Object.entries(bytes).toSorted(([, a], [, b]) => b - a)
+    .map(([language, size]): [string, number] => [language, Math.floor((total * size) / all)]);
+  const rest = total - split.reduce((sum, [, lines]) => sum + lines, 0);
+  return Object.fromEntries(split.map(([language, lines], index) => [language, index === 0 ? lines + rest : lines]));
+}
+
+function linesIn(counted: unknown, repo: Repo, bytes: Lines): Lines {
   const lines = field(counted, "lines");
-  return repo.language !== "" && Number.isInteger(lines) ? { [repo.language]: Number(lines) } : {};
+  return Number.isInteger(lines) ? splitLines(Number(lines), bytes, repo.language) : {};
+}
+
+async function languageBytes(account: string, repo: Repo): Promise<Lines> {
+  const url = `https://api.github.com/repos/${encodeURIComponent(account)}/${encodeURIComponent(repo.name)}/languages`;
+  return lineCounts(JSON.parse(await githubPage(url)), `The languages of ${repo.name}`);
 }
 
 export async function klocCounter(folder: string, account: string): Promise<Count> {
@@ -230,5 +244,6 @@ export async function klocCounter(folder: string, account: string): Promise<Coun
   const countRepository = field(counter, "countRepository");
   if (typeof countRepository !== "function") throw new Error(`${folder} has no countRepository in src/count.js.`);
   const progress = (): void => undefined;
-  return async (repo) => linesIn(await countRepository(fetch, { owner: account, repo: repo.name }, progress), repo);
+  return async (repo) => linesIn(await countRepository(fetch, { owner: account, repo: repo.name }, progress), repo,
+    await languageBytes(account, repo));
 }

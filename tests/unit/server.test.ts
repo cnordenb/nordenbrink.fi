@@ -49,7 +49,7 @@ ${githubDay("2026-11-09", "1-1", 2, "2 contributions on November 9th.")}</tr>
 async function start(t: TestContext, mailed: Mail[], options: Partial<AppOptions> = {}) {
   const nothing = async () => null;
   const server = createApp({ webRoot, send: async (mail) => (mailed.push(mail), true), commitGraph: nothing,
-    codeGraph: nothing, catalogue: nothing, ...options });
+    forgejoGraph: nothing, codeGraph: nothing, catalogue: nothing, ...options });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   t.after(() => server.close());
   const address = server.address();
@@ -249,6 +249,8 @@ test("Test 27: a project's lines are those repo-kloc-counter counts, under its m
   mkdirSync(join(folder, "src"));
   writeFileSync(join(folder, "src", "count.js"), "export const countRepository = async (fetch, { owner, repo }) =>\n"
     + "  ({ files: 1, lines: owner.length + repo.length, missed: 0, truncated: false });\n");
+  fakeFetch(t, "https://api.github.com/repos/",
+    (input) => Response.json(input.includes("atlas-maker") ? { C: 9 } : {}));
   const count = await klocCounter(folder, "cnordenb");
   const counted = [];
   for (const repo of [repository("atlas-maker"), repository("notes", { language: null })]) {

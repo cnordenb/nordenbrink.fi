@@ -221,3 +221,19 @@ test("Test 85: the Overview tab fits its box without scrolling on a tablet, lapt
   }
   expect(scrolling).toEqual([]);
 });
+
+test("Test 86: each project's name and description start at the left edge of the list", async ({ page }) => {
+  await page.goto("/portfolio/");
+  const list = page.getByRole("list", { name: "Projects" });
+  await list.getByRole("heading").first().waitFor();
+  expect(await list.evaluate((element) => {
+    const left = element.getBoundingClientRect().left;
+    const textLeft = (part: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(part);
+      return Math.round(range.getBoundingClientRect().left - left);
+    };
+    return [...element.querySelectorAll(".project")].map((item) => [...item.querySelectorAll("h2 a, .description")]
+      .map(textLeft));
+  })).toEqual([[0, 0], [0, 0], [0, 0]]);
+});

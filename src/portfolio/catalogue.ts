@@ -22,12 +22,21 @@ export type Catalogue = {
   readonly projects: readonly Project[];
 };
 
-export function tagsOf(project: Project, kind: TagKind): readonly string[] {
-  return kind === "languages" ? Object.keys(project.languages) : project[kind];
-}
+const leastShare = 0.05;
+const mostLanguages = 3;
 
 export function linesOf(project: Project): number {
   return Object.values(project.languages).reduce((sum, lines) => sum + lines, 0);
+}
+
+function mainLanguages(project: Project): string[] {
+  const least = leastShare * linesOf(project);
+  return Object.entries(project.languages).filter(([, lines]) => lines >= least)
+    .toSorted(([, a], [, b]) => b - a).slice(0, mostLanguages).map(([language]) => language);
+}
+
+export function tagsOf(project: Project, kind: TagKind): readonly string[] {
+  return kind === "languages" ? mainLanguages(project) : project[kind];
 }
 
 export function parseCatalogue(data: unknown): Catalogue {

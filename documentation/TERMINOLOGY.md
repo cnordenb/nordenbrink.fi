@@ -43,6 +43,7 @@ settings - server/github.json, kept by hand: the account, repositories to hide, 
 catalogue - every project with its tags and lines per language, and the language colours, as the server reads them daily
 Browse - the tab of the portfolio page that searches, sorts and filters the projects by tag (Req. 47-55)
 Browse's scrollbar - the bar beside Browse's list, drawn by the page: a track, and a thumb that shows where the list is
+language icon - a language's logo in colour, from web/portfolio/languages.svg, beside its tag in Browse, e.g. C's logo
 contribution - what GitHub counts for an account on a day: a commit, a pull request, an issue or a review
 commit graph - GitHub's graph of the catalogue's account: a square a day for a year, by week, shaded by contributions
 code graph - the lines added and removed each day of the last month, as code-per-day draws them on the account's profile
@@ -55,5 +56,6 @@ browser test - a test that opens the website in Chromium with Playwright, in tes
 maintainability test - a test of the rules for the code, in tests/maintainability/
 tunnel - Cloudflare Tunnel: carries visitors from Cloudflare to the proxy at home, without an open port
 Forgejo - the Git server on the Raspberry Pi that keeps this repository and passes every push on to GitHub
+Forgejo's commit graph - a commit graph of the account's activity on Forgejo, shown under GitHub's in Overview
 runner - Forgejo Runner in WSL on the developer's PC: tests each push, and puts master on the server once it passed
 mutant - a small change that mutator makes to the code on purpose; it survives when no test fails on it

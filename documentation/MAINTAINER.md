@@ -39,7 +39,7 @@ you need Node.js 26 or newer and Git, and once, in the project's folder, `npm ci
 6. **Keep a repository off the website.** Add its name to `hidden`, which now holds Junction2026_Sargas and the
    repository of the account's profile.
 7. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
-   Test 93 fails, its message names what is wrong in the file, such as
+   Test 94 fails, its message names what is wrong in the file, such as
    `github.json: colours: Rust must be a colour as #rrggbb, e.g. #3572A5`: mend it and run the tests again.
 8. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it. The
    website has it when the commit is live and the server has started again.
@@ -58,12 +58,12 @@ build.
 | File or folder | What it holds |
 | --- | --- |
 | `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (the colours of light mode, the top bar, the bottom bar, the buttons, links out of the website), `dark.css` (the colours of dark mode), `landing.css` (the landing page's layout, its black background and the rain's colours), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
-| `web/portfolio/` | The portfolio page, its style sheets, `portfolio.css` and `overview-tab.css` (Overview), and `github.svg`, GitHub's mark. |
+| `web/portfolio/` | The portfolio page, its style sheets, `portfolio.css` and `overview-tab.css` (Overview), `github.svg`, GitHub's mark, and `languages.svg`, the languages' logos. |
 | `web/contact/` | The contact page, its style sheet, `linkedin.svg`, LinkedIn's mark, and `email.png`, the email picture. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
 | `src/` | The pages' TypeScript: `landing.ts` (the intro line), `rain.ts` (the rain), `contact-form.ts` (sends the contact form), `fields.ts` (checks outside JSON field by field, for the pages and the server) and `tsconfig.web.json`, the build's settings. |
 | `src/portfolio/` | The portfolio page: `catalogue.ts` (the catalogue's shape and its checks, used by the server too), `browse.ts` (search, sort, filters), `overview.ts` (the pie's shares, KLOC, the stack, the largest and the last pushed project, the code graph's days and their checks), `calendar.ts` (the commit graph's data and its checks, used by the server too), `charts.ts` (the pie chart, the commit graph and the code graph, in SVG), `scrollbar.ts` (Browse's scrollbar) and `portfolio.ts`, which ties them to the page. |
-| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.json` (the settings), `catalogue.json` (the projects and their KLOC as last read, written by the server, left out by Git), `sync.ts` (reads the settings, and the catalogue from GitHub once a day), `github.ts` (fetches the commit graph from GitHub at most once a day, and the code graph's days once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server, the tests and the scripts) and `.env.example`. |
+| `server/` | The server: `main.ts` (starts it), `app.ts` (routes), `contact.ts` (checks a message, limits each address, sends it with Resend), `github.json` (the settings), `catalogue.json` (the projects and their KLOC as last read, written by the server, left out by Git), `sync.ts` (reads the settings, and the catalogue from GitHub once a day), `github.ts` (fetches the commit graph from GitHub at most once a day, and the code graph's days once an hour), `forgejo.ts` (fetches the commit graph from Forgejo at most once an hour), `files.ts` (serves `web/`), `tsconfig.node.json` (type checks the server, the tests and the scripts) and `.env.example`. |
 | `tests/` | The tests, in `unit/`, `browser/` and `maintainability/`; see [Tests](#tests). |
 | `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, `DEPLOYMENT.md` (the plan and the steps for putting the website at nordenbrink.fi), and the development log in `DEVLOG/`. |
 | `package.json`, `package-lock.json` | The commands `npm run ...` runs, and the exact versions of the tools: TypeScript, Playwright, c8. |
@@ -93,7 +93,7 @@ flowchart LR
   portfolioTs --> overviewTs["overview.ts"]
   portfolioTs --> chartsTs["charts.ts"]
   portfolioTs --> calendarTs["calendar.ts"]
-  portfolioTs -- "GET /api/catalogue, /api/commit-graph, /api/code-graph" --> appTs["server/app.ts"]
+  portfolioTs -- "GET /api/catalogue, /api/commit-graph, /api/forgejo-graph, /api/code-graph" --> appTs["server/app.ts"]
   contactPage["web/contact/index.html"] --> contactTs["src/contact-form.ts"]
   contactTs -- "POST /api/contact" --> appTs
   mainTs["server/main.ts"] --> appTs
@@ -108,6 +108,9 @@ flowchart LR
   syncTs --> catalogueTs
   githubTs --> github["GitHub"]
   githubTs --> calendarTs
+  appTs --> forgejoTs["server/forgejo.ts"]
+  forgejoTs --> forgejo["Forgejo"]
+  forgejoTs --> calendarTs
 ```
 
 ### The pages
@@ -127,8 +130,10 @@ flowchart LR
 - **The portfolio page's width.** The tabs and their box are at most 105.5rem wide (`.portfolio` in
   `web/portfolio/portfolio.css`), and fill narrower screens.
 - **Overview fits its box** on a screen 48rem wide or wider, without scrolling (Test 85). `.stats` in
-  `web/portfolio/overview-tab.css` is a grid of three rows: Languages, Size and Stack; the commit graph; and the code
-  graph, which takes the height left. Below 64rem, on a tablet, Size has a row of its own under Languages and Stack. The
+  `web/portfolio/overview-tab.css` is a grid of four rows: Languages, Size and Stack; the commit graph of GitHub; that
+  of Forgejo; and the code graph, which takes the height left, at least 8rem. Each commit graph's box, `.commits
+  .graph`, is as tall as its squares need at its width, and its row gives way when the screen is too low for all
+  four: `commitGraph` in `charts.ts` then makes the squares smaller to fit the box's height. Below 64rem, on a tablet, Size has a row of its own under Languages and Stack. The
   Size table puts two of its figures on each row; below 48rem, and between 64rem and 80rem, where its card is narrow,
   `display: contents` sets them one under the other; between 64rem and 80rem the pie's legend has one column too. The
   stack shows the four tags
@@ -173,14 +178,14 @@ flowchart LR
   logo at the foot of the first, the intro line in the second and the buttons at the top of the third. The two outer
   rows are always as tall as each other, so the intro line stays at the centre of the screen (Req. 11).
   The header and the tagline lie above that grid (`z-index: 1`), so nothing covers their text, which axe-core
-  needs to judge its contrast (Test 90).
+  needs to judge its contrast (Test 91).
 - **The logo** is kept once, in `web/logo.svg`, as the symbol `#logo`: the path `#mono` drawn first in white with a
   thick outline, then over it in the colour of whatever draws it. Each page draws it with
   `<svg viewBox="0 0 540 540"><use href="logo.svg#logo"/></svg>` (`../logo.svg` from a folder), in `--navy` through
   `fill: currentColor`, so it changes with light and dark mode. The file draws it in navy too, as the icon in the
   browser's tab.
 - **No scrolling.** The landing and contact pages must fit every screen (Rule 29). The contact page's message box
-  shrinks to fit, and the intro line's size follows the screen's width. Test 87 tries five screen sizes, and
+  shrinks to fit, and the intro line's size follows the screen's width. Test 88 tries five screen sizes, and
   Test 39 the message box dragged as tall as it goes.
 - **The intro line's words** are the `<span>`s inside `<span class="words">` in `web/index.html`. The word shown has
   the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from the
@@ -234,8 +239,9 @@ shown as tags, each with its spelling, such as `"nodejs": "Node.js"`. The server
 - **The projects** are the account's public repositories that are not forks and not in `hidden` (`shown` in
   `server/sync.ts`). `synced` reads them from GitHub's API, `https://api.github.com/users/<account>/repos`, which needs
   no token, as the server starts and then when what it has is a day old. A project's name, description, address and date
-  of the last push are GitHub's. Its tags are its main language, and those of its topics that `frameworks` and
-  `technologies` spell, as they spell them (`spelled`); other topics are left out.
+  of the last push are GitHub's. Its tags are its languages with at least 5% of its lines, at most 3, the largest
+  first (`tagsOf` in `src/portfolio/catalogue.ts`), and those of its topics that `frameworks` and `technologies`
+  spell, as they spell them (`spelled`); other topics are left out.
 - **The lines** of a project are counted by the counter, `repo-kloc-counter`, which the server loads from the folder
   that `KLOC_COUNTER` in `server/.env` names (`klocCounter`). The KLOC are those counts in thousands. Counting takes
   many requests, and GitHub allows a server without a token 60 an hour, so a project is counted again only after a push
@@ -243,9 +249,13 @@ shown as tags, each with its spelling, such as `"nodejs": "Node.js"`. The server
   yet counted with 0 lines, and its count once it is done (`countAll`). Without `KLOC_COUNTER` nothing is counted: the
   projects show 0.0 KLOC and the pie chart is empty, but each keeps its main language as its tag (`tagged`), and a
   language without lines has no slice. If every project shows 0.0 KLOC, set `KLOC_COUNTER` in `server/.env` and restart
-  the server. The counter gives one total for a repository, and is used as it is: `linesIn` puts the total under the
-  language GitHub names as the repository's main one, so the pie chart is of main languages. A repository without a main
-  language shows 0.0 KLOC.
+  the server. The counter gives one total for a repository, and is used as it is. With each count the server also
+  asks GitHub for the repository's languages, `https://api.github.com/repos/<account>/<repo>/languages`, the bytes of
+  each, and `splitLines` shares the total out by them; the largest takes what rounding leaves, so the total stays the
+  counter's. A repository for which GitHub names no languages gets the total under its main language, and one
+  without a main language shows 0.0 KLOC. A project counted before 2026-12-03 has all its lines under its main
+  language until its next push; to count every project again at once, delete the catalogue file and restart the
+  server, which costs about 3 requests per project.
 - **Kept over a restart.** The server writes what it read, and each count, to the catalogue file (`fileStore`),
   and starts from it the next time, so a restart costs GitHub no requests and the page waits for nothing. The file
   is `server/catalogue.json`, which Git leaves out, or the one `CATALOGUE_FILE` in `server/.env` names. A count
@@ -255,6 +265,16 @@ shown as tags, each with its spelling, such as `"nodejs": "Node.js"`. The server
 - **The page** checks the catalogue it gets (`parseCatalogue` in `src/portfolio/catalogue.ts`); a wrong field stops
   it with the same message, and the browser's console names the field.
 
+- **A language's tag is its name and its icon** in Browse, such as "JavaScript" and its logo in colour, an `<img>` of
+  `languages.svg#<id>` with an empty `alt`, as the name is beside it. `web/portfolio/languages.svg` holds the logos of
+  Devicon 2.16.0 (MIT, its licence in the file's `<desc>`) side by side, 128 units apart, each behind a
+  `<view id="..." viewBox="<x> 0 128 128">` that shows it alone; inside each logo, every `id` starts with the view's
+  id, so that no two logos share one. Rust's black logo turns white in dark mode by the file's own `<style>`.
+  `languageIcons` in `src/portfolio/portfolio.ts` names the view of each language; a language without one keeps its
+  name as its tag. To add one, take `icons/<name>/<name>-original.svg` from github.com/devicons/devicon at v2.16.0,
+  put its insides in a new `<svg x="<x>" width="128" height="128" viewBox="0 0 128 128">` after the last, with its
+  `<view>`, its ids prefixed, and the root `viewBox` widened by 128; then add the language and the id to
+  `languageIcons`, spelt as GitHub spells the language.
 - **Search** keeps the projects with a tag that starts with what was typed, or has a word that does: `js` finds
   `Node.js`, `pyth` finds `Python`. Case does not matter.
 - **Filters** keep a project that has any chosen tag of a kind, and that for every kind something is chosen in: Python
@@ -271,6 +291,13 @@ shown as tags, each with its spelling, such as `"nodejs": "Node.js"`. The server
   from, `https://github.com/users/<account>/contributions`, which needs no token. From each day's square there it takes
   the date and the shade, from the hidden text beside it the count, such as "3 contributions on November 23rd.", and
   `calendar.ts` checks what it found. While GitHub cannot be reached, the server keeps the last graph it read.
+- **The commit graph of Forgejo**, below GitHub's, is drawn the same way from Forgejo's heatmap of the account,
+  `<FORGEJO_URL>/api/v1/users/<account>/heatmap`, a count for every quarter of an hour with activity. The server,
+  `heatmapCalendar` in `server/forgejo.ts`, adds them up by day (in UTC) over the last 53 weeks, and gives each day a
+  shade by its share of the busiest day: a quarter or less the lightest, more than three quarters the darkest. It
+  serves them at `/api/forgejo-graph`, in the same shape as GitHub's. Its card, `.forgejo` in `overview-tab.css`, sets
+  `--g0` to `--g4` to Forgejo's own oranges in each mode, taken from Forgejo's theme: four of the five shades of its
+  heatmap, `--color-primary-light-4`, `-light-2`, `--color-primary` and `-dark-4`, and its empty day.
 - **The code graph** shows the lines added and removed each day of the last month, as the picture
   `profile-card-dark.svg` on the account's profile on GitHub has them; a job in the profile's repository draws that
   picture. The server fetches it from the address `codeGraph` in the settings, at most once an hour, and reads its
@@ -281,9 +308,10 @@ shown as tags, each with its spelling, such as `"nodejs": "Node.js"`. The server
   the lines added and a red bar down for those removed, each half scaled to its largest day. If the job changes how
   it draws the picture, the server's console says "The code graph has no days." or "has no bars."; open the picture
   in a browser, see how a bar is written there now, and change `codeDaysIn` and the picture in Test 29 to match.
-- **Fresh enough.** The server asks GitHub for the commit graph, the code graph and the projects as it starts
-  (`fromGitHub` in `server/app.ts`), serves what it has at once, and asks again in the background when a day has
-  passed for the commit graph and the projects, an hour for the code graph (`refreshed`). The page asks for the
+- **Fresh enough.** The server asks GitHub for the commit graph, the code graph and the projects, and Forgejo for its
+  commit graph, as it starts (`fromSource` in `server/app.ts`), serves what it has at once, and asks again in the
+  background when a day has passed for GitHub's commit graph and the projects, an hour for the code graph and
+  Forgejo's commit graph (`refreshed`). The page asks for the
   commit graph and the code graph as it opens, not when Overview is chosen, so the tab is ready when it is opened.
 
 ### The server
@@ -308,6 +336,12 @@ server's console says why. `GitHub answered 404.` means that GitHub has no such 
 `https://github.com/users/<account>/contributions` in a browser, see how a day is written there now, and change
 `server/github.ts` and the page in Test 21 (`githubPage` in `tests/unit/server.test.ts`) to match.
 
+Forgejo's commit graph needs `FORGEJO_URL` in `server/.env`, Forgejo's address without a `/` at the end, such as
+`http://127.0.0.1:3002` on the Pi. Without it, Overview says "The commits could not be loaded from Forgejo." Forgejo
+shows the activity in private repositories only to a token of the account: make one in Forgejo under Settings,
+Applications, with read access to user, and set it as `FORGEJO_TOKEN`. Without a token, Forgejo answers with the
+public repositories' activity only, and the graph of an account whose repositories are all private stays empty.
+
 On a server on the internet, run it behind a web server such as nginx that forwards to `127.0.0.1:3000`. The server
 limits each address to 3 messages a day, the day as it is in Helsinki (Req. 35). It takes the address from the
 last entry of `X-Forwarded-For`, so the proxy must add the visitor's address there, as nginx does with
@@ -322,12 +356,12 @@ repository's **Actions** tab means they all passed. `npm test` runs, in order:
 1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
 2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 32. Those of the server fake Resend's and
    GitHub's answers.
-3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 33 to 92. Playwright builds the pages, starts
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 33 to 93. Playwright builds the pages, starts
    the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue,
    commit graph and code graph, so they never ask GitHub. `site.spec.ts` ends with the accessibility tests,
-   Tests 90 to 92, which run axe-core on each page for WCAG 2.2 AA (Rule 38). `brand-logo.svg` is a copy of
+   Tests 91 to 93, which run axe-core on each page for WCAG 2.2 AA (Rule 38). `brand-logo.svg` is a copy of
    nordenbrink.fi/brand/logo.svg, which Test 43 compares the logo with.
-4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 93 to 96.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 94 to 97.
 
 `TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
 into `coverage/lcov.info`.

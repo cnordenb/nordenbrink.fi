@@ -115,23 +115,24 @@ Functional completeness & correctness tests:
 - [Test 83](#test-83): month names
 - [Test 84](#test-84): code graph
 - [Test 85](#test-85): Overview without scrolling
-- [Test 86](#test-86): logo leads home
-- [Test 87](#test-87): no scrolling
-- [Test 88](#test-88): same on every device
-- [Test 89](#test-89): light and dark, landing page dark
+- [Test 86](#test-86): projects aligned left
+- [Test 87](#test-87): logo leads home
+- [Test 88](#test-88): no scrolling
+- [Test 89](#test-89): same on every device
+- [Test 90](#test-90): light and dark, landing page dark
 
 Accessibility tests:
 
-- [Test 90](#test-90): landing page AA
-- [Test 91](#test-91): portfolio page AA
-- [Test 92](#test-92): contact page AA
+- [Test 91](#test-91): landing page AA
+- [Test 92](#test-92): portfolio page AA
+- [Test 93](#test-93): contact page AA
 
 Maintainability tests:
 
-- [Test 93](#test-93): settings valid
-- [Test 94](#test-94): only TypeScript, CSS, HTML
-- [Test 95](#test-95): no comments
-- [Test 96](#test-96): functions of 60 lines
+- [Test 94](#test-94): settings valid
+- [Test 95](#test-95): only TypeScript, CSS, HTML
+- [Test 96](#test-96): no comments
+- [Test 97](#test-97): functions of 60 lines
 
 ## Test 1
 
@@ -422,7 +423,7 @@ Two servers on one catalogue file, the second after the first has counted: the s
 ## Test 27
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 246-258
+`tests/unit/server.test.ts`, lines 246-260
 
 ### Purpose:
 Verify that a project's lines are those the counter counts, under the repository's main language (Req. 45).
@@ -433,7 +434,7 @@ A counter that gives 19 lines: C 19 for a repository in C, nothing for one witho
 ## Test 28
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 260-268
+`tests/unit/server.test.ts`, lines 262-270
 
 ### Purpose:
 Verify that a project's tags are its main language and the topics the settings spell (Req. 44, 47).
@@ -444,7 +445,7 @@ Python, topics game, docker, react; settings react: React, docker: Docker: tags 
 ## Test 29
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 270-284
+`tests/unit/server.test.ts`, lines 272-286
 
 ### Purpose:
 Verify that the server serves the lines added and removed on each day of the code graph (Req. 65).
@@ -455,7 +456,7 @@ Each of the picture's 3 days, from its bars' places and tips: none, +8102 and -4
 ## Test 30
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 286-293
+`tests/unit/server.test.ts`, lines 288-295
 
 ### Purpose:
 Prevent the projects waiting for the counter, which made the portfolio page load for half a minute (regression).
@@ -466,7 +467,7 @@ With a count that never ends, /api/catalogue answers within 5 seconds, the proje
 ## Test 31
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 295-300
+`tests/unit/server.test.ts`, lines 297-302
 
 ### Purpose:
 Prevent the first visitor waiting for GitHub: the server asks for all it shows as it starts (regression).
@@ -477,7 +478,7 @@ With no request made, the commit graph, the code graph and the projects have eac
 ## Test 32
 
 ### File residence:
-`tests/unit/server.test.ts`, lines 302-309
+`tests/unit/server.test.ts`, lines 304-311
 
 ### Purpose:
 Verify that lines a restart left uncounted are counted after it, not a day later (Req. 45).
@@ -1071,6 +1072,17 @@ On a tablet, a laptop and a desktop, #overview is no taller and no wider than it
 ## Test 86
 
 ### File residence:
+`tests/browser/portfolio.spec.ts`, lines 225-239
+
+### Purpose:
+Prevent Overview's styles from pushing Browse's projects to the right (regression).
+
+### Assertion expectation:
+The text of each project's name and description starts 0 px from the left edge of the list, for all 3 projects.
+
+## Test 87
+
+### File residence:
 `tests/browser/site.spec.ts`, lines 53-61
 
 ### Purpose:
@@ -1079,7 +1091,7 @@ Verify that the logo at the top of the contact and portfolio pages leads to the 
 ### Assertion expectation:
 Clicking the link Home in the banner of either page opens /.
 
-## Test 87
+## Test 88
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 69-81
@@ -1090,7 +1102,7 @@ Enforce that the landing and contact pages never scroll (Rule 29).
 ### Assertion expectation:
 At five screen sizes, neither page is taller or wider than the screen.
 
-## Test 88
+## Test 89
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 83-95
@@ -1101,7 +1113,7 @@ Enforce the same UX on every device (Rule 30).
 ### Assertion expectation:
 At five screen sizes, every part of every page lies wholly within the screen.
 
-## Test 89
+## Test 90
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 97-112
@@ -1112,7 +1124,7 @@ Enforce the automatic choice of light or dark mode, on every page but the landin
 ### Assertion expectation:
 The portfolio and contact pages' text and background colours differ between light and dark; the landing page's do not.
 
-## Test 90
+## Test 91
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 117-119
@@ -1123,7 +1135,7 @@ Enforce WCAG 2.2 AA on the landing page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge, the rain hidden.
 
-## Test 91
+## Test 92
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 121-128
@@ -1134,7 +1146,7 @@ Enforce WCAG 2.2 AA on the portfolio page, Browse and Overview, in light and dar
 ### Assertion expectation:
 axe-core finds no violation, and no text outside a drawn chart whose contrast it cannot judge, on either tab.
 
-## Test 92
+## Test 93
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 130-132
@@ -1145,7 +1157,7 @@ Enforce WCAG 2.2 AA on the contact page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge.
 
-## Test 93
+## Test 94
 
 ### File residence:
 `tests/maintainability/catalogue.test.ts`, lines 6-8
@@ -1156,7 +1168,7 @@ Verify that the settings can be read, so that a slip of the hand is named before
 ### Assertion expectation:
 parseSettings reads server/github.json: account, hidden, codeGraph, #rrggbb colours, frameworks, technologies.
 
-## Test 94
+## Test 95
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 51-53
@@ -1167,7 +1179,7 @@ Enforce TypeScript, CSS and HTML as the only code (Rule 5).
 ### Assertion expectation:
 No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg, .png and .example.
 
-## Test 95
+## Test 96
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 55-62
@@ -1178,7 +1190,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No comment in a .ts file, no "/*" in a .css file, no "<!--" in an .html file.
 
-## Test 96
+## Test 97
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 64-66

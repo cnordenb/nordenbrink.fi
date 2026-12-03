@@ -731,3 +731,55 @@ The portfolio page:
 
 - **Memory on the Pi** with PostgreSQL beside Forgejo and the website was not measured.
 - The repository is not on Forgejo yet, nor its push mirror to GitHub; the runner and the backups are not set up.
+
+### 11:27:22: the runner and the backups set up, and their steps written out in full
+
+#### What changed
+
+- **Why.** The steps of `DEPLOYMENT.md` for Forgejo, the runner and the backups were too short to follow without
+  help: several left out where to click, what to type, what is shown afterwards, and what an error means.
+- **Set up.** The repository is on Forgejo, with `origin` pointing there and GitHub kept as `github`; Forgejo copies
+  each push to GitHub. The runner runs in WSL's Ubuntu with the label `pc`, started at log on by Task Scheduler, and
+  took its first job. The Pi makes a backup each night at 03:30; one made by hand held the repositories, the
+  PostgreSQL database and `app.ini` in 2.6 MB.
+- **Mended in the steps.** The GitHub token needs Workflows besides Contents, or GitHub refuses commits that change
+  `.github/workflows/`. `labels` in the runner's settings must stay two spaces in, or the runner has no label and
+  takes no job. Ubuntu needs `apt update` before installing, and its own Node.js before `npx`, which is otherwise
+  Windows' one. The backup is made on the SD card rather than in `/tmp`. The Pi takes no passwords over SSH, so the
+  copy to the PC has a key of its own, without a passphrase.
+- **Documents.** `DEPLOYMENT.md`: Forgejo on the Pi, steps 4 to 8, now split into the service, the firewall, the
+  installer, the repository and the copy to GitHub; the runner on this PC, every step, with each tab of Task
+  Scheduler; backups on this PC, every step, with the PC's key, each tab of Task Scheduler, and the copy of `.env`.
+- **Answers.** Of the questions of 14:20:10, in
+  [releases through Forgejo on the 32-bit Pi, tested on this PC](#142010-releases-through-forgejo-on-the-32-bit-pi-tested-on-this-pc):
+  the files over Rule 14 left the main folder (1); the rule check passes.
+- **Tests.** 96, as before; no code changed.
+
+#### Not done
+
+- **No release has gone live yet.** The outcome of the runner's first job was not seen.
+- **The copy to the PC** and the copy of `.env` were not run; nor has cron made a backup at 03:30 yet.
+- **Memory on the Pi** with PostgreSQL beside Forgejo and the website was not measured.
+- The question on Node.js 22 on the Pi, 2 of 14:20:10, is still open.
+
+### 12:58:17: Test 26 restarts only after the save, and so passes on the runner too
+
+#### What changed
+
+- **Why.** The runner's first release stopped at the tests: Test 26 found that GitHub was asked twice, not once. It
+  passed every time on Windows, but failed in WSL's Ubuntu.
+- **The cause.** Test 26 made a new `synced`, with a new `fileStore`, on each try of `eventually`, and each read
+  `kept.json` at once. The instance before it could at that moment be writing the counted lines into the same file.
+  `writeFile` empties the file before it writes, so a read in between found nothing kept, and asked GitHub again.
+  The test thus restarted the website in the middle of a save, rather than after it.
+- **Test 26.** The first instance now runs until it has the counted lines, which it has only once their save is
+  done; then a second instance, the restart, reads the file. What it checks is unchanged.
+- **Tests.** 96, as before; Test 26 changed, on the same lines of `tests/unit/server.test.ts`.
+- **Checked.** All 96 tests passed, and Test 26 alone 20 times in a row. With `fileStore` made to forget the file,
+  Test 26 failed with 2 calls for 1, as on the runner; that change was undone. The rule check passed.
+
+#### Not done
+
+- The new Test 26 was not run in WSL; the next push shows whether the release passes there.
+- A save that is cut off halfway, as by a power cut, still leaves `kept.json` broken; the website then asks GitHub
+  again once, which was left as it is.

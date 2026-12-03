@@ -262,7 +262,7 @@ nginx nor the tunnel leads to it.
    ```
 
    And its database, in PostgreSQL 17 from `apt`, which other programs on the Pi share. `createuser -P` asks for a
-   password; keep it for step 5.
+   password; keep it for step 6.
 
    ```
    sudo apt install postgresql
@@ -290,104 +290,292 @@ nginx nor the tunnel leads to it.
 
    Then hand it to `git`, or the installer cannot save to it: `sudo chown git:git /etc/forgejo/app.ini &&
    sudo chmod 660 /etc/forgejo/app.ini`.
-4. **Make it a service, held near 200 MB.**
+4. **Make it a service, held near 200 MB.** Fetch systemd's description of the service, then add to it:
 
    ```
    sudo wget -O /etc/systemd/system/forgejo.service https://codeberg.org/forgejo/forgejo/raw/branch/forgejo/contrib/systemd/forgejo.service
    sudo systemctl edit forgejo
    ```
 
-   In the editor, between the comments, write `[Service]` and, under it, `Environment=GOMEMLIMIT=200MiB` and
-   `Type=simple`. The service waits for Forgejo to say it is ready, which it does not until it is installed; without
-   `Type=simple`, systemd stops it after 90 seconds as timed out. Then
-   `sudo systemctl daemon-reload && sudo systemctl enable --now forgejo`. Above `[Service]`, write `[Unit]` and,
-   under it, `Wants=postgresql.service` and `After=postgresql.service`, so that it starts after its database.
-5. **Install it in the browser**, at `http://<pi-ip>:3002/`. If the browser times out while ping and SSH reach the
-   Pi, its firewall drops the port: with `ufw`, `sudo ufw allow from <home-network>/24 to any port 3002 proto tcp`, and
-   the same for WireGuard's `<wireguard-network>/24`. Database PostgreSQL, host `127.0.0.1:5432`, user and database `forgejo`,
-   the password of step 2, SSL Disable; server domain `<pi-ip>`; HTTP port 3002; base URL
-   `http://<pi-ip>:3002/`; Disable self-registration; an
-   administrator account at the bottom; then Install Forgejo. Afterwards `sudo systemctl stop forgejo`,
-   `sudo chmod 750 /etc/forgejo && sudo chmod 640 /etc/forgejo/app.ini`, and `sudo systemctl start forgejo`.
-6. **Move the repository to it.** In Forgejo, + and New repository: `nordenbrink.fi`, private, empty. Under your
-   picture, Settings, Applications, make a token with read and write on repositories. On the PC, in the project's
-   folder, keep GitHub as `github` and make Forgejo `origin`:
+   An editor opens on a file of comments. Between the two comment lines near its top, write:
 
-   ```
-   git remote rename origin github
-   git remote add origin http://<pi-ip>:3002/<user>/nordenbrink.fi.git
-   git push -u origin master
+   ```ini
+   [Unit]
+   Wants=postgresql.service
+   After=postgresql.service
+
+   [Service]
+   Environment=GOMEMLIMIT=200MiB
+   Type=simple
    ```
 
-   The token is the password Git asks for; Windows keeps it.
-7. **Pass every push on to GitHub.** On GitHub, a fine-grained token for `cnordenb/nordenbrink.fi` alone, with
-   Contents and Workflows: Read and write; without Workflows, GitHub refuses any commit that changes
-   `.github/workflows/`. In Forgejo, the repository's Settings, Repository, Mirror settings, Push mirror: the
-   address `https://github.com/cnordenb/nordenbrink.fi.git`, the user `cnordenb`, the token as password, and Sync
-   when commits are pushed. Synchronize now, and see the newest commit on GitHub. GitHub still runs
-   `.github/workflows/checks.yml` on what it gets; Forgejo runs only `.forgejo/workflows/`.
+   Save it (in nano Ctrl+O, Enter, Ctrl+X), then start it, now and at every boot:
+
+   ```
+   sudo systemctl daemon-reload && sudo systemctl enable --now forgejo
+   systemctl status forgejo --no-pager
+   ```
+
+   The status says `active (running)`. `[Unit]` starts Forgejo after its database. `Type=simple` is needed because
+   the service otherwise waits for Forgejo to say it is ready, which it does only once it is installed: without it,
+   systemd stops Forgejo after 90 seconds with "Job for forgejo.service failed because a timeout was exceeded". If
+   that message comes although the lines are there, `systemctl show forgejo -p Type` must say `Type=simple`; then
+   `sudo systemctl restart forgejo`.
+5. **Let the home network reach it.** On the PC, open `http://<pi-ip>:3002/`. If the browser waits and then says
+   that the connection timed out, the Pi's firewall drops the port. With `ufw` (`sudo ufw status` says `active`):
+
+   ```
+   sudo ufw allow from <home-network>/24 to any port 3002 proto tcp
+   sudo ufw allow from <wireguard-network>/24 to any port 3002 proto tcp
+   ```
+
+   The second line is for WireGuard. Reload the page: Forgejo's "Initial configuration" appears.
+6. **Install it in the browser**, on that page:
+   - **Database settings:** Database type PostgreSQL; Host `127.0.0.1:5432`; Username `forgejo`; Password, the one
+     of step 2; Database name `forgejo`; SSL Disable; Schema empty.
+   - **General settings:** leave the title, the paths and "User to run as" (`git`) as they are. Server domain
+     `<pi-ip>`; SSH server port 22; HTTP listen port 3002; Base URL `http://<pi-ip>:3002/`, not `localhost`, or the
+     addresses to clone from are wrong. Tick Disable self-registration.
+   - **Administrator account settings**, folded at the bottom: your user name, email address and password.
+
+   Install Forgejo. After a minute or two it shows your empty start page, logged in. "Failed to save configuration:
+   open /etc/forgejo/app.ini: permission denied" means step 3's `chown` was left out: do it, and Install again.
+   Then lock the settings, which only Forgejo needs to read from now on:
+
+   ```
+   sudo systemctl stop forgejo
+   sudo chmod 750 /etc/forgejo && sudo chmod 640 /etc/forgejo/app.ini
+   sudo systemctl start forgejo
+   ```
+
+7. **Move the repository to it.**
+   1. **An empty repository.** In Forgejo, + at the top right, New repository: name `nordenbrink.fi`, tick Make
+      repository private, and add nothing else: no README, licence or `.gitignore`. Create repository.
+   2. **A token for Git on the PC.** Your picture at the top right, Settings, Applications, Generate new token: name
+      `pc-git`, and under its permissions, repository: Read and write. Generate token, and copy it: it is shown once.
+   3. **Point the PC's clone at it.** In the project's folder on the PC, GitHub stays as `github`, and Forgejo becomes
+      `origin`:
+
+      ```
+      git remote rename origin github
+      git remote add origin http://<pi-ip>:3002/<user>/nordenbrink.fi.git
+      git push -u origin master
+      ```
+
+      Git asks to log in: your Forgejo user name, and the token as the password. Windows keeps it. The repository's
+      page in Forgejo then shows the code.
+
+   Forgejo keeps the repository bare, the way every Git server does, GitHub too: in
+   `/var/lib/forgejo/data/forgejo-repositories/<user>/nordenbrink.fi.git`, readable by `git` only, holding Git's
+   objects, not files to open. The files to work on are in the clone on the PC, as before. To read one on the Pi,
+   use the repository's page, or in that folder `sudo -u git git show master:src/landing.ts`.
+8. **Pass every push on to GitHub.**
+   1. **A token on GitHub.** Your picture, Settings, Developer settings, Personal access tokens, Fine-grained tokens,
+      Generate new token. Name `forgejo-mirror`; an expiration, written in your calendar, as the copying stops on
+      that day. Repository access: Only select repositories, `cnordenb/nordenbrink.fi`. Under Permissions, Add
+      permissions: type `contents` in its search and tick Contents, then `workflows` and tick Workflows; set both
+      from Read-only to Read and write. Metadata comes by itself. Without Workflows, GitHub refuses every commit that
+      changes `.github/workflows/`. Generate token, and copy it.
+   2. **The push mirror in Forgejo.** The repository's Settings, Repository, Mirror settings, Push mirrors: Git
+      remote repository URL `https://github.com/cnordenb/nordenbrink.fi.git`; Username `cnordenb`; Password, the
+      token; tick Sync when commits are pushed; leave the interval. Add push mirror, then Synchronize now in its row.
+      GitHub's list of commits shows the newest one.
+
+   GitHub is now a copy: push to `origin` only. What is pushed to GitHub itself is overwritten at the next copy.
+   GitHub still runs `.github/workflows/checks.yml` on what it gets; Forgejo runs only `.forgejo/workflows/`.
 
 ## The runner on this PC
 
 The runner is Forgejo Runner in WSL's Ubuntu on this PC, as the user you have there, with the label `pc:host`: the
-release runs in Ubuntu itself, without Docker. It runs only while the PC is on, which it is whenever you push from
-it; a push while it is off waits, and runs when the PC starts. In Ubuntu (`wsl` in a terminal):
+release runs in Ubuntu itself, without Docker. It runs only while the PC is on and you are logged in, which you are
+whenever you push from it; a push while it is off waits, and runs when it starts.
 
-1. **Install what the release needs.** Node.js 26 from nodejs.org, its `linux-x64` build unpacked into `/usr/local`,
-   so that `node --version` says `v26`; then:
+You need: WSL with Ubuntu (`wsl -l -v` in PowerShell names it, e.g. `Ubuntu`), and your password in Ubuntu. If that
+is forgotten, in PowerShell `wsl -d Ubuntu -u root`, then `passwd <you>` and `exit`. The steps are in Ubuntu: `wsl`
+in a terminal, then `cd ~`.
+
+1. **Install what the release needs**: the tools, Node.js 26 for 64-bit Linux in `/usr/local`, and the libraries
+   Chromium needs.
 
    ```
-   sudo apt install git rsync jq curl
+   cd ~
+   sudo apt update && sudo apt install git rsync jq curl
+   V=$(curl -s https://nodejs.org/dist/index.json | jq -r '[.[] | select(.version | startswith("v26."))][0].version')
+   curl -fsSLO https://nodejs.org/dist/$V/node-$V-linux-x64.tar.xz
+   curl -fsSL https://nodejs.org/dist/$V/SHASUMS256.txt | grep " node-$V-linux-x64.tar.xz$" | sha256sum -c -
+   sudo tar -xJf node-$V-linux-x64.tar.xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE
+   rm node-$V-linux-x64.tar.xz && hash -r && which node npx
    cd /tmp && sudo env "PATH=$PATH" npx -y playwright@1.65.0 install-deps chromium
    ```
 
-2. **Install Forgejo Runner.**
+   - The checksum line says `OK`, and `which` names `/usr/local/bin/node` and `/usr/local/bin/npx`.
+   - "404 Not Found" from `apt`: its lists were old; `sudo apt update` was left out.
+   - "UNC paths are not supported": `npx` was Windows' own, as Ubuntu had no Node.js yet.
+2. **Install Forgejo Runner**, and write its settings into `~/runner-config.yml`:
 
    ```
+   cd ~
    RV=$(curl -s https://data.forgejo.org/api/v1/repos/forgejo/runner/releases/latest | jq -r .name | cut -c 2-)
    curl -L -o forgejo-runner https://code.forgejo.org/forgejo/runner/releases/download/v$RV/forgejo-runner-$RV-linux-amd64
    sudo install -m 755 forgejo-runner /usr/local/bin/forgejo-runner
    forgejo-runner generate-config > ~/runner-config.yml
    ```
 
-3. **Register it.** In Forgejo, the repository's Settings, Actions, Runners, Create new runner. In
-   `~/runner-config.yml`, under `server:` and `connections:`, write `url: http://<pi-ip>:3002/` and the UUID and token
-   it shows; under `runner:` and `labels:`, only `- pc:host`.
-4. **Give it a key to the Pi.** In Ubuntu, `ssh-keygen -t ed25519 -f ~/.ssh/pi -N ""`. Add the line of
-   `~/.ssh/pi.pub` to `/home/portfolio/.ssh/authorized_keys` on the Pi, owned by `portfolio`, mode 600 in a folder of
-   mode 700. Then write `~/.ssh/config` in Ubuntu:
+3. **Register it with Forgejo.**
+   1. **Create it in Forgejo.** The repository's Settings, Actions, Runners, Create new runner, named `pc`. The page
+      shows its UUID and its token, once.
+   2. **Write them into the settings.** `vim ~/runner-config.yml`, or `nano`. Its last line is `  connections:`,
+      under `server:`; everything above it there is comments. Under it, indented by 4 and 6 spaces:
 
-   ```
-   Host pi
-     HostName <pi-ip>
-     User portfolio
-     IdentityFile ~/.ssh/pi
-   ```
+      ```yaml
+        connections:
+          forgejo:
+            url: http://<pi-ip>:3002/
+            uuid: <the UUID>
+            token: <the token>
+      ```
 
-   and answer yes once to `ssh pi true`, which keeps the Pi's key.
-5. **Start it with Windows.** In Task Scheduler, Create Task: run only when you are logged on, at log on, the program
-   `wsl.exe` with the arguments `-d Ubuntu -- forgejo-runner daemon -c /home/<you>/runner-config.yml`. Run it once by
-   hand: in Forgejo, Settings, Actions, Runners shows the runner as idle.
+   3. **Give it its label.** Further up, under `runner:`, the line `  labels: []` (in vim, `/^  labels:`) becomes:
+
+      ```yaml
+        labels: ["pc:host"]
+      ```
+
+      Two spaces in, as it was: at the start of the line it is no longer the runner's, and the runner starts with
+      `labels: []` and takes no job. `grep -n "labels" ~/runner-config.yml | grep -v "#"` shows the line.
+   4. **Try it.** `forgejo-runner daemon -c ~/runner-config.yml` says `with labels: [pc]`, `declared successfully`,
+      and Forgejo's list of runners shows `pc` as Idle, with the label `pc`. "Missing env file .env" is harmless.
+      Stop it with Ctrl+C.
+4. **Give it a key to the Pi**, for the user `portfolio`, which alone may put the website there.
+   1. **In Ubuntu**, a key without a passphrase, as no one is there to type it:
+
+      ```
+      ssh-keygen -t ed25519 -f ~/.ssh/pi -N ""
+      cat ~/.ssh/pi.pub
+      ```
+
+      Copy the line it shows, which starts with `ssh-ed25519`.
+   2. **On the Pi**, as your own user, put it in `portfolio`'s keys. `/home/portfolio` opens to `portfolio` only,
+      hence `sudo -u portfolio`:
+
+      ```
+      sudo -u portfolio mkdir -p -m 700 /home/portfolio/.ssh
+      echo '<the line>' | sudo -u portfolio tee -a /home/portfolio/.ssh/authorized_keys
+      sudo -u portfolio chmod 600 /home/portfolio/.ssh/authorized_keys
+      sudo ls -la /home/portfolio/.ssh
+      ```
+
+      The list shows `.ssh` as `drwx------` and `authorized_keys` as `-rw-------`, both of `portfolio`.
+   3. **In Ubuntu**, name the Pi `pi`, in `~/.ssh/config`:
+
+      ```
+      Host pi
+        HostName <pi-ip>
+        User portfolio
+        IdentityFile ~/.ssh/pi
+      ```
+
+      Then `ssh pi true`, and yes once, which keeps the Pi's key. It ends without a word and without a password.
+5. **Start it with Windows**, in Task Scheduler (Start, `Task Scheduler`), Action, Create Task…:
+   - **General:** Name `Forgejo Runner`. Run only when user is logged on. Run with highest privileges unticked.
+     Configure for: Windows 10, or 11.
+   - **Triggers:** New…, Begin the task At log on, Specific user, you. OK.
+   - **Actions:** New…, Start a program. Program/script `wsl.exe`. Add arguments
+     `-d Ubuntu -- forgejo-runner daemon -c /home/<you>/runner-config.yml`, with the name `wsl -l -v` gave after
+     `-d`. OK.
+   - **Conditions:** untick Start the task only if the computer is on AC power.
+   - **Settings:** untick Stop the task if it runs longer than 3 days.
+
+   OK. Then run it once: in the left pane Task Scheduler Library (the summary's list does nothing on a right-click),
+   right-click `Forgejo Runner`, Run; or in PowerShell `schtasks /run /tn "Forgejo Runner"`. A window opens with
+   the runner's lines: minimise it, as closing it stops the runner. Forgejo's list shows the runner as Idle, with
+   the label `pc`, and as Active while it runs a release, which the repository's Actions tab shows step by step.
 
 A job on the label `host` can do anything the runner's user can, which is why the runner is not on the Pi, why the
 Pi's key opens only the user `portfolio`, and why Forgejo lets nobody else register.
 
 ## Backups on this PC
 
-Forgejo writes all it holds, the repositories, its database and its settings, into one file each night, and this
-PC fetches the files. The PC's own clone is a second copy of the code's history.
+Forgejo writes all it holds, the repositories, its database and its settings, into one zip each night, and this PC
+fetches the zips. The PC's own clone is a second copy of the code's history.
 
-1. **On the Pi, each night at 03:30**, with `sudo crontab -e`, one line; it keeps the newest three:
+1. **On the Pi, a backup each night at 03:30.** `<user>` is your own user on the Pi.
+   1. **Make one by hand**, to see that it works:
+
+      ```
+      sudo bash -c 'mkdir -p /var/backups/forgejo && cd /var/lib/forgejo && sudo -u git /usr/local/bin/forgejo dump -c /etc/forgejo/app.ini --tempdir /var/lib/forgejo -f /var/lib/forgejo/forgejo-$(date +%F).zip && mv /var/lib/forgejo/forgejo-*.zip /var/backups/forgejo/ && chown -R <user>: /var/backups/forgejo'
+      ls -lh /var/backups/forgejo
+      ```
+
+      Its last line says `Finished dumping in file`, and the list shows one `forgejo-<date>.zip`, a few MB, of
+      `<user>`.
+   2. **Schedule it.** `sudo crontab -e`; the first time it asks for an editor: 1 for nano, 2 for vim. At the end of
+      the file, under `# m h  dom mon dow   command`, paste the line below as one line (in vim first `:set paste`,
+      then `G`, `o`, paste, Esc, `:wq`; in nano Ctrl+O, Enter, Ctrl+X). It says `installing new crontab`, and
+      `sudo crontab -l` shows the line last.
+
+      ```
+      30 3 * * * mkdir -p /var/backups/forgejo && cd /var/lib/forgejo && sudo -u git /usr/local/bin/forgejo dump -c /etc/forgejo/app.ini --tempdir /var/lib/forgejo -f /var/lib/forgejo/forgejo-$(date +\%F).zip && mv /var/lib/forgejo/forgejo-*.zip /var/backups/forgejo/ && chown -R <user>: /var/backups/forgejo && ls -t /var/backups/forgejo/*.zip | tail -n +4 | xargs -r rm
+      ```
+
+      `30 3 * * *` is 03:30 each day; the line belongs to cron, not the shell, where it says "30: command not
+      found". In cron a bare `%` ends the command, hence `\%`. It keeps the newest three zips, and makes them on the
+      card, not in `/tmp`, which Debian 13 may keep in memory.
+2. **On the PC, a copy each morning.** In PowerShell.
+   1. **A key for it alone.** The Pi takes keys only, no passwords ("Permission denied (publickey)"), and the copy
+      runs with no one to type a passphrase:
+
+      ```
+      ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\pi-backup -C "backup copy"
+      type $env:USERPROFILE\.ssh\pi-backup.pub
+      ```
+
+      Enter twice for no passphrase, and copy the line it shows. Keep the key out of synced folders such as OneDrive:
+      it opens the Pi to whoever has it.
+   2. **On the Pi**, as `<user>`:
+
+      ```
+      mkdir -p -m 700 ~/.ssh
+      echo '<the line>' >> ~/.ssh/authorized_keys
+      chmod 600 ~/.ssh/authorized_keys
+      ```
+
+   3. **Try it**, in PowerShell. The first line ends without a word; the last lists the zip.
+
+      ```
+      ssh -o BatchMode=yes -i $env:USERPROFILE\.ssh\pi-backup <user>@<pi-ip> true
+      mkdir C:\Backups
+      scp -B -i $env:USERPROFILE\.ssh\pi-backup -r <user>@<pi-ip>:/var/backups/forgejo C:\Backups\
+      dir C:\Backups\forgejo
+      ```
+
+   4. **Schedule it**, in Task Scheduler, Action, Create Task…:
+      - **General:** Name `Forgejo backup copy`. Run only when user is logged on.
+      - **Triggers:** New…, Begin the task On a schedule, Daily, 08:00. OK.
+      - **Actions:** New…, Start a program. Program/script `C:\Windows\System32\OpenSSH\scp.exe`. Add arguments
+        `-B -i C:\Users\<you>\.ssh\pi-backup -r <user>@<pi-ip>:/var/backups/forgejo C:\Backups\`. OK.
+      - **Conditions:** untick Start the task only if the computer is on AC power.
+      - **Settings:** tick Run task as soon as possible after a scheduled start is missed, for mornings the PC was
+        off.
+
+      OK. Run it once from Task Scheduler Library, as the runner: Last Run Result then says
+      `The operation completed successfully. (0x0)`. To change it later, double-click it there, and Edit… on its tab.
+
+   The PC keeps every zip it fetched, as `scp` deletes nothing: a few MB a day. Clear `C:\Backups\forgejo` now and
+   then.
+3. **Once, by hand, the server's keys.** `/srv/portfolioshowoff/server/.env` is never in Git, and a release never
+   touches it. Copy it to the PC beside the backups, and keep it out of synced folders. On the Pi, a copy you may
+   read:
 
    ```
-   30 3 * * * mkdir -p /var/backups/forgejo && cd /var/lib/forgejo && sudo -u git /usr/local/bin/forgejo dump -c /etc/forgejo/app.ini -f /tmp/forgejo-$(date +\%F).zip && mv /tmp/forgejo-*.zip /var/backups/forgejo/ && chown -R <user>: /var/backups/forgejo && ls -t /var/backups/forgejo/*.zip | tail -n +4 | xargs -r rm
+   sudo install -m 600 -o <user> /srv/portfolioshowoff/server/.env ~/portfolioshowoff.env
    ```
 
-   `<user>` is your own user on the Pi.
-2. **On the PC, each morning**, in Task Scheduler: the program `scp` with the arguments
-   `-r <user>@<pi-ip>:/var/backups/forgejo C:\Backups\`, which needs an SSH key without a passphrase for that user.
-3. **Once, by hand**, copy `/srv/portfolioshowoff/server/.env` from the Pi to the PC. It is never in Git and holds the
-   keys; keep it out of synced folders.
+   On the PC, in PowerShell, fetch it; then remove the copy on the Pi with `rm ~/portfolioshowoff.env`:
+
+   ```
+   scp -i $env:USERPROFILE\.ssh\pi-backup <user>@<pi-ip>:portfolioshowoff.env C:\Backups\
+   ```
 
 ## Go live
 

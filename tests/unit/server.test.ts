@@ -237,9 +237,9 @@ test("Test 26: after a restart the website has the projects it read before, with
   const folder = mkdtempSync(join(tmpdir(), "catalogue-"));
   t.after(() => rmSync(folder, { recursive: true }));
   const asked = fakeFetch(t, "https://api.github.com/", () => Response.json([repository("atlas-maker")]));
-  const run = () => synced(settings, async () => ({ C: 1038 }), fileStore(join(folder, "kept.json")))();
-  const before = await eventually(run, (found) => found?.projects[0]?.languages["C"] === 1038);
-  const after = await run();
+  const started = () => synced(settings, async () => ({ C: 1038 }), fileStore(join(folder, "kept.json")));
+  const before = await eventually(started(), (found) => found?.projects[0]?.languages["C"] === 1038);
+  const after = await started()();
   assert.deepEqual([after, asked.mock.callCount()], [before, 1]);
 });
 

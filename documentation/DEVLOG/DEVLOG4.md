@@ -492,3 +492,57 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 #### Not done
 
 - The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 17:55:42: the README's requirements for building and for the server
+
+#### What changed
+
+- **Why.** `README.md` asked for Node.js 26 to run the website, but the server runs on Node.js 22.23.0 on the
+  Raspberry Pi, as `DEPLOYMENT.md` says, and what the server needs was spread over `MAINTAINER.md` and
+  `DEPLOYMENT.md`.
+- **Requirements.** A new section of `README.md` lists what building and testing need, Node.js 26 and Chromium, and
+  what the server needs: Node.js 22.18 or newer with type stripping, no npm packages but the built `web/js/`, a public
+  GitHub account named in `server/github.json`, outgoing HTTPS to GitHub, Resend and Forgejo, and a table of every
+  setting of `server/.env` with what happens without it.
+- **The line counter.** The table says that without `KLOC_COUNTER` Browse shows no project, as every project then has
+  0 lines, under the 0.5 KLOC of 16:44:56.
+- **Usage.** Shorter: `npm ci`, `npm start`, the address, and `npm test`.
+- **Tests.** 99, as before.
+- **Checked.** The rule check passed. The README's link to `MAINTAINER.md#the-server` leads to its heading, and
+  repo-kloc-counter's repository is public.
+- **Documents.** `README.md`: Requirements and Usage.
+
+#### Not done
+
+- Node.js 22.18 was not tried; the server's tests run on 22.23.0 only.
+- `AGENTS.md` still says the server runs on Node.js 26; it was left, as it describes the development machine.
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 18:01:40: no email address or network address in the files, before the repository goes public
+
+#### What changed
+
+- **Why.** The repository is to be made public, and the steps for it were listed in a checklist kept outside it. Its
+  parts that change the files were carried out: no tracked file is to hold the owner's email address or the
+  addresses of the deployment's networks.
+- **The email address.** The 2026-11-10 section of `DEVLOG1.md` quoted an old requirement with the address in plain
+  text; it now reads "[the email address]". This rewrites an earlier log section, which is otherwise never done; it
+  was allowed this once, so that the address, shown on the website only as the picture `web/contact/email.png`, is
+  not in the public files as text.
+- **The deployment.** `DEPLOYMENT.md` gave the Pi's address on the home network, and the home and WireGuard
+  networks in the firewall's commands. They are now `<pi-ip>`, `<home-network>` and `<wireguard-network>`, with a
+  line on how to find the two networks. Every step is kept; WireGuard is still named.
+- **Tests.** 99, as before.
+- **Checked.** In the tracked files, `git grep` finds no address at `nordenbrink.fi` outside `web/`, no address
+  of `192.168.x.x`, no `10.0.0.0`, no `proton`, and not the address Git commits with. What remains are the
+  made-up addresses of the tests (`example.com`, `203.0.113.7`, `198.51.100.4`, `10.0.0.x`). The rule check
+  passed.
+- **Documents.** `DEPLOYMENT.md`: steps of the Pi's setup. `DEVLOG1.md`: one line of 2026-11-10. `DECISIONS.md`.
+
+#### Not done
+
+- The history is not rewritten: every earlier commit still holds the address in `DEVLOG1.md`, the deleted copy of
+  the old website, the Pi's address, and the private email address as the commits' author. Rewriting it, and
+  committing as GitHub's private address from now on, are left, as they change commits.
+- The repository was not made public.
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.

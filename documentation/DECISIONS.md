@@ -448,6 +448,11 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Documents
 
+- **No email address of the owner and no network address of the deployment in the tracked files**, before the
+  repository is made public: `DEPLOYMENT.md` names the Pi's address `<pi-ip>` and the networks `<home-network>` and
+  `<wireguard-network>`; WireGuard is still named. The address in the 2026-11-10 section of `DEVLOG1.md` was
+  replaced by "[the email address]", the one time an earlier log section was rewritten, as was allowed for it.
+  [2026-12-03 18:01:40](DEVLOG/DEVLOG4.md#180140-no-email-address-or-network-address-in-the-files-before-the-repository-goes-public)
 - **The project is called portfolioshowoff**, after its repository on GitHub, `cnordenb/portfolioshowoff`.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **The description is read from the requirements** until one is given: a portfolio website with a landing page,

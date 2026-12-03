@@ -183,7 +183,7 @@ programs on the Pi share, with 64 MB of shared buffers. On the card: Forgejo's p
 data, a few MB; at most three backups; and the website, under 1 MB.
 
 You need SSH to the Pi, as today through WireGuard, as a user who may use `sudo`. `<pi-ip>` below is its address on
-the home network, <pi-ip>; reserve it in the router, so that it does not change.
+the home network; reserve it in the router, so that it does not change.
 
 1. **Put Node.js where the service can find it.** `node -p process.features.typescript` must say `strip`. Node.js
    installed with fnm has a path that lasts one login, such as `/run/user/1000/fnm_multishells/.../bin/node`, in a
@@ -339,7 +339,8 @@ nginx nor the tunnel leads to it.
    sudo ufw allow from <wireguard-network>/24 to any port 3002 proto tcp
    ```
 
-   The second line is for WireGuard. Reload the page: Forgejo's "Initial configuration" appears.
+   `<home-network>` is the first three numbers of `<pi-ip>`, then 0. `<wireguard-network>` is found the same way
+   from the address WireGuard gives the PC. The second line is for WireGuard. Reload the page: Forgejo's "Initial configuration" appears.
 6. **Install it in the browser**, on that page:
    - **Database settings:** Database type PostgreSQL; Host `127.0.0.1:5432`; Username `forgejo`; Password, the one
      of step 2; Database name `forgejo`; SSL Disable; Schema empty.

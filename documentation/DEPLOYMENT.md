@@ -23,15 +23,15 @@ by finding it out.
 
 | Part | State |
 | --- | --- |
-| nordenbrink.fi | Live: static HTML and CSS, served by nginx on a Raspberry Pi with Linux, behind a Cloudflare Tunnel. |
+| nordenbrink.fi | Live since 2026-12-03: nginx on a Raspberry Pi with Linux, behind a Cloudflare Tunnel, sends every address to the server on `127.0.0.1:3001`, and what it answers 404 to the old folder, `/var/www/html`. |
 | `cloudflared` | Runs as a service on the Pi. Not to be changed. |
-| Contact form | Live and working at nordenbrink.fi/contact. Its backend, the contact server, stays: `/opt/contact-server/`, the service `contact-server`, on `127.0.0.1:3000`; nginx passes `/api/` on to it. |
-| Landing page, portfolio page, contact page | Built in this repository, tested, not live. |
+| Contact form | Live and working at nordenbrink.fi/contact. Its backend, the contact server, stays: `/opt/contact-server/`, the service `contact-server`, on `127.0.0.1:3000`; nginx passes `/api/contact` on to it. Changed on 2026-12-03: the email address optional, and 3 messages a day. |
+| Landing page, portfolio page, contact page | Live. |
 | Commit graph | Done: the server reads it from GitHub at most once an hour. |
 | Catalogue | Done: the server reads it from GitHub once a day. A project's lines are shared by language, and up to 3 languages with 5% or more are its tags. |
 | Code graph | Done: the server reads it from the profile's repository at most once an hour. |
-| Releases | Planned: a push to `master` on Forgejo is tested on this PC and copied to the Pi. |
-| The Pi | 32-bit (`armv7l`), 921 MiB of memory, 3.1 GB free, Node.js v22.23.0. Node.js 26 has no 32-bit build. |
+| Releases | Working: a push to `master` on Forgejo is tested on this PC and copied to the Pi. |
+| The Pi | 32-bit (`armv7l`), 921 MiB of memory, 2.6 GB free, Node.js v22.23.0 in `/usr/local/bin/node`. Node.js 26 has no 32-bit build. |
 
 ## The target
 

@@ -39,7 +39,7 @@ you need Node.js 26 or newer and Git, and once, in the project's folder, `npm ci
 6. **Keep a repository off the website.** Add its name to `hidden`, which now holds Junction2026_Sargas and the
    repository of the account's profile.
 7. **Run the tests.** In the project's folder, run `npm test`. It ends without `failed` when all is well. If
-   Test 94 fails, its message names what is wrong in the file, such as
+   Test 95 fails, its message names what is wrong in the file, such as
    `github.json: colours: Rust must be a colour as #rrggbb, e.g. #3572A5`: mend it and run the tests again.
 8. **Leave it for review.** Only humans commit (Rule 0): read the change with `git diff`, then commit it. The
    website has it when the commit is live and the server has started again.
@@ -129,7 +129,7 @@ flowchart LR
   behind its label.
 - **The portfolio page's width.** The tabs and their box are at most 105.5rem wide (`.portfolio` in
   `web/portfolio/portfolio.css`), and fill narrower screens.
-- **Overview fits its box** on a screen 48rem wide or wider, without scrolling (Test 85). `.stats` in
+- **Overview fits its box** on a screen 48rem wide or wider, without scrolling (Test 86). `.stats` in
   `web/portfolio/overview-tab.css` is a grid of four rows: Languages, Size and Stack; the commit graph of GitHub; that
   of Forgejo; and the code graph, which takes the height left, at least 8rem. Each commit graph's box, `.commits
   .graph`, is as tall as its squares need at its width, and its row gives way when the screen is too low for all
@@ -178,19 +178,20 @@ flowchart LR
   logo at the foot of the first, the intro line in the second and the buttons at the top of the third. The two outer
   rows are always as tall as each other, so the intro line stays at the centre of the screen (Req. 11).
   The header and the tagline lie above that grid (`z-index: 1`), so nothing covers their text, which axe-core
-  needs to judge its contrast (Test 91).
+  needs to judge its contrast (Test 92).
 - **The logo** is kept once, in `web/logo.svg`, as the symbol `#logo`: the path `#mono` drawn first in white with a
   thick outline, then over it in the colour of whatever draws it. Each page draws it with
   `<svg viewBox="0 0 540 540"><use href="logo.svg#logo"/></svg>` (`../logo.svg` from a folder), in `--navy` through
   `fill: currentColor`, so it changes with light and dark mode. The file draws it in navy too, as the icon in the
   browser's tab.
 - **No scrolling.** The landing and contact pages must fit every screen (Rule 29). The contact page's message box
-  shrinks to fit, and the intro line's size follows the screen's width. Test 88 tries five screen sizes, and
+  shrinks to fit, and the intro line's size follows the screen's width. Test 89 tries five screen sizes, and
   Test 39 the message box dragged as tall as it goes.
 - **The intro line's words** are the `<span>`s inside `<span class="words">` in `web/index.html`. The word shown has
-  the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from the
-  word shown, and when that word has faded out, gives `on` to the next. The fade itself is the `transition` in
-  `web/landing.css`. All the words share one cell of a grid, aligned right, so the line keeps the width of the longest
+  the class `on`; the first has it to begin with. Every 2.6 seconds (`turnMs`), `src/landing.ts` takes `on` from
+  every word, waits as long as the fade lasts (`fadeMs`, read from the words' style), and gives `on` to the next
+  word alone. The timer alone decides, not the end of the fade, which a tab in the background never runs (Test 63).
+  The fade itself is the `transition` in `web/landing.css`. All the words share one cell of a grid, aligned right, so the line keeps the width of the longest
   word and does not move. To add a word, add a `<span>`, and the word to
   `adjectives` in `tests/browser/landing.spec.ts`, after Requirement 10 is changed to list it. A device set to
   reduce motion sees the first word only.
@@ -225,7 +226,7 @@ flowchart LR
   black behind the rain: `--bg` there. Then run `npm start` and look at the landing page. Tests 60 to 62 check
   only that it is green, never behind the parts, and absent with reduced motion; how it looks is seen by eye.
 - **The 14 kB limit.** Everything the landing page loads, gzipped, must add up to at most 14 kB (Rule 28). It is about
-  11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 63 measures it.
+  11.5 kB, `logo.svg` and `glyphs.svg` included; the glyph sheet is 4.6 kB of it. Test 64 measures it.
 
 ### The catalogue
 
@@ -356,12 +357,12 @@ repository's **Actions** tab means they all passed. `npm test` runs, in order:
 1. `npm run check`: the type checker, over the server, the pages' TypeScript and the tests.
 2. `npm run test:unit`: the unit tests in `tests/unit/`, Tests 1 to 32. Those of the server fake Resend's and
    GitHub's answers.
-3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 33 to 93. Playwright builds the pages, starts
+3. `npm run test:browser`: the browser tests in `tests/browser/`, Tests 33 to 94. Playwright builds the pages, starts
    the server on port 4173 and opens Chromium. `fixtures.ts` holds the data they use instead of the real catalogue,
    commit graph and code graph, so they never ask GitHub. `site.spec.ts` ends with the accessibility tests,
-   Tests 91 to 93, which run axe-core on each page for WCAG 2.2 AA (Rule 38). `brand-logo.svg` is a copy of
+   Tests 92 to 94, which run axe-core on each page for WCAG 2.2 AA (Rule 38). `brand-logo.svg` is a copy of
    nordenbrink.fi/brand/logo.svg, which Test 43 compares the logo with.
-4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 94 to 97.
+4. `npm run test:maintainability`: the maintainability tests in `tests/maintainability/`, Tests 95 to 98.
 
 `TESTS.md` lists every test with its purpose. `npm run coverage` measures which code the unit and browser tests run,
 into `coverage/lcov.info`.

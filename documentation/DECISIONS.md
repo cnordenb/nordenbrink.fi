@@ -16,7 +16,7 @@ an earlier one, the earlier one is named after it, with its own link.
   `TESTS.md` and `check-rules.sh` still state it.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The settings in JSON, the SVG logo and marks,
-  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 95 allows them.
+  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 96 allows them.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Rule 31: the landing page is always dark**, whatever the device prefers, as was asked for; the portfolio and
@@ -32,7 +32,7 @@ an earlier one, the earlier one is named after it, with its own link.
   `index.html`, as Rule 15 now allows, and `check-rules.sh` allows it too.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Rule 38: WCAG 2.2 AA, tested by axe-core** once a page, in light and dark mode, the portfolio page on both
-  tabs (Tests 91 to 93). Text whose contrast axe-core cannot judge fails too, but for text inside a drawn chart,
+  tabs (Tests 92 to 94). Text whose contrast axe-core cannot judge fails too, but for text inside a drawn chart,
   which it can never judge; the rain is hidden while it looks, as Requirement 21 keeps it from behind the text.
   axe-core 4.14.1 is a development tool, added by `npm update axe-core --package-lock-only` and `npm ci` (Rule 33).
   Replaced: no accessibility tests until a rule or requirement asked for accessibility.
@@ -45,9 +45,9 @@ an earlier one, the earlier one is named after it, with its own link.
   unless it has the word "will".
   [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
 - **Rule 28: the 14 kB are gzipped.** Everything the landing page loads, each file gzipped, adds up to at most
-  14 000 bytes (Test 63).
+  14 000 bytes (Test 64).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 89).
+- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 90).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The accessibility goal is WCAG 2.2 AA**, as `.github/ACCESSIBILITY.md` says, not AAA. Each text meets 4.5 to 1,
   or 3 to 1 when large, against the background of its own mode, light or dark, at rest and on hover.
@@ -63,7 +63,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 14 does not apply to `server/`**, as the rule now says, and `check-rules.sh` leaves the folder out.
   [2026-11-20 17:52:12](DEVLOG/DEVLOG2.md#175212-server-exempt-from-rule-14-and-the-plan-with-the-contact-server-known)
 - **Rule 25: one check may compare cases of one thing**, as Test 10 compares six languages and seven in one
-  assertion, the two sides of where Other begins, and Test 83 a first month with 3 weeks of room and one with 2.
+  assertion, the two sides of where Other begins, and Test 84 a first month with 3 weeks of room and one with 2.
   [2026-11-17 19:05:30](DEVLOG/DEVLOG1.md#190530-the-contact-and-portfolio-pages-as-the-design-with-githubs-graph)
 - **Rule 33: the guides say `npm ci`, and agents are denied `npm install`**, with `npm i` and `npm add`, which do
   the same, by `.claude/settings.json`.
@@ -95,9 +95,10 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Requirements 42, 46 and 64 are functional**: each says what the server does, and can be judged by yes or no
   (Rule 37).
   [2026-11-30 14:18:27](DEVLOG/DEVLOG3.md#141827-a-day-in-helsinki-the-commit-graph-daily-and-wcag-22-aa-tested)
-- **Requirement 47: the search bar reads "Search by tech or skill, eg. "Python" or "CI/CD"",** and is named
-  "Search by tech or skill" for screen readers.
+- **The search bar reads "Search by tech or skill, eg. "Rust" or "CI/CD"",** and is named "Search by tech or
+  skill" for screen readers; Rust, as no project is in Python. Replaced: "Python", as Requirement 47 words it.
   [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+  [2026-12-03 15:44:42](DEVLOG/DEVLOG4.md#154442-rust-as-the-search-bars-example-and-the-website-live)
 
 - **Requirement 2: the design's logo, kept once in `web/logo.svg`.** The logo is the monogram of
   nordenbrink.fi/brand/logo.svg (nordenbrink.fi/brands/logo.svg answers 404), redrawn in one colour as the symbol
@@ -167,6 +168,9 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
   [2026-11-17 18:01:50](DEVLOG/DEVLOG1.md#180150-the-landing-pages-colours-at-wcag-22-aa)
   [2026-11-30 13:51:20](DEVLOG/DEVLOG3.md#135120-every-requirement-tested-eight-adjectives-three-messages-a-day)
+- **The intro line's word is turned by the timer alone**, never by the end of a fade, which a tab in the background
+  does not run; the fade's length is read from `web/landing.css`. Replaced: the next word shown at `transitionend`.
+  [2026-12-03 15:58:37](DEVLOG/DEVLOG4.md#155837-the-intro-lines-word-turned-by-the-timer-alone)
 - **Requirement 7: the Portfolio button outlined and lettered in orange**, the Contact button in the colour of the
   text; both round, without a background. Replaced: the Portfolio button filled with the accent colour.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
@@ -215,7 +219,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
   [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
-  [2026-12-03 14:35:10](DEVLOG/DEVLOG3.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
+  [2026-12-03 14:35:10](DEVLOG/DEVLOG4.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
 - **A project's tag does not wait for its lines** (Requirement 44): a project not counted, as when `KLOC_COUNTER`
   is not set or the count failed, has its main language with 0 lines, and a language without lines has no slice
   in the pie chart. Replaced: a project without a count had no tag.
@@ -232,13 +236,13 @@ an earlier one, the earlier one is named after it, with its own link.
   languages; before that, so only until the counter counts each language.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
-  [2026-12-03 14:35:10](DEVLOG/DEVLOG3.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
+  [2026-12-03 14:35:10](DEVLOG/DEVLOG4.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
 - **The portfolio page's tabs and box are at most 105.5rem wide**, the width of the reference's red rectangle, from
   48rem.
   [2026-11-30 23:37:24](DEVLOG/DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
 - **Browse's scrollbar is drawn by the page, 30px wide**, twice Chromium's 15px: a track and a thumb beside the
   list, with 0.75rem before them, the browser's own hidden, so it is always shown, the same on hover and in every
-  browser, and hides no part of a project. Test 74 checks it, as a regression test. Replaced: the browser's
+  browser, and hides no part of a project. Test 75 checks it, as a regression test. Replaced: the browser's
   scrollbar, which in Chromium and Firefox on Windows lay over the list and showed only on hover; then
   `::-webkit-scrollbar`, which Firefox does not read.
   [2026-11-30 23:37:24](DEVLOG/DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
@@ -258,7 +262,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Overview fits its box without scrolling** on screens 48rem wide or wider: Languages, Size and Stack; the commit
   graph; and the code graph in the height left. Below 64rem Size has a row of its own. All its text is one size,
   0.875rem, the graphs' too, as they are drawn a pixel to a pixel, to the width of their box, the commit graph's squares
-  10 to 30 pixels. On narrower screens, as a phone, Overview scrolls, and the commit graph scrolls sideways. Test 85
+  10 to 30 pixels. On narrower screens, as a phone, Overview scrolls, and the commit graph scrolls sideways. Test 86
   checks it, as a regression test. Replaced: graphs scaled to the box's width, their text with them, and Overview
   scrolling on every screen; Languages and Size, 2 to 1, in the first row.
   [2026-12-01 10:28:34](DEVLOG/DEVLOG3.md#102834-overview-without-scrolling-its-graphs-drawn-to-the-size-of-their-box)
@@ -318,7 +322,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as
   it is.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 96 and 97.
+- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 97 and 98.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The server behind a proxy.** It listens on 127.0.0.1 and takes the visitor's address from the last entry of
   `X-Forwarded-For`.
@@ -357,7 +361,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-01 14:20:10](DEVLOG/DEVLOG3.md#142010-releases-through-forgejo-on-the-32-bit-pi-tested-on-this-pc)
 - **Forgejo's database is PostgreSQL.** PostgreSQL 17 on the Pi, reached at `127.0.0.1` only, shared with
   other programs on the Pi, which need it too; SQLite was the plan before.
-  [2026-12-03 09:33:33](DEVLOG/DEVLOG3.md#093333-forgejo-on-postgresql-on-the-pi-installed)
+  [2026-12-03 09:33:33](DEVLOG/DEVLOG4.md#093333-forgejo-on-postgresql-on-the-pi-installed)
 - **The server's answers.** `/api/contact` answers `{}` when a message is sent, or `{ error }`; the page reads the
   HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, `/api/catalogue` the
   catalogue, and `/api/code-graph` the code graph's days, `{ days }`; each `{ error }` when it has nothing.
@@ -400,23 +404,23 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-20 11:29:48](DEVLOG/DEVLOG2.md#112948-rain-with-the-references-glyphs-colours-and-glow)
 - **The contact page's first line may break** where the font is too wide for one line, rather than make the page
   scroll (Rule 29); at `3.2vw` it is one line with Segoe UI.
-  [2026-12-03 13:08:59](DEVLOG/DEVLOG3.md#130859-the-contact-pages-first-line-fits-a-phone-in-any-sans-serif-font)
+  [2026-12-03 13:08:59](DEVLOG/DEVLOG4.md#130859-the-contact-pages-first-line-fits-a-phone-in-any-sans-serif-font)
 - **A language's tag in Browse is its name with its language icon beside it**, the language's own logo in colour,
   from Devicon 2.16.0 (MIT) in `web/portfolio/languages.svg`; a language without an icon, and every framework and
   technology, has its name only. Replaced: the icon alone, its name hidden for screen readers and as a tooltip;
   before that, Simple Icons' marks in the tags' muted grey.
-  [2026-12-03 13:41:41](DEVLOG/DEVLOG3.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
-  [2026-12-03 13:52:21](DEVLOG/DEVLOG3.md#135221-the-languages-own-logos-in-colour)
-  [2026-12-03 14:35:10](DEVLOG/DEVLOG3.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
+  [2026-12-03 13:41:41](DEVLOG/DEVLOG4.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
+  [2026-12-03 13:52:21](DEVLOG/DEVLOG4.md#135221-the-languages-own-logos-in-colour)
+  [2026-12-03 14:35:10](DEVLOG/DEVLOG4.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
 - **Forgejo's commit graph is in Forgejo's own oranges**, from Forgejo's theme in each mode: four of the five shades
   of its heatmap, leaving out `--color-primary-dark-2`, as the graph has GitHub's four levels, and its empty day.
-  [2026-12-03 14:35:10](DEVLOG/DEVLOG3.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
+  [2026-12-03 14:35:10](DEVLOG/DEVLOG4.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
 - **Forgejo's commit graph is drawn from Forgejo's heatmap**, read at most once an hour with an optional token,
   added up by day in UTC over 53 weeks, each day shaded by its share of the busiest day, and drawn as GitHub's is.
-  [2026-12-03 13:41:41](DEVLOG/DEVLOG3.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
+  [2026-12-03 13:41:41](DEVLOG/DEVLOG4.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
 - **The commit graphs shrink to fit a low screen**: their rows give way from their natural height, and the squares
   shrink to the box's height; the code graph keeps at least 8rem.
-  [2026-12-03 13:41:41](DEVLOG/DEVLOG3.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
+  [2026-12-03 13:41:41](DEVLOG/DEVLOG4.md#134141-browse-aligned-left-again-language-icons-as-tags-and-forgejos-commit-graph-in-overview)
 
 ## Tests
 

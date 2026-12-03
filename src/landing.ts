@@ -2,16 +2,18 @@ import { rain } from "./rain.ts";
 
 const turnMs = 2600;
 
+function fadeMs(word: HTMLElement | undefined): number {
+  return word === undefined ? 0 : parseFloat(getComputedStyle(word).transitionDuration) * 1000;
+}
+
 function rotate(words: readonly HTMLElement[]): void {
   let shown = 0;
-  for (const word of words) {
-    word.addEventListener("transitionend", (event) => {
-      if (event.propertyName !== "opacity" || word.classList.contains("on")) return;
-      shown = (shown + 1) % words.length;
-      words[shown]?.classList.add("on");
-    });
-  }
-  setInterval(() => words[shown]?.classList.remove("on"), turnMs);
+  const show = (): void => words.forEach((word, index) => word.classList.toggle("on", index === shown));
+  setInterval(() => {
+    words.forEach((word) => word.classList.remove("on"));
+    shown = (shown + 1) % words.length;
+    setTimeout(show, fadeMs(words[0]));
+  }, turnMs);
 }
 
 const words = [...document.querySelectorAll<HTMLElement>(".words > span")];

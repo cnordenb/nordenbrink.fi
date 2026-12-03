@@ -44,60 +44,60 @@ function drawing(graph: Locator): Promise<Drawing> {
   });
 }
 
-test("Test 64: the portfolio page has the title Portfolio at the top centre", async ({ page }) => {
+test("Test 65: the portfolio page has the title Portfolio at the top centre", async ({ page }) => {
   await page.goto("/portfolio/");
   const title = page.getByRole("heading", { level: 1, name: "Portfolio", exact: true });
   expect(topCentre(page, await textBox(title))).toEqual({ centred: true, top: true });
 });
 
-test("Test 65: the portfolio page has the tabs Browse and Overview", async ({ page }) => {
+test("Test 66: the portfolio page has the tabs Browse and Overview", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByRole("tab")).toHaveText(["Browse", "Overview"]);
 });
 
-test("Test 66: the portfolio page opens on the Browse tab", async ({ page }) => {
+test("Test 67: the portfolio page opens on the Browse tab", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByRole("tab", { name: "Browse" })).toHaveAttribute("aria-selected", "true");
 });
 
-test("Test 67: the bottom bar has a link to the account on GitHub", async ({ page }) => {
+test("Test 68: the bottom bar has a link to the account on GitHub", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: /^GitHub/ }))
     .toHaveAttribute("href", "https://github.com/cnordenb");
 });
 
-test("Test 68: the search bar reads Search by tech or skill until something is typed", async ({ page }) => {
+test("Test 69: the search bar reads Search by tech or skill until something is typed", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByRole("searchbox"))
-    .toHaveAttribute("placeholder", 'Search by tech or skill, eg. "Python" or "CI/CD"');
+    .toHaveAttribute("placeholder", 'Search by tech or skill, eg. "Rust" or "CI/CD"');
 });
 
-test("Test 69: typing in the search bar lists only the matching projects", async ({ page }) => {
+test("Test 70: typing in the search bar lists only the matching projects", async ({ page }) => {
   await page.goto("/portfolio/");
   await page.getByRole("searchbox").fill("pyth");
   await expect(page.getByRole("list", { name: "Projects" }).getByRole("heading")).toHaveText(["crapper"]);
 });
 
-test("Test 70: the Browse tab has a Sort by menu", async ({ page }) => {
+test("Test 71: the Browse tab has a Sort by menu", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByLabel("Sort by").locator("option")).toHaveText(["Recently updated", "Name", "Size"]);
 });
 
-test("Test 71: the Filters button opens a popup with a filter for each tag", async ({ page }) => {
+test("Test 72: the Filters button opens a popup with a filter for each tag", async ({ page }) => {
   await page.goto("/portfolio/");
   await page.getByRole("button", { name: "Filters" }).click();
   await expect(page.locator("label:has(input[type=checkbox]):visible"))
     .toHaveText(["CSS", "Python", "TypeScript", "React", "pytest", "LCOV", "Node.js"]);
 });
 
-test("Test 72: choosing a filter lists only the projects with that tag", async ({ page }) => {
+test("Test 73: choosing a filter lists only the projects with that tag", async ({ page }) => {
   await page.goto("/portfolio/");
   await page.getByRole("button", { name: "Filters" }).click();
   await page.getByRole("checkbox", { name: "Node.js" }).check();
   await expect(page.getByRole("list", { name: "Projects" }).getByRole("heading")).toHaveText(["ledgerly", "passgen"]);
 });
 
-test("Test 73: the list of projects scrolls when it is longer than the screen", async ({ page }) => {
+test("Test 74: the list of projects scrolls when it is longer than the screen", async ({ page }) => {
   await serveProjects(page, manyProjects);
   await page.goto("/portfolio/");
   const list = page.getByRole("list", { name: "Projects" });
@@ -107,7 +107,7 @@ test("Test 73: the list of projects scrolls when it is longer than the screen", 
   }))).toEqual({ overflow: "auto", scrolls: true });
 });
 
-test("Test 74: Browse's scrollbar is the page's own, 30 pixels wide, beside the projects", async ({ page }) => {
+test("Test 75: Browse's scrollbar is the page's own, 30 pixels wide, beside the projects", async ({ page }) => {
   await serveProjects(page, manyProjects);
   await page.goto("/portfolio/");
   const list = page.getByRole("list", { name: "Projects" });
@@ -124,32 +124,32 @@ test("Test 74: Browse's scrollbar is the page's own, 30 pixels wide, beside the 
   })).toEqual({ browsers: "none", width: 30, sized: true, clear: true, atEnd: true });
 });
 
-test("Test 75: each project shows its name, KLOC, description, tags and last commit", async ({ page }) => {
+test("Test 76: each project shows its name, KLOC, description, tags and last commit", async ({ page }) => {
   await page.goto("/portfolio/");
   await expect(page.getByRole("list", { name: "Projects" }).getByRole("listitem").first())
     .toHaveText(/^crapper.*3\.0 KLOC.*About crapper\..*Python.*pytest.*LCOV.*Last commit 01\.11\.2026$/s);
 });
 
-test("Test 76: each project links to its repository on GitHub, in a new tab", async ({ page }) => {
+test("Test 77: each project links to its repository on GitHub, in a new tab", async ({ page }) => {
   await page.goto("/portfolio/");
   const link = page.getByRole("list", { name: "Projects" }).getByRole("link", { name: /^crapper/ });
   expect(await link.evaluate((found: HTMLAnchorElement) => [found.href, found.target]))
     .toEqual(["https://github.com/cnordenb/crapper", "_blank"]);
 });
 
-test("Test 77: the Overview tab has a pie chart of the languages", async ({ page }) => {
+test("Test 78: the Overview tab has a pie chart of the languages", async ({ page }) => {
   await overview(page);
   await expect(page.getByRole("img", { name: "Languages: TypeScript 50%, CSS 25%, Python 25%", exact: true }))
     .toBeVisible();
 });
 
-test("Test 78: each slice of the pie chart covers its language's share of the pie", async ({ page }) => {
+test("Test 79: each slice of the pie chart covers its language's share of the pie", async ({ page }) => {
   await serveProjects(page, twoLanguages);
   await overview(page);
   expect(await sliceShares(page.getByRole("img", { name: /^Languages:/ }))).toEqual([70, 30]);
 });
 
-test("Test 79: each language has its colour from the catalogue, in the pie and in the legend", async ({ page }) => {
+test("Test 80: each language has its colour from the catalogue, in the pie and in the legend", async ({ page }) => {
   await overview(page);
   const slices = await page.getByRole("img", { name: /^Languages:/ }).locator("path, circle")
     .evaluateAll((drawn) => drawn.map((slice) => getComputedStyle(slice).fill));
@@ -161,25 +161,25 @@ test("Test 79: each language has its colour from the catalogue, in the pie and i
   });
 });
 
-test("Test 80: the Overview tab has a table of the total and average KLOC", async ({ page }) => {
+test("Test 81: the Overview tab has a table of the total and average KLOC", async ({ page }) => {
   await overview(page);
   await expect(page.getByRole("table", { name: "Size" }))
     .toHaveText(/Total KLOC\s*12\.0[\s\S]*Average KLOC per project\s*4\.0/);
 });
 
-test("Test 81: the Overview tab has a graph of the commits, live from GitHub", async ({ page }) => {
+test("Test 82: the Overview tab has a graph of the commits, live from GitHub", async ({ page }) => {
   await overview(page);
   await expect(page.getByRole("img", { name: "1,234 contributions in the last year", exact: true })).toBeVisible();
 });
 
-test("Test 82: each day of the commit graph is in its week and weekday, in its level's colour", async ({ page }) => {
+test("Test 83: each day of the commit graph is in its week and weekday, in its level's colour", async ({ page }) => {
   await overview(page);
   const { days } = await drawing(page.getByRole("img", { name: /in the last year$/ }));
   expect(days).toEqual([[0, 6, 0], [1, 0, 1], [1, 1, 2], [1, 2, 3], [1, 3, 4], [1, 4, 0], [1, 5, 0], [1, 6, 1],
     [2, 0, 0], [2, 1, 2], [2, 2, 4]].map(([week, day, level]) => ({ week, day, level })));
 });
 
-test("Test 83: the commit graph names each month above its first week, the first if 3 weeks wide", async ({ page }) => {
+test("Test 84: the commit graph names each month above its first week, the first if 3 weeks wide", async ({ page }) => {
   const named = async (from: string, to: string) => {
     await serveCommitGraph(page, quietYear(from, to));
     await overview(page);
@@ -192,7 +192,7 @@ test("Test 83: the commit graph names each month above its first week, the first
   ]);
 });
 
-test("Test 84: the Overview tab has the code graph, a bar up and a bar down for each day's lines", async ({ page }) => {
+test("Test 85: the Overview tab has the code graph, a bar up and a bar down for each day's lines", async ({ page }) => {
   await overview(page);
   const graph = page.getByRole("img", { name: "1,600 lines added and 900 removed in the last 3 days" });
   const bars = await graph.locator("rect").evaluateAll((drawn) => drawn.map((bar) => {
@@ -209,7 +209,7 @@ test("Test 84: the Overview tab has the code graph, a bar up and a bar down for 
       ["400 lines added on 2026-11-30", 4, 0, true], ["600 lines removed on 2026-11-30", 0, 6, true]]);
 });
 
-test("Test 85: the Overview tab fits its box without scrolling on a tablet, laptop and desktop", async ({ page }) => {
+test("Test 86: the Overview tab fits its box without scrolling on a tablet, laptop and desktop", async ({ page }) => {
   const scrolling = [];
   for (const size of sizes.filter(({ width }) => width >= 768)) {
     await page.setViewportSize(size);
@@ -222,7 +222,7 @@ test("Test 85: the Overview tab fits its box without scrolling on a tablet, lapt
   expect(scrolling).toEqual([]);
 });
 
-test("Test 86: each project's name and description start at the left edge of the list", async ({ page }) => {
+test("Test 87: each project's name and description start at the left edge of the list", async ({ page }) => {
   await page.goto("/portfolio/");
   const list = page.getByRole("list", { name: "Projects" });
   await list.getByRole("heading").first().waitFor();

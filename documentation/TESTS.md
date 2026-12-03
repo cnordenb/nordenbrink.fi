@@ -92,47 +92,48 @@ Functional completeness & correctness tests:
 - [Test 60](#test-60): rain in green
 - [Test 61](#test-61): rain not behind text
 - [Test 62](#test-62): no rain, reduced motion
-- [Test 63](#test-63): 14 kB
-- [Test 64](#test-64): portfolio title
-- [Test 65](#test-65): two tabs
-- [Test 66](#test-66): Browse by default
-- [Test 67](#test-67): GitHub link in bottom bar
-- [Test 68](#test-68): search bar text
-- [Test 69](#test-69): search narrows list
-- [Test 70](#test-70): Sort by menu
-- [Test 71](#test-71): Filters popup
-- [Test 72](#test-72): filter narrows list
-- [Test 73](#test-73): list scrolls
-- [Test 74](#test-74): Browse's own scrollbar
-- [Test 75](#test-75): project's parts
-- [Test 76](#test-76): repository link
-- [Test 77](#test-77): pie chart
-- [Test 78](#test-78): pie slices
-- [Test 79](#test-79): language colours
-- [Test 80](#test-80): KLOC table
-- [Test 81](#test-81): commit graph
-- [Test 82](#test-82): days by week and weekday
-- [Test 83](#test-83): month names
-- [Test 84](#test-84): code graph
-- [Test 85](#test-85): Overview without scrolling
-- [Test 86](#test-86): projects aligned left
-- [Test 87](#test-87): logo leads home
-- [Test 88](#test-88): no scrolling
-- [Test 89](#test-89): same on every device
-- [Test 90](#test-90): light and dark, landing page dark
+- [Test 63](#test-63): the word turns when no fade runs
+- [Test 64](#test-64): 14 kB
+- [Test 65](#test-65): portfolio title
+- [Test 66](#test-66): two tabs
+- [Test 67](#test-67): Browse by default
+- [Test 68](#test-68): GitHub link in bottom bar
+- [Test 69](#test-69): search bar text
+- [Test 70](#test-70): search narrows list
+- [Test 71](#test-71): Sort by menu
+- [Test 72](#test-72): Filters popup
+- [Test 73](#test-73): filter narrows list
+- [Test 74](#test-74): list scrolls
+- [Test 75](#test-75): Browse's own scrollbar
+- [Test 76](#test-76): project's parts
+- [Test 77](#test-77): repository link
+- [Test 78](#test-78): pie chart
+- [Test 79](#test-79): pie slices
+- [Test 80](#test-80): language colours
+- [Test 81](#test-81): KLOC table
+- [Test 82](#test-82): commit graph
+- [Test 83](#test-83): days by week and weekday
+- [Test 84](#test-84): month names
+- [Test 85](#test-85): code graph
+- [Test 86](#test-86): Overview without scrolling
+- [Test 87](#test-87): projects aligned left
+- [Test 88](#test-88): logo leads home
+- [Test 89](#test-89): no scrolling
+- [Test 90](#test-90): same on every device
+- [Test 91](#test-91): light and dark, landing page dark
 
 Accessibility tests:
 
-- [Test 91](#test-91): landing page AA
-- [Test 92](#test-92): portfolio page AA
-- [Test 93](#test-93): contact page AA
+- [Test 92](#test-92): landing page AA
+- [Test 93](#test-93): portfolio page AA
+- [Test 94](#test-94): contact page AA
 
 Maintainability tests:
 
-- [Test 94](#test-94): settings valid
-- [Test 95](#test-95): only TypeScript, CSS, HTML
-- [Test 96](#test-96): no comments
-- [Test 97](#test-97): functions of 60 lines
+- [Test 95](#test-95): settings valid
+- [Test 96](#test-96): only TypeScript, CSS, HTML
+- [Test 97](#test-97): no comments
+- [Test 98](#test-98): functions of 60 lines
 
 ## Test 1
 
@@ -819,7 +820,18 @@ With reduced motion, once the network is idle and two frames have passed, the ca
 ## Test 63
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 218-226
+`tests/browser/landing.spec.ts`, lines 218-224
+
+### Purpose:
+Prevent the intro line's word from vanishing or stacking when its fade does not run, as in a tab in the background.
+
+### Assertion expectation:
+With the fade switched off, two turns show "Secure" alone; the old code showed no word after the first.
+
+## Test 64
+
+### File residence:
+`tests/browser/landing.spec.ts`, lines 226-234
 
 ### Purpose:
 Enforce the landing page's limit of 14 kB (Rule 28).
@@ -827,7 +839,7 @@ Enforce the landing page's limit of 14 kB (Rule 28).
 ### Assertion expectation:
 The responses of one load, each gzipped, add up to at most 14000 bytes.
 
-## Test 64
+## Test 65
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 47-51
@@ -838,7 +850,7 @@ Verify that the portfolio page has the title "Portfolio" at the top centre (Req.
 ### Assertion expectation:
 The heading "Portfolio" is centred within 2 px and ends in the top quarter of the screen.
 
-## Test 65
+## Test 66
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 53-56
@@ -849,7 +861,7 @@ Verify that the portfolio page has the tabs Browse and Overview (Req. 38).
 ### Assertion expectation:
 Two tabs, "Browse" and "Overview".
 
-## Test 66
+## Test 67
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 58-61
@@ -860,7 +872,7 @@ Verify that the portfolio page opens on Browse (Req. 39).
 ### Assertion expectation:
 The tab Browse has aria-selected="true".
 
-## Test 67
+## Test 68
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 63-67
@@ -871,18 +883,18 @@ Verify that the bottom bar links to the account on GitHub (Req. 40).
 ### Assertion expectation:
 The footer's GitHub link goes to https://github.com/cnordenb.
 
-## Test 68
+## Test 69
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 69-73
 
 ### Purpose:
-Verify that the search bar reads "Search by tech or skill, eg. "Python" or "CI/CD"" (Req. 47).
+Verify that the search bar reads "Search by tech or skill, eg. "Rust" or "CI/CD"" (Req. 47).
 
 ### Assertion expectation:
 Its placeholder is exactly that.
 
-## Test 69
+## Test 70
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 75-79
@@ -893,7 +905,7 @@ Verify that typing in the search bar narrows the list (Req. 48).
 ### Assertion expectation:
 "pyth" leaves only the project crapper.
 
-## Test 70
+## Test 71
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 81-84
@@ -904,7 +916,7 @@ Verify that Browse has a "Sort by" menu (Req. 49).
 ### Assertion expectation:
 The options "Recently updated", "Name" and "Size".
 
-## Test 71
+## Test 72
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 86-91
@@ -915,7 +927,7 @@ Verify that "Filters" opens a popup of the possible filters (Req. 53).
 ### Assertion expectation:
 A checkbox for each tag: CSS, Python, TypeScript, React, pytest, LCOV, Node.js.
 
-## Test 72
+## Test 73
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 93-98
@@ -926,7 +938,7 @@ Verify that choosing a filter narrows the list (Req. 54).
 ### Assertion expectation:
 Node.js leaves ledgerly and passgen.
 
-## Test 73
+## Test 74
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 100-108
@@ -937,7 +949,7 @@ Verify that the list of projects scrolls (Req. 55).
 ### Assertion expectation:
 With 40 projects the list has overflow-y auto and is taller inside than out.
 
-## Test 74
+## Test 75
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 110-125
@@ -948,7 +960,7 @@ Prevent Browse's scrollbar showing on hover only, over the projects, in some bro
 ### Assertion expectation:
 Browser's scrollbar "none"; track 30 px; thumb as tall as the share in view, at the end at the list's; projects clear.
 
-## Test 75
+## Test 76
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 127-131
@@ -959,7 +971,7 @@ Verify that each project shows its name, KLOC, description, tags and last commit
 ### Assertion expectation:
 crapper's entry reads its name, 3.0 KLOC, its description, Python, pytest, LCOV and "Last commit 01.11.2026".
 
-## Test 76
+## Test 77
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 133-138
@@ -970,7 +982,7 @@ Verify that each project links to its repository on GitHub, in a new tab (Req. 5
 ### Assertion expectation:
 crapper's link goes to https://github.com/cnordenb/crapper with the target _blank.
 
-## Test 77
+## Test 78
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 140-144
@@ -981,7 +993,7 @@ Verify that Overview has a pie chart of the languages (Req. 58).
 ### Assertion expectation:
 An image named "Languages: TypeScript 50%, CSS 25%, Python 25%".
 
-## Test 78
+## Test 79
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 146-150
@@ -992,7 +1004,7 @@ Verify that each slice of the pie chart covers its language's share of the pie (
 ### Assertion expectation:
 For a catalogue of TypeScript 7000 lines and CSS 3000, sampled over the pie: 70% and 30%.
 
-## Test 79
+## Test 80
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 152-162
@@ -1003,7 +1015,7 @@ Verify that each language is drawn in the colour the catalogue gives it, in the 
 ### Assertion expectation:
 TypeScript, CSS and Python: slices and legend squares in #3178C6, #663399 and #3572A5, in that order.
 
-## Test 80
+## Test 81
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 164-168
@@ -1014,7 +1026,7 @@ Verify that Overview has a table of the total and average KLOC (Req. 62).
 ### Assertion expectation:
 The table named Size reads "Total KLOC 12.0" and, after it, "Average KLOC per project 4.0".
 
-## Test 81
+## Test 82
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 170-173
@@ -1025,7 +1037,7 @@ Verify that Overview has a commit graph, live from GitHub through the server (Re
 ### Assertion expectation:
 From the server's answer, an image named "1,234 contributions in the last year".
 
-## Test 82
+## Test 83
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 175-180
@@ -1036,7 +1048,7 @@ Verify that each day of the commit graph is in its week's column and weekday's r
 ### Assertion expectation:
 11 days over 3 weeks: each in its column and row, filled with the legend's colour for its level.
 
-## Test 83
+## Test 84
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 182-193
@@ -1047,7 +1059,7 @@ Verify that the commit graph names each month above its first week, but the firs
 ### Assertion expectation:
 A year from 2025-11-16: Nov over week 0, Dec over 3 and so on, 13 names. From 2025-11-23: Dec over 2, no Nov first.
 
-## Test 84
+## Test 85
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 195-210
@@ -1058,7 +1070,7 @@ Verify that the Overview tab has the code graph: lines added up, removed down, e
 ### Assertion expectation:
 Named "1,600 lines added and 900 removed in the last 3 days"; bars 12 up, 3 down, 4 up, 6 down, by tip; all inside it.
 
-## Test 85
+## Test 86
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 212-223
@@ -1069,7 +1081,7 @@ Prevent Overview scrolling, or its graphs growing past their box, on a wide scre
 ### Assertion expectation:
 On a tablet, a laptop and a desktop, #overview is no taller and no wider than its box.
 
-## Test 86
+## Test 87
 
 ### File residence:
 `tests/browser/portfolio.spec.ts`, lines 225-239
@@ -1080,7 +1092,7 @@ Prevent Overview's styles from pushing Browse's projects to the right (regressio
 ### Assertion expectation:
 The text of each project's name and description starts 0 px from the left edge of the list, for all 3 projects.
 
-## Test 87
+## Test 88
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 53-61
@@ -1091,7 +1103,7 @@ Verify that the logo at the top of the contact and portfolio pages leads to the 
 ### Assertion expectation:
 Clicking the link Home in the banner of either page opens /.
 
-## Test 88
+## Test 89
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 69-81
@@ -1102,7 +1114,7 @@ Enforce that the landing and contact pages never scroll (Rule 29).
 ### Assertion expectation:
 At five screen sizes, neither page is taller or wider than the screen.
 
-## Test 89
+## Test 90
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 83-95
@@ -1113,7 +1125,7 @@ Enforce the same UX on every device (Rule 30).
 ### Assertion expectation:
 At five screen sizes, every part of every page lies wholly within the screen.
 
-## Test 90
+## Test 91
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 97-112
@@ -1124,7 +1136,7 @@ Enforce the automatic choice of light or dark mode, on every page but the landin
 ### Assertion expectation:
 The portfolio and contact pages' text and background colours differ between light and dark; the landing page's do not.
 
-## Test 91
+## Test 92
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 117-119
@@ -1135,7 +1147,7 @@ Enforce WCAG 2.2 AA on the landing page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge, the rain hidden.
 
-## Test 92
+## Test 93
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 121-128
@@ -1146,7 +1158,7 @@ Enforce WCAG 2.2 AA on the portfolio page, Browse and Overview, in light and dar
 ### Assertion expectation:
 axe-core finds no violation, and no text outside a drawn chart whose contrast it cannot judge, on either tab.
 
-## Test 93
+## Test 94
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 130-132
@@ -1157,7 +1169,7 @@ Enforce WCAG 2.2 AA on the contact page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge.
 
-## Test 94
+## Test 95
 
 ### File residence:
 `tests/maintainability/catalogue.test.ts`, lines 6-8
@@ -1168,7 +1180,7 @@ Verify that the settings can be read, so that a slip of the hand is named before
 ### Assertion expectation:
 parseSettings reads server/github.json: account, hidden, codeGraph, #rrggbb colours, frameworks, technologies.
 
-## Test 95
+## Test 96
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 51-53
@@ -1179,7 +1191,7 @@ Enforce TypeScript, CSS and HTML as the only code (Rule 5).
 ### Assertion expectation:
 No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg, .png and .example.
 
-## Test 96
+## Test 97
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 55-62
@@ -1190,7 +1202,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No comment in a .ts file, no "/*" in a .css file, no "<!--" in an .html file.
 
-## Test 97
+## Test 98
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 64-66

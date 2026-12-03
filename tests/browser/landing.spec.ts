@@ -161,9 +161,9 @@ test("Test 54: the intro line's word fades out before it turns", async ({ page }
   await page.clock.fastForward(2600);
   const fading = () => word.evaluate((element) => {
     const opacity = Number(getComputedStyle(element).opacity);
-    return opacity > 0 && opacity < 1;
+    return opacity > 0 && opacity < 1 ? document.querySelectorAll(".words > .on").length : -1;
   });
-  await expect.poll(fading).toBe(true);
+  await expect.poll(fading).toBe(0);
 });
 
 test("Test 55: the intro line's word stays on a device set to reduce motion", async ({ page }) => {
@@ -215,7 +215,15 @@ test("Test 62: no rain falls on a device set to reduce motion", async ({ page })
   expect((await rain(page)).painted).toBe(0);
 });
 
-test("Test 63: the landing page weighs at most 14 kB gzipped", async ({ page }) => {
+test("Test 63: the intro line's word turns when no fade runs, as in a tab in the background", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.locator(".words > span").evaluateAll((words) => words.forEach((word) => word.style.transition = "none"));
+  await nextWord(page, adjectives[0] ?? "");
+  expect(await nextWord(page, adjectives[1] ?? "")).toBe(adjectives[2]);
+});
+
+test("Test 64: the landing page weighs at most 14 kB gzipped", async ({ page }) => {
   const bodies = new Map<string, Promise<Buffer>>();
   page.on("response", (response) => {
     bodies.set(response.url(), response.body());

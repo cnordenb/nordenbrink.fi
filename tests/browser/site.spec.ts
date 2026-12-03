@@ -50,7 +50,7 @@ const parts: Readonly<Record<string, (page: Page) => Locator[]>> = {
     page.getByRole("list", { name: "Projects" }), page.getByRole("link", { name: /^GitHub/ })],
 };
 
-test("Test 88: the logo on the contact and portfolio pages leads to the landing page", async ({ page }) => {
+test("Test 89: the logo on the contact and portfolio pages leads to the landing page", async ({ page }) => {
   const reached = [];
   for (const path of ["/contact/", "/portfolio/"]) {
     await page.goto(path);
@@ -66,7 +66,7 @@ async function inView(part: Locator, width: number, height: number): Promise<boo
     && shown.y + shown.height <= height;
 }
 
-test("Test 89: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
+test("Test 90: the landing and contact pages fit every screen without scrolling", async ({ page }) => {
   const scrolling = [];
   for (const path of ["/", "/contact/"]) {
     for (const size of sizes) {
@@ -80,7 +80,7 @@ test("Test 89: the landing and contact pages fit every screen without scrolling"
   expect(scrolling).toEqual([]);
 });
 
-test("Test 90: every page shows all its parts within the screen on every device", async ({ page }) => {
+test("Test 91: every page shows all its parts within the screen on every device", async ({ page }) => {
   const missing = [];
   for (const [path, partsOf] of Object.entries(parts)) {
     for (const size of sizes) {
@@ -94,7 +94,7 @@ test("Test 90: every page shows all its parts within the screen on every device"
   expect(missing).toEqual([]);
 });
 
-test("Test 91: every page but the landing page follows the device's choice of light or dark mode", async ({ page }) => {
+test("Test 92: every page but the landing page follows the device's choice of light or dark mode", async ({ page }) => {
   const unchanged = [];
   for (const path of Object.keys(parts)) {
     const colours = [];
@@ -114,11 +114,11 @@ test("Test 91: every page but the landing page follows the device's choice of li
 test.describe("accessibility", () => {
   test.use({ bypassCSP: true });
 
-  test("Test 92: the landing page meets WCAG 2.2 AA in light and dark mode", async ({ page }) => {
+  test("Test 93: the landing page meets WCAG 2.2 AA in light and dark mode", async ({ page }) => {
     expect(await failures(page, "/")).toEqual([]);
   });
 
-  test("Test 93: the portfolio page meets WCAG 2.2 AA in light and dark mode, on both tabs", async ({ page }) => {
+  test("Test 94: the portfolio page meets WCAG 2.2 AA in light and dark mode, on both tabs", async ({ page }) => {
     await serveCommitGraph(page);
     await serveCodeGraph(page);
     const browse = await failures(page, "/portfolio/");
@@ -127,7 +127,7 @@ test.describe("accessibility", () => {
     expect([...browse, ...overview]).toEqual([]);
   });
 
-  test("Test 94: the contact page meets WCAG 2.2 AA in light and dark mode", async ({ page }) => {
+  test("Test 95: the contact page meets WCAG 2.2 AA in light and dark mode", async ({ page }) => {
     expect(await failures(page, "/contact/")).toEqual([]);
   });
 });

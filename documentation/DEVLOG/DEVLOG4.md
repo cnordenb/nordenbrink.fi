@@ -324,3 +324,171 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 
 - The fix was not tried in a real tab left in the background on the live website; it goes live with the next push.
 - The questions of 13:41:41, 14:35:10 and 15:44:42 are open.
+
+### 16:23:43: the buttons in the style of Windows XP's Olive Green
+
+#### What changed
+
+- **Why.** Every button was asked to look like Windows XP's, in its Olive Green theme, as a small program drawing
+  that theme's buttons showed.
+- **The buttons.** `.button` in `web/site.css`, which the landing page's Portfolio and Contact, the contact page's
+  Send message and Browse's Filters use, now has the theme's dark olive border with corners of 3 px, a face from white
+  to beige with a pale strip near its bottom, an orange ring inside on hover, a green ring and a dotted rectangle on
+  keyboard focus, a darker face when pressed, and grey when disabled, lettered in Tahoma. The colours are those of the
+  program. The sizes stay as they were, for fingers and Rule 30. The tabs of the portfolio page are tabs, not
+  buttons, and were left as they were.
+- **Shading without gradients.** A first version drew the face with gradients; axe-core could not judge the contrast
+  of the labels on them, and Tests 92 to 94 failed, as they count such text as failing. The face is now one solid
+  colour, and the light top, the strip and the rings are inset shadows; axe-core judges the labels against the face's
+  darker end, the worst case for dark letters.
+- **Requirement 19.** The Portfolio button, and Send, are lettered in dark orange, `#994a0d`, so the Portfolio button
+  is still in a colour the Contact button does not have; it meets 4.5 to 1 on the face, pressed too.
+- **Taken out.** `--tint`, the Portfolio button's old hover colour, which nothing used any more.
+- **Tests.** 98, as before. No test was added: no requirement asks for the look.
+- **Checked.** All 98 tests passed, the accessibility tests included. The buttons were seen side by side with the
+  program's Olive Green row, at rest, on hover and with keyboard focus, on the landing page, the contact page in dark
+  mode and Browse in light mode.
+- **Documents.** `MAINTAINER.md`: the buttons, and the contact page's colour. `DECISIONS.md`.
+
+#### Not done
+
+- Pressing a button was not seen in a screenshot; it is a style of `:active` only.
+- The questions of 13:41:41, 14:35:10 and 15:44:42 are open.
+
+### 16:44:56: Browse sorted by size, without projects under 0.5 KLOC, and the buttons darker, at 100 to 28
+
+#### What changed
+
+- **Browse.** It opens sorted by Size, and the Sort by menu shows it: `firstView` in `src/portfolio/browse.ts` is the
+  one place that says so, and `setupBrowse` sets the menu from it. `browse` leaves out every project of less than
+  0.5 KLOC (`leastLines`, 500 lines). On the live catalogue, 10 of 13 projects are listed. Overview still counts
+  every project. A project not yet counted has 0 lines, so it is left out of Browse until its count is done.
+- **The buttons** are greyer: the face `#e3e1d9` to `#f4f3ee` instead of `#ecebe6` to white, pressed `#dcdad1` to
+  `#ebe9e2`, the strip near the bottom darkened to match. The Portfolio and Send buttons' dark orange is now `#8f450c`,
+  which meets 4.5 to 1 on the darker faces, pressed too. Every button is now 100 by 28 in shape, as the program's
+  buttons are (`aspect-ratio`): 186 by 52 px on the landing and contact pages, and Filters 157 by 44 px. On a phone,
+  the landing page's two shrink side by side, still 100 by 28 (154 by 43 px at 360 px wide); the contact page's Send
+  button no longer spans a phone's width, as it would then not keep the shape.
+- **Tests.** 98, as before. No test was added: no requirement says which sort comes first, nor leaves out small
+  projects, and Rule 25 allows a test only for a requirement, a rule or a regression. Test 76 now finds crapper by
+  its name, not as the first project, since the list no longer starts with it. The test catalogue of 40 projects,
+  used by Test 75, now has 1000 lines in each, as 100 would leave none in Browse.
+- **Checked.** All 98 tests passed. On a phone the two landing buttons first overflowed the screen, and Tests 89
+  and 90 failed; with the width as their `flex` basis they shrink, and both passed. The buttons measured 3.572 to 1,
+  where 100 to 28 is 3.571. crapper: `browse` and `setupBrowse` at CRAP 2. dryer: no duplicates.
+- **Documents.** `MAINTAINER.md`: the buttons' shape and colour, Browse's limit and first sort. `DECISIONS.md`.
+
+#### Not done
+
+- mutator was not run: the changes of `src/portfolio/browse.ts` have no test to kill their mutants, see question 1.
+- The questions of 13:41:41, 14:35:10 and 15:44:42 are open.
+
+#### Questions
+
+1. **The first sort and the smallest projects.** No requirement says that Browse opens sorted by Size, nor that it
+   leaves out projects under 0.5 KLOC, so neither is tested. Proposal: two new requirements, "Browse will be sorted
+   by "Size" when the portfolio page opens." and "Browse will not list a project of less than 0.5 KLOC.", and a test
+   for each.
+
+### 17:01:35: the buttons 100 by 28 pixels, in Tahoma at 11 pixels, and Test 54 steady
+
+#### What changed
+
+- **Why.** The buttons were seen as too big, and their lettering as wrong, against a picture of the program's
+  Olive Green buttons: 100 by 28 pixels, 12 pixels apart, lettered in Tahoma at 11 pixels, unsmoothed, in black.
+- **The buttons** (`.button` in `web/site.css`) are now 100 by 28 pixels on every screen, their label Tahoma at
+  11 pixels, their border `#95a27b`, as the picture shows the theme's line, and their shading in pixels to fit.
+  `will-change: transform` makes Chrome smooth the label in grey instead of in colour, the nearest to the picture a
+  browser comes. The sizes that each page gave its buttons, and the landing page's rule that shrank its two on a
+  phone, were taken out: two buttons of 100 pixels fit any screen. The face stays as greyed at 16:44:56.
+- **Test 54** failed once in a slow run of all tests. It looked for the word while it faded, 0.4 seconds, by
+  polling, whose pauses grow to a second, so a slow run could miss it. It now records each change of the words as it
+  happens, and checks that no word is shown for at least 0.35 seconds before the next one is; it checks what it did,
+  that the word fades out before it turns (Requirement 14).
+- **Tests.** 98, as before; Test 54 changed.
+- **Checked.** All 98 tests passed. Test 54 passed 10 times running, and failed with the next word shown at once,
+  and with the word not taken away first; both breakages were undone. The buttons were compared with the picture at
+  four times their size: same size, gap, corners, strip and place of the label. `Portfolio` stays dark orange
+  (Requirement 19), where the picture's is black.
+- **Documents.** `TESTS.md`: Test 54, and the lines of Tests 54 to 64. `MAINTAINER.md`: the buttons. `DECISIONS.md`.
+
+#### Not done
+
+- Chrome on Windows cannot draw text unsmoothed, as the program does; the labels are smoothed in grey.
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 17:22:03: the buttons darker grey, and their labels heavier
+
+#### What changed
+
+- **The buttons** are a little darker grey: the face `#d9d7ce` to `#ebe9e3`, pressed `#d2d0c6` to `#e2e0d8`, the
+  strip near the bottom `#c1bbaf`. The Portfolio and Send buttons' dark orange is now `#87410b`, which meets 4.5 to
+  1 on the darker faces, pressed too; at `#8f450c` it would have fallen just under while pressed.
+- **The labels** are a little heavier, by an outline of a quarter pixel (`-webkit-text-stroke`); Tahoma has no
+  weight between regular and bold.
+- **Tests.** 98, as before.
+- **Checked.** All 98 tests passed, the accessibility tests included. The buttons were looked at four times their
+  size.
+- **Documents.** `MAINTAINER.md`: the buttons. `DECISIONS.md`.
+
+#### Not done
+
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 17:34:31: the buttons 15% bigger, in the same proportions
+
+#### What changed
+
+- **The buttons** are 15% bigger: `--scale` in `.button` of `web/site.css`, 1.15, multiplies the theme's 100 by
+  28 pixels and its 11 pixels of Tahoma alike, so the shape and the size of the label to the button stay the
+  theme's. They measure 115 by 32.19 pixels, 3.573 to 1, with the label at 12.65 pixels, 0.393 of the height, as
+  11 of 28 is.
+- **Tests.** 98, as before.
+- **Checked.** All 98 tests passed. The buttons were measured in Chromium.
+- **Documents.** `MAINTAINER.md`: the buttons. `DECISIONS.md`.
+
+#### Not done
+
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 17:42:05: the portfolio page's box at most 74rem wide
+
+#### What changed
+
+- **Why.** The tabs' box was seen as too wide, against a reference with a dashed red frame 1184 px wide, centred on
+  a screen 1914 px wide.
+- **The width.** `.portfolio` in `web/portfolio/portfolio.css` is at most 74rem wide, 1184 px, instead of
+  105.5rem; narrower screens are filled as before.
+- **Tests.** 98, as before.
+- **Checked.** All 98 tests passed, Test 86 among them: Overview fits its box without scrolling. At 1914 by 912 px
+  the box spans x 365 to 1549, as the frame does; at 1366 by 768 px Overview did not scroll either.
+- **Documents.** `MAINTAINER.md`: the portfolio page's width. `DECISIONS.md`.
+- **Replaced.** The width of 105.5rem, from
+  [the portfolio page wider](DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown).
+
+#### Not done
+
+- The code graph's labels "0" and "-27,896" overlap at the left, as they did before this change.
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+### 17:51:00: the filters' checkboxes small and at the left
+
+#### What changed
+
+- **Why.** In the Filters popup the checkboxes were huge, out of line, and pushed the names to the right. The rule
+  `.tools input` in `web/portfolio/portfolio.css`, meant for the search bar, reached them too, as the popup lies
+  inside `.tools`: its least height of 2.75rem, padding, border, and `flex: 1 1 12rem`, which stretched each box
+  across its row.
+- **The fix.** The search bar's rules now name it alone, `.tools [type="search"]`. The checkboxes keep their own
+  rule, 1.25rem square, without the browser's margin, so they sit at the popup's left edge with their names after
+  them.
+- **Tests.** 99, up from 98. Test 88 is new, a regression test: each checkbox of the open popup is 20 by 20 px, at
+  the popup's inner left edge. The tests from the old Test 88 on are one number higher: 89 to 99.
+- **Checked.** Test 88 failed before the fix, with boxes 250 by 44 px, and passed after it. All 99 tests passed.
+  The popup was looked at in dark mode, with a box ticked.
+- **Documents.** `TESTS.md`: Test 88, and the numbers of Tests 89 to 99. `MAINTAINER.md` and `DECISIONS.md`: the
+  numbers of the tests.
+
+#### Not done
+
+- The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.

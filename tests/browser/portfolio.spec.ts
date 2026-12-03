@@ -126,7 +126,7 @@ test("Test 75: Browse's scrollbar is the page's own, 30 pixels wide, beside the 
 
 test("Test 76: each project shows its name, KLOC, description, tags and last commit", async ({ page }) => {
   await page.goto("/portfolio/");
-  await expect(page.getByRole("list", { name: "Projects" }).getByRole("listitem").first())
+  await expect(page.getByRole("list", { name: "Projects" }).getByRole("listitem").filter({ hasText: /^crapper/ }))
     .toHaveText(/^crapper.*3\.0 KLOC.*About crapper\..*Python.*pytest.*LCOV.*Last commit 01\.11\.2026$/s);
 });
 
@@ -236,4 +236,16 @@ test("Test 87: each project's name and description start at the left edge of the
     return [...element.querySelectorAll(".project")].map((item) => [...item.querySelectorAll("h2 a, .description")]
       .map(textLeft));
   })).toEqual([[0, 0], [0, 0], [0, 0]]);
+});
+
+test("Test 88: the filters' checkboxes are 1.25rem square, at the popup's left edge", async ({ page }) => {
+  await page.goto("/portfolio/");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const boxes = await page.getByRole("checkbox").evaluateAll((all) => all.map((box) => {
+    const shape = box.getBoundingClientRect();
+    const popup = box.closest(".popup")?.getBoundingClientRect() ?? shape;
+    const edge = popup.left + parseFloat(getComputedStyle(box.closest(".popup") ?? box).paddingLeft) + 1.5;
+    return [Math.round(shape.width), Math.round(shape.height), Math.round(shape.left - edge) + 0];
+  }));
+  expect(boxes).toEqual(boxes.map(() => [20, 20, 0]));
 });

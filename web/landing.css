@@ -102,15 +102,3 @@
   margin-top: 2.5rem;
 }
 
-@media (max-width: 30rem) {
-  .choices {
-    flex-wrap: nowrap;
-    width: 100%;
-  }
-
-  .choices .button {
-    flex: 1 1 0;
-    padding: 0 0.75rem;
-    white-space: nowrap;
-  }
-}

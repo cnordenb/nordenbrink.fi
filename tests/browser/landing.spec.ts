@@ -157,13 +157,21 @@ test("Test 53: every 2.6 seconds the word turns, and after the last the first co
 test("Test 54: the intro line's word fades out before it turns", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
-  const word = page.getByText("Maintainable", { exact: true });
-  await page.clock.fastForward(2600);
-  const fading = () => word.evaluate((element) => {
-    const opacity = Number(getComputedStyle(element).opacity);
-    return opacity > 0 && opacity < 1 ? document.querySelectorAll(".words > .on").length : -1;
+  await page.evaluate(() => {
+    const seen: { readonly at: number; readonly shown: number }[] = [];
+    Object.assign(window, { seen });
+    const words = document.querySelector(".words");
+    new MutationObserver(() => seen.push({ at: performance.now(), shown: words?.querySelectorAll(".on").length ?? 0 }))
+      .observe(words ?? document, { attributes: true, subtree: true });
   });
-  await expect.poll(fading).toBe(0);
+  await page.clock.fastForward(2600);
+  const hidden = () => page.evaluate(() => {
+    const { seen } = window as typeof window & { seen: { readonly at: number; readonly shown: number }[] };
+    const gone = seen.find(({ shown }) => shown === 0);
+    const back = seen.find(({ at, shown }) => shown === 1 && gone !== undefined && at > gone.at);
+    return gone === undefined || back === undefined ? null : back.at - gone.at;
+  });
+  await expect.poll(hidden).toBeGreaterThanOrEqual(350);
 });
 
 test("Test 55: the intro line's word stays on a device set to reduce motion", async ({ page }) => {

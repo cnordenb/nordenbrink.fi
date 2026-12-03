@@ -1,6 +1,5 @@
 .contact {
   --accent: var(--text);
-  --tint: var(--surface);
   display: flex;
   flex-direction: column;
 }
@@ -123,19 +122,9 @@
   vertical-align: -0.125em;
 }
 
-@media (max-width: 30rem) {
-  .send .button {
-    flex: 1 1 100%;
-  }
-}
-
 @media (max-height: 30rem) {
-  .contact-form input,
-  .send .button {
-    min-height: 2.75rem;
-  }
-
   .contact-form input {
+    min-height: 2.75rem;
     padding-block: 0.5rem;
   }
 }

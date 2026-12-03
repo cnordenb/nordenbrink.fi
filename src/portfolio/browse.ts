@@ -12,6 +12,10 @@ export type View = {
 
 export const noFilters: Filters = { languages: new Set(), frameworks: new Set(), technologies: new Set() };
 
+export const firstView: View = { query: "", filters: noFilters, sort: "size" };
+
+const leastLines = 500;
+
 const sortKeys: readonly SortKey[] = ["updated", "name", "size"];
 
 export function isSortKey(value: string): value is SortKey {
@@ -51,6 +55,7 @@ function passesFilters(project: Project, filters: Filters): boolean {
 
 export function browse(projects: readonly Project[], view: View): Project[] {
   return projects
+    .filter((project) => linesOf(project) >= leastLines)
     .filter((project) => matchesQuery(project, view.query) && passesFilters(project, view.filters))
     .toSorted(orders[view.sort]);
 }

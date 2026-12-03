@@ -1,5 +1,5 @@
 import { linesOf, parseCatalogue, tagKinds, tagsOf, type Catalogue, type Project, type TagKind } from "./catalogue.ts";
-import { browse, isSortKey, noFilters, tagOptions, type Filters, type View } from "./browse.ts";
+import { browse, firstView, isSortKey, tagOptions, type Filters, type View } from "./browse.ts";
 import { colourOf, formatKloc, klocStats, languageShares, largestOf, latestOf, parseCodeDays, stackOf, type CodeDay,
   type Share, type Stacked } from "./overview.ts";
 import { contributions, parseCalendar, type Calendar } from "./calendar.ts";
@@ -106,13 +106,14 @@ function chosenFilters(popup: HTMLElement): Filters {
 }
 
 function setupBrowse(catalogue: Catalogue): void {
-  let view: View = { query: "", filters: noFilters, sort: "updated" };
+  let view: View = firstView;
   const update = (change: Partial<View>) => {
     view = { ...view, ...change };
     showProjects(browse(catalogue.projects, view));
   };
   const search = byId("search", HTMLInputElement);
   const sort = byId("sort", HTMLSelectElement);
+  sort.value = view.sort;
   const popup = byId("filters", HTMLDivElement);
   attachScrollbar(byId("projects", HTMLUListElement), byId("scrollbar", HTMLDivElement), byId("thumb", HTMLDivElement));
   search.addEventListener("input", () => update({ query: search.value }));

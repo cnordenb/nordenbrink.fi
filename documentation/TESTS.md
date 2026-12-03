@@ -117,23 +117,24 @@ Functional completeness & correctness tests:
 - [Test 85](#test-85): code graph
 - [Test 86](#test-86): Overview without scrolling
 - [Test 87](#test-87): projects aligned left
-- [Test 88](#test-88): logo leads home
-- [Test 89](#test-89): no scrolling
-- [Test 90](#test-90): same on every device
-- [Test 91](#test-91): light and dark, landing page dark
+- [Test 88](#test-88): the filters' checkboxes small, at the left
+- [Test 89](#test-89): logo leads home
+- [Test 90](#test-90): no scrolling
+- [Test 91](#test-91): same on every device
+- [Test 92](#test-92): light and dark, landing page dark
 
 Accessibility tests:
 
-- [Test 92](#test-92): landing page AA
-- [Test 93](#test-93): portfolio page AA
-- [Test 94](#test-94): contact page AA
+- [Test 93](#test-93): landing page AA
+- [Test 94](#test-94): portfolio page AA
+- [Test 95](#test-95): contact page AA
 
 Maintainability tests:
 
-- [Test 95](#test-95): settings valid
-- [Test 96](#test-96): only TypeScript, CSS, HTML
-- [Test 97](#test-97): no comments
-- [Test 98](#test-98): functions of 60 lines
+- [Test 96](#test-96): settings valid
+- [Test 97](#test-97): only TypeScript, CSS, HTML
+- [Test 98](#test-98): no comments
+- [Test 99](#test-99): functions of 60 lines
 
 ## Test 1
 
@@ -721,18 +722,18 @@ After 8 turns of 2.6 s the word is "Maintainable" again.
 ## Test 54
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 157-167
+`tests/browser/landing.spec.ts`, lines 157-175
 
 ### Purpose:
 Verify that the word turns by fading (Req. 14).
 
 ### Assertion expectation:
-After 2.6 s the word's opacity is seen between 0 and 1.
+After 2.6 s no word is shown for at least 0.35 s, while the word fades out, before the next is shown.
 
 ## Test 55
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 169-175
+`tests/browser/landing.spec.ts`, lines 177-183
 
 ### Purpose:
 Verify that the intro line's word stays on a device set to reduce motion (Req. 15).
@@ -743,7 +744,7 @@ With reduced motion, after 5.2 s the word is still "Maintainable".
 ## Test 56
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 177-180
+`tests/browser/landing.spec.ts`, lines 185-188
 
 ### Purpose:
 Verify that the buttons read "Portfolio" and "Contact" (Req. 16).
@@ -754,7 +755,7 @@ The two links, in that order.
 ## Test 57
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 182-186
+`tests/browser/landing.spec.ts`, lines 190-194
 
 ### Purpose:
 Verify that "Portfolio" leads to the portfolio page (Req. 17).
@@ -765,7 +766,7 @@ A click ends at /portfolio/.
 ## Test 58
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 188-192
+`tests/browser/landing.spec.ts`, lines 196-200
 
 ### Purpose:
 Verify that "Contact" leads to the contact page (Req. 18).
@@ -776,7 +777,7 @@ A click ends at /contact/.
 ## Test 59
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 194-199
+`tests/browser/landing.spec.ts`, lines 202-207
 
 ### Purpose:
 Verify that the "Portfolio" button has a colour of its own (Req. 19).
@@ -787,7 +788,7 @@ Its text colour differs from that of "Contact".
 ## Test 60
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 201-204
+`tests/browser/landing.spec.ts`, lines 209-212
 
 ### Purpose:
 Verify that the landing page's background shows the rain, in green (Req. 20).
@@ -798,7 +799,7 @@ The canvas gets painted pixels, and none whose green is more than 8 below its re
 ## Test 61
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 206-209
+`tests/browser/landing.spec.ts`, lines 214-217
 
 ### Purpose:
 Verify that the rain is never drawn behind the text, the logo or the buttons (Req. 21).
@@ -809,7 +810,7 @@ No painted pixel of the canvas lies within the box of a heading, paragraph, link
 ## Test 62
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 211-216
+`tests/browser/landing.spec.ts`, lines 219-224
 
 ### Purpose:
 Verify that no rain falls on a device set to reduce motion (Req. 22).
@@ -820,7 +821,7 @@ With reduced motion, once the network is idle and two frames have passed, the ca
 ## Test 63
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 218-224
+`tests/browser/landing.spec.ts`, lines 226-232
 
 ### Purpose:
 Prevent the intro line's word from vanishing or stacking when its fade does not run, as in a tab in the background.
@@ -831,7 +832,7 @@ With the fade switched off, two turns show "Secure" alone; the old code showed n
 ## Test 64
 
 ### File residence:
-`tests/browser/landing.spec.ts`, lines 226-234
+`tests/browser/landing.spec.ts`, lines 234-242
 
 ### Purpose:
 Enforce the landing page's limit of 14 kB (Rule 28).
@@ -1095,6 +1096,17 @@ The text of each project's name and description starts 0 px from the left edge o
 ## Test 88
 
 ### File residence:
+`tests/browser/portfolio.spec.ts`, lines 241-251
+
+### Purpose:
+Prevent the search bar's style from reaching the filters' checkboxes, which it made huge and pushed right.
+
+### Assertion expectation:
+Each checkbox in the open Filters popup is 20 by 20 px, its left edge on the popup's inner left edge.
+
+## Test 89
+
+### File residence:
 `tests/browser/site.spec.ts`, lines 53-61
 
 ### Purpose:
@@ -1103,7 +1115,7 @@ Verify that the logo at the top of the contact and portfolio pages leads to the 
 ### Assertion expectation:
 Clicking the link Home in the banner of either page opens /.
 
-## Test 89
+## Test 90
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 69-81
@@ -1114,7 +1126,7 @@ Enforce that the landing and contact pages never scroll (Rule 29).
 ### Assertion expectation:
 At five screen sizes, neither page is taller or wider than the screen.
 
-## Test 90
+## Test 91
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 83-95
@@ -1125,7 +1137,7 @@ Enforce the same UX on every device (Rule 30).
 ### Assertion expectation:
 At five screen sizes, every part of every page lies wholly within the screen.
 
-## Test 91
+## Test 92
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 97-112
@@ -1136,7 +1148,7 @@ Enforce the automatic choice of light or dark mode, on every page but the landin
 ### Assertion expectation:
 The portfolio and contact pages' text and background colours differ between light and dark; the landing page's do not.
 
-## Test 92
+## Test 93
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 117-119
@@ -1147,7 +1159,7 @@ Enforce WCAG 2.2 AA on the landing page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge, the rain hidden.
 
-## Test 93
+## Test 94
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 121-128
@@ -1158,7 +1170,7 @@ Enforce WCAG 2.2 AA on the portfolio page, Browse and Overview, in light and dar
 ### Assertion expectation:
 axe-core finds no violation, and no text outside a drawn chart whose contrast it cannot judge, on either tab.
 
-## Test 94
+## Test 95
 
 ### File residence:
 `tests/browser/site.spec.ts`, lines 130-132
@@ -1169,7 +1181,7 @@ Enforce WCAG 2.2 AA on the contact page, in light and dark mode (Rule 38).
 ### Assertion expectation:
 axe-core finds no WCAG 2.2 A or AA violation, and no text whose contrast it cannot judge.
 
-## Test 95
+## Test 96
 
 ### File residence:
 `tests/maintainability/catalogue.test.ts`, lines 6-8
@@ -1180,7 +1192,7 @@ Verify that the settings can be read, so that a slip of the hand is named before
 ### Assertion expectation:
 parseSettings reads server/github.json: account, hidden, codeGraph, #rrggbb colours, frameworks, technologies.
 
-## Test 96
+## Test 97
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 51-53
@@ -1191,7 +1203,7 @@ Enforce TypeScript, CSS and HTML as the only code (Rule 5).
 ### Assertion expectation:
 No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg, .png and .example.
 
-## Test 97
+## Test 98
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 55-62
@@ -1202,7 +1214,7 @@ Enforce that the code has no comments (Rule 10).
 ### Assertion expectation:
 No comment in a .ts file, no "/*" in a .css file, no "<!--" in an .html file.
 
-## Test 98
+## Test 99
 
 ### File residence:
 `tests/maintainability/code.test.ts`, lines 64-66

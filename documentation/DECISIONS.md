@@ -16,7 +16,7 @@ an earlier one, the earlier one is named after it, with its own link.
   `TESTS.md` and `check-rules.sh` still state it.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **Rule 5: data is not code.** The code is TypeScript, CSS and HTML. The settings in JSON, the SVG logo and marks,
-  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 96 allows them.
+  the email picture in PNG and `server/.env.example` are data (Rule 26), and Test 97 allows them.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
 - **Rule 31: the landing page is always dark**, whatever the device prefers, as was asked for; the portfolio and
@@ -32,7 +32,7 @@ an earlier one, the earlier one is named after it, with its own link.
   `index.html`, as Rule 15 now allows, and `check-rules.sh` allows it too.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Rule 38: WCAG 2.2 AA, tested by axe-core** once a page, in light and dark mode, the portfolio page on both
-  tabs (Tests 92 to 94). Text whose contrast axe-core cannot judge fails too, but for text inside a drawn chart,
+  tabs (Tests 93 to 95). Text whose contrast axe-core cannot judge fails too, but for text inside a drawn chart,
   which it can never judge; the rain is hidden while it looks, as Requirement 21 keeps it from behind the text.
   axe-core 4.14.1 is a development tool, added by `npm update axe-core --package-lock-only` and `npm ci` (Rule 33).
   Replaced: no accessibility tests until a rule or requirement asked for accessibility.
@@ -47,7 +47,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Rule 28: the 14 kB are gzipped.** Everything the landing page loads, each file gzipped, adds up to at most
   14 000 bytes (Test 64).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 90).
+- **Rule 30: the same parts and layout at every screen size.** Only the sizes scale with the screen (Test 91).
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The accessibility goal is WCAG 2.2 AA**, as `.github/ACCESSIBILITY.md` says, not AAA. Each text meets 4.5 to 1,
   or 3 to 1 when large, against the background of its own mode, light or dark, at rest and on hover.
@@ -171,10 +171,19 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The intro line's word is turned by the timer alone**, never by the end of a fade, which a tab in the background
   does not run; the fade's length is read from `web/landing.css`. Replaced: the next word shown at `transitionend`.
   [2026-12-03 15:58:37](DEVLOG/DEVLOG4.md#155837-the-intro-lines-word-turned-by-the-timer-alone)
-- **Requirement 7: the Portfolio button outlined and lettered in orange**, the Contact button in the colour of the
-  text; both round, without a background. Replaced: the Portfolio button filled with the accent colour.
+- **Requirement 19: the Portfolio button lettered in dark orange**, the Contact button in black; every button in the
+  style of Windows XP's Olive Green theme, with its colours, in light and dark mode alike, its shading drawn with
+  inset shadows on a solid face so that axe-core can judge the contrast; 100 by 28 pixels, lettered in Tahoma at 11
+  pixels, all 1.15 times as big, a little heavier than the theme's, and a darker grey than its white. Replaced: the Portfolio button outlined and
+  lettered in orange, the Contact button in the colour of the text, both round, without a background; before that,
+  the Portfolio button filled with the accent colour.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
   [2026-11-17 17:53:32](DEVLOG/DEVLOG1.md#175332-the-landing-page-laid-out-as-the-new-design)
+  [2026-12-03 16:23:43](DEVLOG/DEVLOG4.md#162343-the-buttons-in-the-style-of-windows-xps-olive-green)
+  [2026-12-03 16:44:56](DEVLOG/DEVLOG4.md#164456-browse-sorted-by-size-without-projects-under-05-kloc-and-the-buttons-darker-at-100-to-28)
+  [2026-12-03 17:01:35](DEVLOG/DEVLOG4.md#170135-the-buttons-100-by-28-pixels-in-tahoma-at-11-pixels-and-test-54-steady)
+  [2026-12-03 17:22:03](DEVLOG/DEVLOG4.md#172203-the-buttons-darker-grey-and-their-labels-heavier)
+  [2026-12-03 17:34:31](DEVLOG/DEVLOG4.md#173431-the-buttons-15-bigger-in-the-same-proportions)
 - **Requirement 8: the contact page laid out as the design**, before the requirement is worded again: the logo at
   the top left as a link to the landing page, the title "Contact" at the top centre, a line with the email address,
   the form, and a link to LinkedIn at the bottom right. Replaced: the landing page's header and tagline in the same
@@ -237,9 +246,10 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
   [2026-12-03 14:35:10](DEVLOG/DEVLOG4.md#143510-up-to-three-languages-a-project-named-beside-their-logos-and-forgejos-own-oranges)
-- **The portfolio page's tabs and box are at most 105.5rem wide**, the width of the reference's red rectangle, from
-  48rem.
+- **The portfolio page's tabs and box are at most 74rem wide**, centred, the width of a reference's dashed red
+  frame, 1184 px on a screen 1914 px wide. Replaced: at most 105.5rem, from an earlier reference's red rectangle.
   [2026-11-30 23:37:24](DEVLOG/DEVLOG3.md#233724-the-portfolio-page-wider-and-browses-scrollbar-always-shown)
+  [2026-12-03 17:42:05](DEVLOG/DEVLOG4.md#174205-the-portfolio-pages-box-at-most-74rem-wide)
 - **Browse's scrollbar is drawn by the page, 30px wide**, twice Chromium's 15px: a track and a thumb beside the
   list, with 0.75rem before them, the browser's own hidden, so it is always shown, the same on hover and in every
   browser, and hides no part of a project. Test 75 checks it, as a regression test. Replaced: the browser's
@@ -272,8 +282,10 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-01 12:11:34](DEVLOG/DEVLOG3.md#121134-a-stack-and-a-fuller-size-table-in-overview-tags-from-githubs-topics)
 - **Requirement 10: search by the start of a tag**, or of a word in it, whatever the case.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **Requirement 11: three ways to sort.** "Recently updated", the first, "Name" and "Size".
+- **Requirement 11: three ways to sort.** "Recently updated", the first, "Name" and "Size"; Browse opens sorted by
+  Size, and lists no project under 0.5 KLOC. Replaced: opened sorted by Recently updated, every project listed.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
+  [2026-12-03 16:44:56](DEVLOG/DEVLOG4.md#164456-browse-sorted-by-size-without-projects-under-05-kloc-and-the-buttons-darker-at-100-to-28)
 - **Requirement 12: filters by kind.** A project is kept when it has any chosen tag of each kind chosen in.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **Requirements 9 to 13: the portfolio page laid out as the design**, with the search bar, the Sort by menu and the
@@ -322,7 +334,7 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as
   it is.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
-- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 97 and 98.
+- **TypeScript 6.0, not 7.0**, since 7.0 has no compiler API for Tests 98 and 99.
   [2026-11-10 14:20:06](DEVLOG/DEVLOG1.md#142006-the-three-pages-and-the-contact-server-a-first-prototype)
 - **The server behind a proxy.** It listens on 127.0.0.1 and takes the visitor's address from the last entry of
   `X-Forwarded-For`.

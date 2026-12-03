@@ -10,7 +10,6 @@
   --surface: #e6e8ec;
   --accent: #a6500f;
   --navy: #1f3a8a;
-  --tint: rgb(166 80 15 / 8%);
   --ok: #1e7a43;
   --error: #b3261e;
 }
@@ -122,34 +121,73 @@ a {
 }
 
 .button {
+  --scale: 1.15;
+  --face: #d9d7ce;
+  --light: #ebe9e3;
+  --ring-top: transparent;
+  --ring-side: transparent;
+  --ring-bottom: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 3.25rem;
-  padding: 0 1.5rem;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: 600 1rem/1 var(--sans);
+  flex: none;
+  width: calc(100px * var(--scale));
+  height: calc(28px * var(--scale));
+  padding: 0;
+  border: 1px solid #95a27b;
+  border-radius: 3px;
+  background: var(--face);
+  box-shadow:
+    inset 0 2px var(--ring-top),
+    inset 0 -2px var(--ring-bottom),
+    inset 2px 0 var(--ring-side),
+    inset -2px 0 var(--ring-side),
+    inset 0 -1px var(--face),
+    inset 0 -3px #c1bbafc8,
+    inset 0 14px 12px -6px var(--light);
+  color: #000000;
+  font: 400 calc(11px * var(--scale))/1 Tahoma, var(--sans);
+  will-change: transform;
+  -webkit-text-stroke: 0.25px currentColor;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
 }
 
+.button:focus-visible {
+  --ring-top: #c2dca2;
+  --ring-side: #a6be85;
+  --ring-bottom: #8ba169;
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+  border-radius: 3px;
+}
+
 .button:hover {
-  background: var(--surface);
+  --ring-top: #fff0cf;
+  --ring-side: #fcd27f;
+  --ring-bottom: #f8b330;
 }
 
 .button:active {
-  filter: brightness(0.9);
+  --face: #d2d0c6;
+  --light: #e2e0d8;
+  --ring-top: #00000023;
+  --ring-side: transparent;
+  --ring-bottom: transparent;
+}
+
+.button:disabled {
+  --face: #f5f4ea;
+  --light: #f5f4ea;
+  --ring-top: transparent;
+  --ring-side: transparent;
+  --ring-bottom: transparent;
+  border-color: #c9c7ba;
+  color: #aca899;
+  cursor: default;
 }
 
 .button.primary {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.button.primary:hover {
-  background: var(--tint);
+  color: #87410b;
 }

@@ -71,7 +71,7 @@ export const twoLanguages = {
 export const manyProjects = {
   account: "cnordenb",
   colours,
-  projects: Array.from({ length: 40 }, (_, index) => project(`project-${index + 1}`, "2026-01-01", { Go: 100 })),
+  projects: Array.from({ length: 40 }, (_, index) => project(`project-${index + 1}`, "2026-01-01", { Go: 1000 })),
 };
 
 function day(date: string, contributionCount: number, contributionLevel: string) {

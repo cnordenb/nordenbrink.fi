@@ -8,7 +8,7 @@
   flex: 1;
   flex-direction: column;
   width: 100%;
-  max-width: calc(105.5rem + 2 * var(--pad));
+  max-width: calc(74rem + 2 * var(--pad));
   min-height: 0;
   margin-inline: auto;
   padding: 0.25rem var(--pad) 0.5rem;
@@ -70,7 +70,7 @@
   padding-top: 0.75rem;
 }
 
-.tools input,
+.tools [type="search"],
 .tools select {
   min-height: 2.75rem;
   padding: 0.5rem 0.875rem;
@@ -81,7 +81,7 @@
   font: 1rem/1.5 var(--sans);
 }
 
-.tools input {
+.tools [type="search"] {
   flex: 1 1 12rem;
 }
 
@@ -100,10 +100,6 @@
 
 .filters {
   position: relative;
-}
-
-.filters .button {
-  min-height: 2.75rem;
 }
 
 .popup {
@@ -143,6 +139,7 @@
 
 .popup input {
   width: 1.25rem;
+  margin: 0;
   height: 1.25rem;
   accent-color: var(--accent);
 }

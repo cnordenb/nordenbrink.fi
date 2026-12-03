@@ -344,6 +344,16 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-11-20 17:57:17](DEVLOG/DEVLOG2.md#175717-the-plan-changes-the-contact-server-to-take-a-message-without-an-email-address)
   [2026-11-23 19:59:12](DEVLOG/DEVLOG2.md#195912-the-catalogue-read-from-github-the-landing-page-always-dark-the-code-graph-and-the-email-picture)
   [2026-11-23 20:21:29](DEVLOG/DEVLOG2.md#202129-tags-from-the-languages-the-counter-used-as-it-is-and-rule-31-reworded)
+- **Releases through Forgejo, for a 32-bit Pi.** The Pi is `armv7l`, with 921 MiB of memory and 3.1 GB free,
+  and is kept so. Forgejo's 32-bit build on the Pi keeps the repository, at port 3002 of the home network and
+  WireGuard only, and pushes each commit on to GitHub. Forgejo Runner, which has no 32-bit build, runs in WSL on
+  the developer's PC: it tests each push, runs the server's tests again on Node.js 22.23.0, the Pi's, as Node.js 26
+  has no 32-bit build, and copies `master` to the Pi with `rsync` and `ssh`; the Pi runs no `npm ci`. Forgejo's
+  nightly dump is fetched to the PC. Replaced: a GitHub Actions runner on the Pi.
+  [2026-12-01 14:20:10](DEVLOG/DEVLOG3.md#142010-releases-through-forgejo-on-the-32-bit-pi-tested-on-this-pc)
+- **Forgejo's database is PostgreSQL.** PostgreSQL 17 on the Pi, reached at `127.0.0.1` only, shared with
+  other programs on the Pi, which need it too; SQLite was the plan before.
+  [2026-12-03 09:33:33](DEVLOG/DEVLOG3.md#093333-forgejo-on-postgresql-on-the-pi-installed)
 - **The server's answers.** `/api/contact` answers `{}` when a message is sent, or `{ error }`; the page reads the
   HTTP status. `/api/commit-graph` answers the calendar in the names of GitHub's API, `/api/catalogue` the
   catalogue, and `/api/code-graph` the code graph's days, `{ days }`; each `{ error }` when it has nothing.

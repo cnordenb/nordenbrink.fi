@@ -2,6 +2,7 @@
 
 - [2026-11-30](#2026-11-30)
 - [2026-12-01](#2026-12-01)
+- [2026-12-03](#2026-12-03)
 
 Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions made in the log are listed in
 [DECISIONS.md](../DECISIONS.md).
@@ -650,3 +651,83 @@ The portfolio page:
    it. Showing every topic as written would need no settings, but shows words such as "config" as tags. Proposal:
    keep them left out.
 4. **Four tags in the stack.** More do not fit a laptop's first row. Proposal: keep four.
+
+### 14:20:10: releases through Forgejo on the 32-bit Pi, tested on this PC
+
+#### What changed
+
+- **Why.** Releases are to go through Forgejo: the repository on the Raspberry Pi, the website put live there, a
+  backup on the developer's PC, and GitHub kept as a copy. The Pi turned out to be 32-bit (`uname -m`: `armv7l`),
+  with 921 MiB of memory, 920 MiB of swap, 3.1 GB free and Node.js v22.23.0, and it is to stay so: no new card, no
+  64-bit system. Node.js 26 has no 32-bit build (its v26.14.0 has `linux-arm64`, `x64`, `ppc64le` and `s390x` only);
+  Forgejo Runner 13.2.2 has no 32-bit build; Playwright has no Chromium for 32-bit ARM. Forgejo 17.0.2 has one,
+  `linux-arm-6`.
+- **The release workflow.** `.forgejo/workflows/release.yml`, run by Forgejo on every push, on a runner labelled
+  `pc`: the rule check, `npm ci`, Chromium, `npm test`, `npm run build`; then `tests/unit/server.test.ts` again on
+  Node.js 22.23.0 with type stripping, as the Pi runs the server; then, on `master` only, `rsync` of `package.json`,
+  `server/`, `src/` and `web/` to `/srv/portfolioshowoff/` on the Pi, leaving `.env` and `catalogue.json`, and
+  `ssh` to restart the service and check that it answers. `pi` is a host of the runner's `~/.ssh/config`, so the
+  repository names no address. `.github/workflows/checks.yml` stays, for GitHub.
+- **The Pi** runs Forgejo, at port 3002 of the home network and WireGuard only, held near 200 MB with
+  `GOMEMLIMIT`, and the website on its Node.js 22, held under 128 MB. It gets under 1 MB of files a release and runs
+  no `npm ci`: the server needs no package. The server used 90 MB on this PC, on Node.js 26 for 64-bit, after serving
+  the portfolio page and its three answers.
+- **The runner** is Forgejo Runner in WSL's Ubuntu on the PC, with the label `pc:host`, started at log on by Task
+  Scheduler. It runs while the PC is on, as it is when a push is made from it.
+- **Backups.** Forgejo's dump each night on the Pi, the newest three kept, fetched each morning to the PC.
+- **Documents.** `DEPLOYMENT.md`: the Pi as it is, the release workflow, the Pi's setup on Node.js 22, Forgejo on the
+  Pi, the runner on the PC, backups, the target, and the open question on the Pi. `MAINTAINER.md`: the table of files.
+  `TERMINOLOGY.md`: Forgejo, runner. `DECISIONS.md`: releases through Forgejo.
+- **Replaced.** A commit on `master` put live by a GitHub Actions runner on the Pi, from
+  [2026-11-20 17:41:49](DEVLOG2.md#174149-a-plan-for-going-live-in-deploymentmd).
+- **Tests.** 96, as before.
+
+#### Not done
+
+- **Not run.** Nothing was set up on the Pi or in WSL, and the workflow has never run. Its first run shows whether
+  `actions/checkout@v4` and `actions/setup-node@v4` are found through Forgejo, and whether the server's tests pass on
+  Node.js 22.23.0.
+- **Node.js 22 not tried here.** Fetching Node.js 22 onto this PC to run the server's tests was not allowed; the
+  server was only read for APIs newer than Node.js 20, of which it uses none.
+- **The rule check fails** in the workflow as long as the main folder keeps 11 files in Git (Rule 14): `current.png`,
+  `reference.png` and the saved page "Carl Nordenbrink — Software Engineer.html" are three over. No release goes live
+  until they leave.
+- **Memory on the Pi** is estimated, not measured: the 90 MB were on 64-bit Node.js 26.
+- `package.json` still says Node.js 26 or newer: it holds for development and tests, not for the Pi.
+
+#### Questions
+
+1. **The three files in the main folder.** `current.png`, `reference.png` and the saved page are kept in Git and
+   break Rule 14, so every release would stop at the rule check. Proposal: take them out of Git, and keep them in
+   `temp/`, which Git leaves out.
+2. **Node.js 22 on the Pi.** The project says Node.js 26; the Pi can have 22 at most. Proposal: keep 26 for
+   development, and the Pi on 22, as the workflow tests the server on it; or name both in `package.json`.
+
+## 2026-12-03
+
+### 09:33:33: Forgejo on PostgreSQL on the Pi, installed
+
+#### What changed
+
+- **Why.** Forgejo was installed on the Pi, following `DEPLOYMENT.md`, and three of its steps did not work as
+  written. Its database was chosen to be PostgreSQL rather than SQLite, as another program is to run on the Pi with
+  PostgreSQL, so one database server serves both.
+- **PostgreSQL.** Version 17 from `apt`, with a role and a database `forgejo`, the database made from `template0` in
+  UTF-8 with the locale `C.UTF-8`. `conf.d/pi.conf` sets `listen_addresses = 'localhost'`, so that Forgejo reaches it
+  at `127.0.0.1:5432` with a password and nothing outside the Pi does, `shared_buffers = 64MB`,
+  `max_connections = 20` and `max_wal_size = 256MB`. Forgejo's service starts after it. Forgejo's nightly dump holds
+  the database as before.
+- **Mended in the steps.** Forgejo's service waits for a sign that Forgejo is ready, which it gives only once it is
+  installed, so systemd stopped it after 90 seconds: the service is now `Type=simple`. `app.ini`, written with `sudo`,
+  belonged to `root`, so the installer could not save to it: it is now handed to `git` before the install. The Pi's
+  firewall dropped port 3002 while ping and SSH passed: the step names the `ufw` rules for the home network and
+  WireGuard.
+- **Installed.** Forgejo 17.0.2 runs on the Pi at port 3002, with the base URL of the Pi's address on the home
+  network, self-registration off and one administrator.
+- **Documents.** `DEPLOYMENT.md`: what the Pi runs, and steps 2 to 5 of Forgejo on the Pi. `DECISIONS.md`.
+- **Tests.** 96, as before; no code changed.
+
+#### Not done
+
+- **Memory on the Pi** with PostgreSQL beside Forgejo and the website was not measured.
+- The repository is not on Forgejo yet, nor its push mirror to GitHub; the runner and the backups are not set up.

@@ -6,11 +6,14 @@
    - [The contact page on the current backend](#the-contact-page-on-the-current-backend)
    - [The catalogue, refreshed once a day](#the-catalogue-refreshed-once-a-day)
    - [repo-kloc-counter, used as it is](#repo-kloc-counter-used-as-it-is)
-   - [The deploy job](#the-deploy-job)
+   - [The release workflow](#the-release-workflow)
 4. [Set the Raspberry Pi up, once](#set-the-raspberry-pi-up-once)
-5. [Go live](#go-live)
-6. [Check, and go back](#check-and-go-back)
-7. [Open questions](#open-questions)
+5. [Forgejo on the Pi](#forgejo-on-the-pi)
+6. [The runner on this PC](#the-runner-on-this-pc)
+7. [Backups on this PC](#backups-on-this-pc)
+8. [Go live](#go-live)
+9. [Check, and go back](#check-and-go-back)
+10. [Open questions](#open-questions)
 
 This is the plan for putting portfolioshowoff at nordenbrink.fi. Commands in angle brackets, such as `<user>`, are to
 be filled in. Nothing here has been run on the Raspberry Pi yet: where a fact about it is not known, the step starts
@@ -27,8 +30,8 @@ by finding it out.
 | Commit graph | Done: the server reads it from GitHub at most once an hour. |
 | Catalogue | Done: the server reads it from GitHub once a day. A project's tag and all its lines are of its main language. |
 | Code graph | Done: the server reads it from the profile's repository at most once an hour. |
-| Releases | Not done: a commit to `master` should go live by itself. |
-| Node.js 26 on the Pi | Not known. |
+| Releases | Planned: a push to `master` on Forgejo is tested on this PC and copied to the Pi. |
+| The Pi | 32-bit (`armv7l`), 921 MiB of memory, 3.1 GB free, Node.js v22.23.0. Node.js 26 has no 32-bit build. |
 
 ## The target
 
@@ -41,9 +44,10 @@ flowchart LR
   nginx -- "the contact form's messages" --> backend["the current contact backend"]
   nginx -- "what the new website does not have" --> old["the old website's folder"]
   node -- "once a day" --> github["GitHub API"]
-  push["A commit on master"] --> actions["GitHub Actions: tests"]
-  actions -- "passed" --> runner["Runner on the Pi: pull, build, restart"]
-  runner --> node
+  push["A push to master"] --> forgejo["Forgejo on the Pi"]
+  forgejo -- "the release workflow" --> runner["Runner on this PC: tests, build"]
+  runner -- "passed: rsync and ssh" --> node
+  forgejo -- "push mirror" --> mirror["GitHub"]
 ```
 
 What was decided, on 2026-11-20:
@@ -58,6 +62,8 @@ What was decided, on 2026-11-20:
 - **Framework and technology tags come from each repository's topics** on GitHub. Replaced on 2026-11-23: topics
   are not used; a project's tag is its main language, and repo-kloc-counter is used as it is.
 - **Every commit on `master` goes live** through a self-hosted GitHub Actions runner on the Pi, after the tests pass.
+  Replaced on 2026-12-01: through Forgejo on the Pi and a runner on this PC, as the Pi is 32-bit; see
+  [The release workflow](#the-release-workflow).
 
 ## Work left in the code
 
@@ -103,7 +109,7 @@ Done on 2026-11-23; `MAINTAINER.md`, under The catalogue, says how it works.
    the repositories in `hidden` of `server/github.json` are left out; archived repositories are shown. A
    project's only tag is its main language, as GitHub names it; topics are not used. A language without a colour
    is drawn in the muted grey. `web/portfolio/projects.json` is gone.
-2. **On the Pi**, in `/srv/portfolioshowoff/server/.env`, which the runner never touches:
+2. **On the Pi**, in `/srv/portfolioshowoff/server/.env`, which a release never touches:
 
    ```
    KLOC_COUNTER=/srv/repo-kloc-counter
@@ -139,71 +145,67 @@ cloned beside this one, at `/srv/repo-kloc-counter`, and the server loads it fro
 `server/.env`. A `git pull` there brings a newer counter. Without that setting, as on a developer's machine and
 in the tests, the server counts nothing.
 
-### The deploy job
+### The release workflow
 
-A second job in `.github/workflows/checks.yml`, after the tests:
+`.forgejo/workflows/release.yml` runs on every push to Forgejo, on the runner on this PC (`runs-on: pc`):
 
-```yaml
-  deploy:
-    needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: [self-hosted, nordenbrink]
-    concurrency: deploy
-    steps:
-      - name: Put the commit live
-        run: |
-          cd /srv/portfolioshowoff
-          git init --quiet .
-          git fetch --quiet --depth=1 \
-            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ github.sha }}"
-          git checkout --quiet --force FETCH_HEAD
-          npm ci
-          npm run build
-          sudo systemctl restart portfolioshowoff
-          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:3001/ > /dev/null
-```
+1. the rule check, `npm ci`, Chromium, and `npm test`, on the PC's Node.js 26;
+2. `npm run build`, which writes the pages' JavaScript into `web/js/`;
+3. `tests/unit/server.test.ts` again on Node.js 22.23.0, the Pi's, with type stripping, as the Pi runs the server;
+4. on `master` only, when all of that passed: `rsync` copies `package.json`, `server/`, `src/` and `web/` to
+   `/srv/portfolioshowoff/` on the Pi, leaving its `.env` and `catalogue.json` alone, and `ssh` restarts the service
+   and checks that it answers on port 3001.
 
-It runs on a push to `master` only, never on a pull request, and only when the job `checks` passed. It fetches with
-the token GitHub gives each run, as the job `checks` does, so it works while the repository is private and needs no
-token of anyone's own. If the last line fails, the job is red and the Pi runs the commit all the same: go back as in
-[Check, and go back](#check-and-go-back).
+`pi` in the workflow is a host in the runner's `~/.ssh/config`, so the repository names no address. The Pi gets less
+than 1 MB of files and never runs `npm ci`: the server needs no package, only Node.js. If the last check fails, the
+run is red and the Pi runs the commit all the same: go back as in [Check, and go back](#check-and-go-back).
 
 ## Set the Raspberry Pi up, once
 
-You need SSH to the Pi, as today through WireGuard, as root or as a user who may use `sudo`; as root, leave `sudo`
-out of the commands.
+The Pi is a 32-bit system (`uname -m` says `armv7l`) with 921 MiB of memory, 920 MiB of swap and 3.1 GB free on its
+card. That decides three things:
 
-1. **See what is there.** Note the answers; later steps use them.
+- **Node.js 22, not 26.** Node.js 26 has no build for 32-bit ARM; Node.js 22, already on the Pi as v22.23.0, has,
+  and runs the server's TypeScript by type stripping. The workflow runs the server's tests on that version.
+- **No tests and no runner on the Pi.** Playwright has no Chromium for 32-bit ARM, the tests would need more memory
+  than the Pi has, and Forgejo Runner has no 32-bit build. They run on this PC.
+- **Forgejo's 32-bit build**, `linux-arm-6`, which runs on `armv7l`.
+
+What the Pi then runs, beside nginx, cloudflared and the contact server: the website's server, about 60 to 90 MB,
+held under 128 MB; Forgejo, about 150 MB, held near 200 MB; and PostgreSQL, Forgejo's database, which other
+programs on the Pi share, with 64 MB of shared buffers. On the card: Forgejo's program, 114 MB; PostgreSQL; their
+data, a few MB; at most three backups; and the website, under 1 MB.
+
+You need SSH to the Pi, as today through WireGuard, as a user who may use `sudo`. `<pi-ip>` below is its address on
+the home network, <pi-ip>; reserve it in the router, so that it does not change.
+
+1. **Check Node.js.** `which node` gives its path, here called `<node>`, and
+
+which node:  
+/run/user/1000/fnm_multishells/10432_1796036286552/bin/node
+
+   `node -p process.features.typescript` must say `strip`.
+2. **Make a user and the folders.**
 
    ```
-   uname -m
-   cat /etc/os-release
-   node --version
-   nginx -v
-   sudo nginx -T | grep -nE 'server_name|root |listen|proxy_pass|location'
-   systemctl status contact-server cloudflared --no-pager
-   ```
-
-   `uname -m` must say `aarch64`: Node.js 26 has no build for a 32-bit system, which says `armv7l` or `armv6l`. If
-   it does, stop: the Pi needs a 64-bit system first. `node --version` shows whether Node.js is there and which. The
-   nginx lines show the old website's folder, here called `<old root>`, and `location /api/` passing on to
-   `127.0.0.1:3000`, the contact server.
-2. **Install Node.js 26**, if `node --version` is missing or below `v26`: fetch `node-v26.<x>.<y>-linux-arm64.tar.xz`
-   from nodejs.org, unpack it into `/usr/local`, and check that `node --version` says `v26`.
-3. **Make a user and the folders.**
-
-   ```
+   sudo apt install rsync
    sudo useradd --system --create-home --shell /bin/bash portfolio
    sudo mkdir -p /srv/portfolioshowoff /var/lib/portfolioshowoff
    sudo chown portfolio: /srv/portfolioshowoff /var/lib/portfolioshowoff
    ```
 
-4. **Leave the code to the runner.** The first run of [the deploy job](#the-deploy-job) fetches it into
-   `/srv/portfolioshowoff`, with `npm ci`, never `npm install` (Rule 33), and builds it. Then write
-   `server/.env`, as [The catalogue](#the-catalogue-refreshed-once-a-day) says, and clone the counter:
-   `sudo git clone https://github.com/cnordenb/repo-kloc-counter /srv/repo-kloc-counter`. The contact server keeps
-   its own `.env`.
-5. **Make the server a service.** Write `/etc/systemd/system/portfolioshowoff.service`:
+3. **Write `server/.env`** as the user `portfolio`, with what [The catalogue](#the-catalogue-refreshed-once-a-day)
+   says; its folder is made here, as the first release has not run yet:
+
+   ```
+   sudo -u portfolio mkdir -p /srv/portfolioshowoff/server
+   sudo -u portfolio vim /srv/portfolioshowoff/server/.env
+   sudo chmod 600 /srv/portfolioshowoff/server/.env
+   ```
+
+   Then clone the counter: `sudo git clone https://github.com/cnordenb/repo-kloc-counter /srv/repo-kloc-counter`.
+   The release workflow never touches `.env`.
+4. **Make the server a service.** Write `/etc/systemd/system/portfolioshowoff.service`:
 
    ```ini
    [Unit]
@@ -215,7 +217,7 @@ out of the commands.
    User=portfolio
    WorkingDirectory=/srv/portfolioshowoff
    Environment=HOST=127.0.0.1 PORT=3001
-   ExecStart=/usr/local/bin/node --env-file-if-exists=server/.env server/main.ts
+   ExecStart=<node> --experimental-strip-types --disable-warning=ExperimentalWarning --max-old-space-size=128 --env-file-if-exists=server/.env server/main.ts
    Restart=always
    RestartSec=2
 
@@ -225,26 +227,175 @@ out of the commands.
 
    Then `sudo systemctl daemon-reload` and `sudo systemctl enable portfolioshowoff`. It starts with the first
    release, when the code is there. Port 3000 is the contact server's.
-6. **Let the runner restart it, and nothing else.** With `sudo visudo -f /etc/sudoers.d/portfolioshowoff`:
+5. **Let the release restart it, and nothing else.** With `sudo visudo -f /etc/sudoers.d/portfolioshowoff`:
 
    ```
    portfolio ALL=(root) NOPASSWD: /usr/bin/systemctl restart portfolioshowoff
    ```
 
-7. **Install the runner.** On GitHub, in the repository: Settings, Actions, Runners, New self-hosted runner, Linux,
-   ARM64. Run the commands it shows as the user `portfolio`, give the runner the label `nordenbrink`, then
-   `sudo ./svc.sh install portfolio` and `sudo ./svc.sh start`. The runner calls out to GitHub; no port is opened.
-   The registration token on that page is all it needs; no personal token. Before the repository is made public,
-   set Settings, Actions, General, "Require approval for all external contributors": a pull request from a stranger
-   must never run on the Pi.
+## Forgejo on the Pi
+
+Forgejo keeps the repository and runs the release workflow; it pushes each commit on to GitHub, whose repository the
+portfolio page and its readers still see. It listens on port 3002 of the home network and WireGuard only: neither
+nginx nor the tunnel leads to it.
+
+1. **Install the 32-bit build.** Take the newest version from forgejo.org/download; 17.0.2 here:
+
+   ```
+   cd ~
+   V=17.0.2
+   wget https://codeberg.org/forgejo/forgejo/releases/download/v$V/forgejo-$V-linux-arm-6
+   wget https://codeberg.org/forgejo/forgejo/releases/download/v$V/forgejo-$V-linux-arm-6.sha256
+   sha256sum -c forgejo-$V-linux-arm-6.sha256
+   sudo install -m 755 forgejo-$V-linux-arm-6 /usr/local/bin/forgejo
+   rm forgejo-$V-linux-arm-6
+   sudo apt install git git-lfs
+   ```
+
+2. **Make its user, folders and database.**
+
+   ```
+   sudo adduser --system --shell /bin/bash --gecos 'Git Version Control' --group --disabled-password --home /home/git git
+   sudo mkdir /var/lib/forgejo /etc/forgejo
+   sudo chown git:git /var/lib/forgejo && sudo chmod 750 /var/lib/forgejo
+   sudo chown root:git /etc/forgejo && sudo chmod 770 /etc/forgejo
+   ```
+
+   And its database, in PostgreSQL 17 from `apt`, which other programs on the Pi share. `createuser -P` asks for a
+   password; keep it for step 5.
+
+   ```
+   sudo apt install postgresql
+   sudo -u postgres createuser -P forgejo
+   sudo -u postgres createdb -T template0 -E UTF8 -l C.UTF-8 -O forgejo forgejo
+   ```
+
+   Trim PostgreSQL for the Pi in `/etc/postgresql/17/main/conf.d/pi.conf`: `listen_addresses = 'localhost'`,
+   `shared_buffers = 64MB`, `max_connections = 20`, `max_wal_size = 256MB`, one a line; then
+   `sudo systemctl restart postgresql`. `localhost` keeps it off the network.
+
+3. **Set it up before it first starts**, so that it does not take port 3000 and spends little memory. Write
+   `/etc/forgejo/app.ini`, owned by `git`:
+
+   ```ini
+   [server]
+   HTTP_PORT = 3002
+
+   [indexer]
+   ISSUE_INDEXER_TYPE = db
+
+   [actions]
+   ENABLED = true
+   ```
+
+   Then hand it to `git`, or the installer cannot save to it: `sudo chown git:git /etc/forgejo/app.ini &&
+   sudo chmod 660 /etc/forgejo/app.ini`.
+4. **Make it a service, held near 200 MB.**
+
+   ```
+   sudo wget -O /etc/systemd/system/forgejo.service https://codeberg.org/forgejo/forgejo/raw/branch/forgejo/contrib/systemd/forgejo.service
+   sudo systemctl edit forgejo
+   ```
+
+   In the editor, between the comments, write `[Service]` and, under it, `Environment=GOMEMLIMIT=200MiB` and
+   `Type=simple`. The service waits for Forgejo to say it is ready, which it does not until it is installed; without
+   `Type=simple`, systemd stops it after 90 seconds as timed out. Then
+   `sudo systemctl daemon-reload && sudo systemctl enable --now forgejo`. Above `[Service]`, write `[Unit]` and,
+   under it, `Wants=postgresql.service` and `After=postgresql.service`, so that it starts after its database.
+5. **Install it in the browser**, at `http://<pi-ip>:3002/`. If the browser times out while ping and SSH reach the
+   Pi, its firewall drops the port: with `ufw`, `sudo ufw allow from <home-network>/24 to any port 3002 proto tcp`, and
+   the same for WireGuard's `<wireguard-network>/24`. Database PostgreSQL, host `127.0.0.1:5432`, user and database `forgejo`,
+   the password of step 2, SSL Disable; server domain `<pi-ip>`; HTTP port 3002; base URL
+   `http://<pi-ip>:3002/`; Disable self-registration; an
+   administrator account at the bottom; then Install Forgejo. Afterwards `sudo systemctl stop forgejo`,
+   `sudo chmod 750 /etc/forgejo && sudo chmod 640 /etc/forgejo/app.ini`, and `sudo systemctl start forgejo`.
+6. **Move the repository to it.** In Forgejo, + and New repository: `nordenbrink.fi`, private, empty. Under your
+   picture, Settings, Applications, make a token with read and write on repositories. On the PC, in the project's
+   folder, keep GitHub as `github` and make Forgejo `origin`:
+
+   ```
+   git remote rename origin github
+   git remote add origin http://<pi-ip>:3002/<user>/nordenbrink.fi.git
+   git push -u origin master
+   ```
+
+   The token is the password Git asks for; Windows keeps it.
+7. **Pass every push on to GitHub.** On GitHub, a fine-grained token for `cnordenb/nordenbrink.fi` alone, with
+   Contents: Read and write. In Forgejo, the repository's Settings, Repository, Mirror settings, Push mirror: the
+   address `https://github.com/cnordenb/nordenbrink.fi.git`, the user `cnordenb`, the token as password, and Sync
+   when commits are pushed. Synchronize now, and see the newest commit on GitHub. GitHub still runs
+   `.github/workflows/checks.yml` on what it gets; Forgejo runs only `.forgejo/workflows/`.
+
+## The runner on this PC
+
+The runner is Forgejo Runner in WSL's Ubuntu on this PC, as the user you have there, with the label `pc:host`: the
+release runs in Ubuntu itself, without Docker. It runs only while the PC is on, which it is whenever you push from
+it; a push while it is off waits, and runs when the PC starts. In Ubuntu (`wsl` in a terminal):
+
+1. **Install what the release needs.** Node.js 26 from nodejs.org, its `linux-x64` build unpacked into `/usr/local`,
+   so that `node --version` says `v26`; then:
+
+   ```
+   sudo apt install git rsync jq curl
+   cd /tmp && sudo env "PATH=$PATH" npx -y playwright@1.65.0 install-deps chromium
+   ```
+
+2. **Install Forgejo Runner.**
+
+   ```
+   RV=$(curl -s https://data.forgejo.org/api/v1/repos/forgejo/runner/releases/latest | jq -r .name | cut -c 2-)
+   curl -L -o forgejo-runner https://code.forgejo.org/forgejo/runner/releases/download/v$RV/forgejo-runner-$RV-linux-amd64
+   sudo install -m 755 forgejo-runner /usr/local/bin/forgejo-runner
+   forgejo-runner generate-config > ~/runner-config.yml
+   ```
+
+3. **Register it.** In Forgejo, the repository's Settings, Actions, Runners, Create new runner. In
+   `~/runner-config.yml`, under `server:` and `connections:`, write `url: http://<pi-ip>:3002/` and the UUID and token
+   it shows; under `runner:` and `labels:`, only `- pc:host`.
+4. **Give it a key to the Pi.** In Ubuntu, `ssh-keygen -t ed25519 -f ~/.ssh/pi -N ""`. Add the line of
+   `~/.ssh/pi.pub` to `/home/portfolio/.ssh/authorized_keys` on the Pi, owned by `portfolio`, mode 600 in a folder of
+   mode 700. Then write `~/.ssh/config` in Ubuntu:
+
+   ```
+   Host pi
+     HostName <pi-ip>
+     User portfolio
+     IdentityFile ~/.ssh/pi
+   ```
+
+   and answer yes once to `ssh pi true`, which keeps the Pi's key.
+5. **Start it with Windows.** In Task Scheduler, Create Task: run only when you are logged on, at log on, the program
+   `wsl.exe` with the arguments `-d Ubuntu -- forgejo-runner daemon -c /home/<you>/runner-config.yml`. Run it once by
+   hand: in Forgejo, Settings, Actions, Runners shows the runner as idle.
+
+A job on the label `host` can do anything the runner's user can, which is why the runner is not on the Pi, why the
+Pi's key opens only the user `portfolio`, and why Forgejo lets nobody else register.
+
+## Backups on this PC
+
+Forgejo writes all it holds, the repositories, its database and its settings, into one file each night, and this
+PC fetches the files. The PC's own clone is a second copy of the code's history.
+
+1. **On the Pi, each night at 03:30**, with `sudo crontab -e`, one line; it keeps the newest three:
+
+   ```
+   30 3 * * * mkdir -p /var/backups/forgejo && cd /var/lib/forgejo && sudo -u git /usr/local/bin/forgejo dump -c /etc/forgejo/app.ini -f /tmp/forgejo-$(date +\%F).zip && mv /tmp/forgejo-*.zip /var/backups/forgejo/ && chown -R <user>: /var/backups/forgejo && ls -t /var/backups/forgejo/*.zip | tail -n +4 | xargs -r rm
+   ```
+
+   `<user>` is your own user on the Pi.
+2. **On the PC, each morning**, in Task Scheduler: the program `scp` with the arguments
+   `-r <user>@<pi-ip>:/var/backups/forgejo C:\Backups\`, which needs an SSH key without a passphrase for that user.
+3. **Once, by hand**, copy `/srv/portfolioshowoff/server/.env` from the Pi to the PC. It is never in Git and holds the
+   keys; keep it out of synced folders.
 
 ## Go live
 
 Until step 3 the old website is untouched and visitors see no change.
 
 1. **Finish the code**: at least [the contact page](#the-contact-page-on-the-current-backend) and
-   [the deploy job](#the-deploy-job). Push; the tests pass; the runner puts the commit on the Pi, and
-   `curl -I http://127.0.0.1:3001/` there answers `200`.
+   [the release workflow](#the-release-workflow). Push; the tests pass; the runner puts the commit on the Pi, and
+   `curl -I http://127.0.0.1:3001/` there answers `200`. The rule check fails while the main folder holds more than
+   8 files that Git keeps (Rule 14): no release goes live until it passes.
 2. **Keep the old nginx configuration.** `sudo cp /etc/nginx/sites-available/<site> ~/<site>.before`.
 3. **Send visitors to the new server first, the old folder second.** In the `server` block of nordenbrink.fi,
    narrow `location /api/` to `location = /api/contact`, which stays with the contact server on 3000, so that
@@ -279,8 +430,8 @@ Until step 3 the old website is untouched and visitors see no change.
 1. **From outside**, not from the Pi: https://nordenbrink.fi/ shows the rain, in light and in dark mode;
    `/portfolio/` lists the projects, and Overview shows the pie and the commit graph; `/contact/` sends a message that
    arrives; `/posts/`, `/utils/`, `/games/` and `/uhui/` still answer.
-2. **A release.** Push a small commit: the Actions tab shows `checks` and then `deploy` green, and the change is
-   live a few minutes later.
+2. **A release.** Push a small commit: the repository's Actions tab in Forgejo shows `release` green, and the
+   change is live a few minutes later.
 3. **The logs.** `journalctl -u portfolioshowoff -e` for the server, `/var/log/nginx/error.log` for nginx.
 4. **Back to the old website**, in a minute: `sudo cp ~/<site>.before /etc/nginx/sites-available/<site>`,
    `sudo nginx -t`, `sudo systemctl reload nginx`. The old folder and the contact backend were never changed.
@@ -290,5 +441,5 @@ Until step 3 the old website is untouched and visitors see no change.
 
 1. **The requirement.** The draft under [The catalogue, refreshed once a day](#the-catalogue-refreshed-once-a-day)
    waits to be put into `REQUIREMENTS.md`, or worded otherwise.
-2. **The Pi.** Whether it says `aarch64`, and whether Node.js 26 is there: step 1 of
-   [Set the Raspberry Pi up, once](#set-the-raspberry-pi-up-once) answers both.
+2. **The Pi's Node.js.** The server's tests run on Node.js 22.23.0 in every release, but the server was never
+   started on the Pi itself. The first release shows whether it does.

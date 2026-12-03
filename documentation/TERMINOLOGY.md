@@ -54,5 +54,6 @@ unit test - a test that Node runs on the code alone, in tests/unit/
 browser test - a test that opens the website in Chromium with Playwright, in tests/browser/
 maintainability test - a test of the rules for the code, in tests/maintainability/
 tunnel - Cloudflare Tunnel: carries visitors from Cloudflare to the proxy at home, without an open port
-runner - a GitHub Actions program on the machine of the server, which puts a commit there once its tests passed
+Forgejo - the Git server on the Raspberry Pi that keeps this repository and passes every push on to GitHub
+runner - Forgejo Runner in WSL on the developer's PC: tests each push, and puts master on the server once it passed
 mutant - a small change that mutator makes to the code on purpose; it survives when no test fails on it

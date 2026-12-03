@@ -75,6 +75,7 @@ build.
 | `.claude/settings.json` | Stops Claude Code from committing and from changing `REQUIREMENTS.md`. |
 | `.github/` | What GitHub shows contributors: how to contribute, report a bug or a security hole, and the pull request form. |
 | `.github/workflows/checks.yml` | Tells GitHub to run the checks and the tests on every push and pull request. |
+| `.forgejo/workflows/release.yml` | Tells Forgejo to run the checks and the tests on every push, and to put `master` live on the Pi; see `DEPLOYMENT.md`. |
 | `.github/scripts/check-rules.sh` | Checks the rules a script can check; see [Tests](#tests). |
 | `.github/scripts/email-image.ts` | Draws the email picture: `npm run email-image -- nameexample.com`. |
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |

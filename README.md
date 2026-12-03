@@ -5,7 +5,7 @@
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
 
 # nordenbrink.fi
-
+ 
 ## Description
 
 A portfolio website for a software engineer, with a landing page, a portfolio page to browse and sum up the projects, and a contact page, for anyone who wants to see the work and get in touch.

@@ -321,7 +321,8 @@ nginx nor the tunnel leads to it.
 
    The token is the password Git asks for; Windows keeps it.
 7. **Pass every push on to GitHub.** On GitHub, a fine-grained token for `cnordenb/nordenbrink.fi` alone, with
-   Contents: Read and write. In Forgejo, the repository's Settings, Repository, Mirror settings, Push mirror: the
+   Contents and Workflows: Read and write; without Workflows, GitHub refuses any commit that changes
+   `.github/workflows/`. In Forgejo, the repository's Settings, Repository, Mirror settings, Push mirror: the
    address `https://github.com/cnordenb/nordenbrink.fi.git`, the user `cnordenb`, the token as password, and Sync
    when commits are pushed. Synchronize now, and see the newest commit on GitHub. GitHub still runs
    `.github/workflows/checks.yml` on what it gets; Forgejo runs only `.forgejo/workflows/`.

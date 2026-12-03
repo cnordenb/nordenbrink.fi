@@ -185,12 +185,16 @@ data, a few MB; at most three backups; and the website, under 1 MB.
 You need SSH to the Pi, as today through WireGuard, as a user who may use `sudo`. `<pi-ip>` below is its address on
 the home network, <pi-ip>; reserve it in the router, so that it does not change.
 
-1. **Check Node.js.** `which node` gives its path, here called `<node>`, and
+1. **Put Node.js where the service can find it.** `node -p process.features.typescript` must say `strip`. Node.js
+   installed with fnm has a path that lasts one login, such as `/run/user/1000/fnm_multishells/.../bin/node`, in a
+   folder the user `portfolio` cannot read; so copy the program itself to `/usr/local/bin`:
 
-which node:  
-/run/user/1000/fnm_multishells/10432_1796036286552/bin/node
+   ```
+   sudo install -m 755 "$(readlink -f "$(which node)")" /usr/local/bin/node
+   /usr/local/bin/node --version
+   ```
 
-   `node -p process.features.typescript` must say `strip`.
+   It shows `v22.23.0`. After a new Node.js with fnm, run the same again.
 2. **Make a user and the folders.**
 
    ```
@@ -223,7 +227,7 @@ which node:
    User=portfolio
    WorkingDirectory=/srv/portfolioshowoff
    Environment=HOST=127.0.0.1 PORT=3001
-   ExecStart=<node> --experimental-strip-types --disable-warning=ExperimentalWarning --max-old-space-size=128 --env-file-if-exists=server/.env server/main.ts
+   ExecStart=/usr/local/bin/node --experimental-strip-types --disable-warning=ExperimentalWarning --max-old-space-size=128 --env-file-if-exists=server/.env server/main.ts
    Restart=always
    RestartSec=2
 

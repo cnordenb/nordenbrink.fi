@@ -329,6 +329,9 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Code and files
 
+- **Links out of the website end in the icon `web/external.ico`**, drawn as a mask in the text's colour; Test 97
+  allows `.ico` as data, as it allows `.svg` and `.png`. Replaced: the character "↗".
+  [2026-12-04 16:00:35](DEVLOG/DEVLOG4.md#160035-an-icon-after-links-out-of-the-website)
 - **TypeScript is the language of the README's badge.** Rule 5 allows TypeScript, CSS and HTML only.
   [2026-11-10 12:08:36](DEVLOG/DEVLOG1.md#120836-the-project-set-up-from-the-template)
 - **No framework and no bundler.** `tsc` compiles `src/` into `web/js/`; Node.js 26 runs the server's TypeScript as

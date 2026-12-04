@@ -6,7 +6,7 @@ import { extname } from "node:path";
 import ts from "typescript";
 
 const codeFolders = ["server/", "src/", "tests/", "web/"];
-const allowed = new Set([".ts", ".css", ".html", ".json", ".svg", ".png", ".example"]);
+const allowed = new Set([".ts", ".css", ".html", ".json", ".svg", ".png", ".ico", ".example"]);
 const maxFunctionLines = 60;
 
 function projectFiles(): string[] {

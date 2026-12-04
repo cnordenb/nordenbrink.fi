@@ -113,11 +113,14 @@ a {
 }
 
 .out::after {
-  content: "\2197\FE0E" / "";
-  margin-left: 0.2em;
-  font-size: 0.75em;
-  line-height: 0;
-  vertical-align: 0.45em;
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-left: 0.25em;
+  background: currentColor;
+  vertical-align: 0.35em;
+  mask: url("external.ico") center / contain no-repeat;
 }
 
 .button {

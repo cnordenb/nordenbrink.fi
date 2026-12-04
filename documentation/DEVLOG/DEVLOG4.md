@@ -1,6 +1,7 @@
 # Development log, part 4
 
 - [2026-12-03](#2026-12-03)
+- [2026-12-04](#2026-12-04)
 
 Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions made in the log are listed in
 [DECISIONS.md](../DECISIONS.md).
@@ -570,3 +571,29 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 
 - The service and folders on the Pi were not renamed.
 - The questions of 13:41:41, 14:35:10, 15:44:42 and 16:44:56 are open.
+
+## 2026-12-04
+
+### 16:00:35: an icon after links out of the website
+
+#### What changed
+
+- **Why.** Links out of the website were marked with the character "↗"; they are now marked with an icon,
+  `external.ico`, a square with an arrow out of its corner.
+- **The icon.** `external.ico` was moved from `src/`, which is not served, to `web/external.ico`.
+- **Links out of the website.** `.out::after` in `web/site.css`, after the links to LinkedIn and GitHub in the
+  bottom bars, and `.project h2::after` in `web/portfolio/portfolio.css`, after each project's name, draw the icon as
+  a mask, 0.6em square, in the colour of the text around it, as `.gh` draws GitHub's mark. It follows light and dark
+  mode and the link's colour on hover. The icon stays hidden from screen readers; the hidden "(opens in a new tab)"
+  still says it.
+- **Tests.** 100, as before. Test 97 now allows `.ico` beside `.svg` and `.png`: an icon is data, not code (Rule 5).
+- **Checked.** All tests passed. The contact page's and the portfolio page's bottom bars and a project's name were
+  looked at in light and dark mode: the icon shows after each, in the text's colour, and `/external.ico` is served
+  with status 200.
+- **Documents.** `TESTS.md`: Test 97's expectation. `MAINTAINER.md`: `web/` in the table of files, and links out of
+  the website. `DECISIONS.md`.
+
+#### Not done
+
+- No test checks that the icon is shown; none checked the "↗" before.
+- The icon was looked at only in Chromium at 1280 by 800.

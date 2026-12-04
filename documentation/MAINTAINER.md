@@ -57,7 +57,7 @@ build.
 
 | File or folder | What it holds |
 | --- | --- |
-| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (the colours of light mode, the top bar, the bottom bar, the buttons, links out of the website), `dark.css` (the colours of dark mode), `landing.css` (the landing page's layout, its black background and the rain's colours), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab) and `glyphs.svg` (the glyph sheet of the rain). |
+| `web/` | The website as the browser gets it: `index.html` (the landing page), `site.css` (the colours of light mode, the top bar, the bottom bar, the buttons, links out of the website), `dark.css` (the colours of dark mode), `landing.css` (the landing page's layout, its black background and the rain's colours), `logo.svg` (the logo, which every page draws, and the icon in the browser's tab), `external.ico` (the icon after links out of the website) and `glyphs.svg` (the glyph sheet of the rain). |
 | `web/portfolio/` | The portfolio page, its style sheets, `portfolio.css` and `overview-tab.css` (Overview), `github.svg`, GitHub's mark, and `languages.svg`, the languages' logos. |
 | `web/contact/` | The contact page, its style sheet, `linkedin.svg`, LinkedIn's mark, and `email.png`, the email picture. |
 | `web/js/` | The build's output. Git leaves it out; `npm run build` makes it again. |
@@ -165,9 +165,10 @@ flowchart LR
   landing page, and the page's title, `<h1 class="page-title">`, at the centre. On screens less than 30rem (480 px)
   tall, it is lower. The landing page's `<footer class="bottom-bar">` holds the tagline; the contact page's, the link
   to LinkedIn; the portfolio page's, the link to the account on GitHub, below the tabs, in the same place.
-- **Links out of the website**, to LinkedIn and GitHub, have the class `out`: `site.css` puts "↗" after them, and each
-  has a hidden "(opens in a new tab)" for screen readers, as they open in a new tab. The portfolio page's project links
-  say the same through `aria-describedby="new-tab"`.
+- **Links out of the website**, to LinkedIn and GitHub, have the class `out`: `site.css` puts the icon
+  `web/external.ico` after them, as a mask in the link's colour, and each has a hidden "(opens in a new tab)" for
+  screen readers, as they open in a new tab. The portfolio page's project links show the same icon, from
+  `portfolio.css`, and say the same through `aria-describedby="new-tab"`.
 - **The contact form** names each field by its placeholder, "Your name (required)" and so on; the same words are in a
   hidden `<span class="sr">` in each `<label>`, so screen readers read them too. The email is optional.
 - **The message box** can be dragged taller by its corner, never shorter than it starts, and never so tall that the

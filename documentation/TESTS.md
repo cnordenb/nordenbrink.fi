@@ -1201,7 +1201,7 @@ parseSettings reads server/github.json: account, hidden, codeGraph, #rrggbb colo
 Enforce TypeScript, CSS and HTML as the only code (Rule 5).
 
 ### Assertion expectation:
-No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg, .png and .example.
+No file in server/, src/, tests/ or web/ but .ts, .css, .html, .json, .svg, .png, .ico and .example.
 
 ## Test 98
 
